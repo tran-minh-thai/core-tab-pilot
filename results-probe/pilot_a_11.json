@@ -1,0 +1,102 @@
+[
+  {
+    "instability": 0.31933333333333336,
+    "top5_jaccard": 0.6129629629629628,
+    "cosine_dispersion": 0.03574940527835291,
+    "pred_instability": 0.0,
+    "pred_prob_var": 4.004159770829574e-06,
+    "explainer_instability": 0.0,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 15
+  },
+  {
+    "instability": 0.37649999999999995,
+    "top5_jaccard": 0.5417989417989418,
+    "cosine_dispersion": 0.042557271794386176,
+    "pred_instability": 0.0,
+    "pred_prob_var": 0.0007376946191207101,
+    "explainer_instability": 0.0014508928571428936,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 29
+  },
+  {
+    "instability": 0.28403007518796997,
+    "top5_jaccard": 0.4994708994708995,
+    "cosine_dispersion": 0.06180585840014918,
+    "pred_instability": 0.0,
+    "pred_prob_var": 0.003454689128132396,
+    "explainer_instability": 0.007683270676691778,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 31
+  },
+  {
+    "instability": 0.3633333333333333,
+    "top5_jaccard": 0.638095238095238,
+    "cosine_dispersion": 0.06078608325445545,
+    "pred_instability": 0.0,
+    "pred_prob_var": 0.001821745862570437,
+    "explainer_instability": 0.0,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 37
+  },
+  {
+    "instability": 0.08166666666666667,
+    "top5_jaccard": 0.8444444444444444,
+    "cosine_dispersion": 0.0029125166025387728,
+    "pred_instability": 0.0,
+    "pred_prob_var": 3.763818106818917e-06,
+    "explainer_instability": 0.0,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 50
+  },
+  {
+    "instability": 0.2595258416311048,
+    "top5_jaccard": 0.5576719576719575,
+    "cosine_dispersion": 0.019760452291387787,
+    "pred_instability": 0.0,
+    "pred_prob_var": 1.759643227523315e-05,
+    "explainer_instability": 0.026504711948790893,
+    "explainer_top5_jaccard": 0.9166666666666667,
+    "dataset_id": 1049
+  },
+  {
+    "instability": 0.4090896159317212,
+    "top5_jaccard": 0.44523809523809504,
+    "cosine_dispersion": 0.07927176776472711,
+    "pred_instability": 0.0,
+    "pred_prob_var": 0.00013876887506537996,
+    "explainer_instability": 0.02214838193456614,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 1050
+  },
+  {
+    "instability": 0.46371428571428575,
+    "top5_jaccard": 0.3774250440917107,
+    "cosine_dispersion": 0.1520898313011957,
+    "pred_instability": 0.0,
+    "pred_prob_var": 0.0016919641336793612,
+    "explainer_instability": 0.004099025974025949,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 1063
+  },
+  {
+    "instability": 0.3681558441558441,
+    "top5_jaccard": 0.40079365079365087,
+    "cosine_dispersion": 0.09343122444090768,
+    "pred_instability": 0.0,
+    "pred_prob_var": 0.0015730629714552525,
+    "explainer_instability": 0.023457792207792205,
+    "explainer_top5_jaccard": 1.0,
+    "dataset_id": 1067
+  },
+  {
+    "instability": 0.3208311688311688,
+    "top5_jaccard": 0.4962962962962962,
+    "cosine_dispersion": 0.13028404640742453,
+    "pred_instability": 0.0,
+    "pred_prob_var": 0.0001525442978629502,
+    "explainer_instability": 0.01603084415584416,
+    "explainer_top5_jaccard": 0.9166666666666667,
+    "dataset_id": 1068
+  }
+]

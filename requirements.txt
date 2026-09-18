@@ -1,0 +1,17 @@
+# Phase 0 pilot dependencies.
+# Pin exact versions on the start date and copy them into config.ENV; do not upgrade
+# any of these partway through a pilot.
+
+# --- needed by the smoke test and all metric/statistics code ---
+numpy
+scipy
+scikit-learn
+pandas
+
+# --- needed for the full pilot only ---
+tabpfn              # TabPFN v2, the in-context model under study
+shapiq              # Shapley / interaction-value backend
+tabpfn-extensions   # interpretability.shapiq.get_tabpfn_*_explainer, the main explainer
+openml              # loads the OpenML-CC18 datasets
+imbalanced-learn    # SMOTE (present for the V3/V4 ablations; off in Phase 0)
+tqdm

@@ -1,0 +1,53 @@
+[
+  {
+    "dataset_id": 15,
+    "waraucana_V2_weighted": {
+      "fidelity": 1.0,
+      "rule_length": 2.0,
+      "tree_depth": 2.0,
+      "n_internal_nodes": 2.0
+    },
+    "baseline_V1_unweighted": {
+      "fidelity": 1.0,
+      "rule_length": 2.0,
+      "tree_depth": 3.0,
+      "n_internal_nodes": 4.0
+    },
+    "fidelity": 1.0,
+    "sec_per_query": 11.769760036468506
+  },
+  {
+    "dataset_id": 29,
+    "waraucana_V2_weighted": {
+      "fidelity": 1.0,
+      "rule_length": 1.0,
+      "tree_depth": 2.0,
+      "n_internal_nodes": 2.0
+    },
+    "baseline_V1_unweighted": {
+      "fidelity": 1.0,
+      "rule_length": 1.0,
+      "tree_depth": 2.0,
+      "n_internal_nodes": 2.0
+    },
+    "fidelity": 1.0,
+    "sec_per_query": 18.67647590637207
+  },
+  {
+    "dataset_id": 31,
+    "waraucana_V2_weighted": {
+      "fidelity": 1.0,
+      "rule_length": 3.0,
+      "tree_depth": 4.0,
+      "n_internal_nodes": 6.0
+    },
+    "baseline_V1_unweighted": {
+      "fidelity": 1.0,
+      "rule_length": 3.0,
+      "tree_depth": 4.0,
+      "n_internal_nodes": 6.0
+    },
+    "fidelity": 1.0,
+    "sec_per_query": 24.908704884847005
+  }
+]

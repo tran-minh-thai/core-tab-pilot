@@ -1,0 +1,605 @@
+{
+  "pilot_a": [
+    {
+      "dataset_id": 15,
+      "instability": 0.31933333333333336,
+      "instability_meanstd": {
+        "mean": 0.31933333333333336,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.6129629629629628,
+      "top5_jaccard_meanstd": {
+        "mean": 0.6129629629629628,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.0,
+      "explainer_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 29,
+      "instability": 0.37649999999999995,
+      "instability_meanstd": {
+        "mean": 0.37649999999999995,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.5417989417989418,
+      "top5_jaccard_meanstd": {
+        "mean": 0.5417989417989418,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.0014508928571428936,
+      "explainer_instability_meanstd": {
+        "mean": 0.0014508928571428936,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 31,
+      "instability": 0.28403007518796997,
+      "instability_meanstd": {
+        "mean": 0.28403007518796997,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.4994708994708995,
+      "top5_jaccard_meanstd": {
+        "mean": 0.4994708994708995,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.007683270676691778,
+      "explainer_instability_meanstd": {
+        "mean": 0.007683270676691778,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 37,
+      "instability": 0.3633333333333333,
+      "instability_meanstd": {
+        "mean": 0.3633333333333333,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.638095238095238,
+      "top5_jaccard_meanstd": {
+        "mean": 0.638095238095238,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.0,
+      "explainer_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 50,
+      "instability": 0.08166666666666667,
+      "instability_meanstd": {
+        "mean": 0.08166666666666667,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.8444444444444444,
+      "top5_jaccard_meanstd": {
+        "mean": 0.8444444444444444,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.0,
+      "explainer_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 1049,
+      "instability": 0.2595258416311048,
+      "instability_meanstd": {
+        "mean": 0.2595258416311048,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.5576719576719575,
+      "top5_jaccard_meanstd": {
+        "mean": 0.5576719576719575,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.026504711948790893,
+      "explainer_instability_meanstd": {
+        "mean": 0.026504711948790893,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 1050,
+      "instability": 0.4090896159317212,
+      "instability_meanstd": {
+        "mean": 0.4090896159317212,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.44523809523809504,
+      "top5_jaccard_meanstd": {
+        "mean": 0.44523809523809504,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.02214838193456614,
+      "explainer_instability_meanstd": {
+        "mean": 0.02214838193456614,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 1063,
+      "instability": 0.46371428571428575,
+      "instability_meanstd": {
+        "mean": 0.46371428571428575,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.3774250440917107,
+      "top5_jaccard_meanstd": {
+        "mean": 0.3774250440917107,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.004099025974025949,
+      "explainer_instability_meanstd": {
+        "mean": 0.004099025974025949,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 1067,
+      "instability": 0.3681558441558441,
+      "instability_meanstd": {
+        "mean": 0.3681558441558441,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.40079365079365087,
+      "top5_jaccard_meanstd": {
+        "mean": 0.40079365079365087,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.023457792207792205,
+      "explainer_instability_meanstd": {
+        "mean": 0.023457792207792205,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 1068,
+      "instability": 0.3208311688311688,
+      "instability_meanstd": {
+        "mean": 0.3208311688311688,
+        "std": 0.0,
+        "n": 1
+      },
+      "top5_jaccard": 0.4962962962962962,
+      "top5_jaccard_meanstd": {
+        "mean": 0.4962962962962962,
+        "std": 0.0,
+        "n": 1
+      },
+      "pred_instability": 0.0,
+      "pred_instability_meanstd": {
+        "mean": 0.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "explainer_instability": 0.01603084415584416,
+      "explainer_instability_meanstd": {
+        "mean": 0.01603084415584416,
+        "std": 0.0,
+        "n": 1
+      }
+    }
+  ],
+  "pilot_b": [
+    {
+      "dataset_id": 15,
+      "fidelity": 1.0,
+      "fidelity_meanstd": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "sec_per_query_meanstd": {
+        "mean": 11.769760036468506,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 29,
+      "fidelity": 1.0,
+      "fidelity_meanstd": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "sec_per_query_meanstd": {
+        "mean": 18.67647590637207,
+        "std": 0.0,
+        "n": 1
+      }
+    },
+    {
+      "dataset_id": 31,
+      "fidelity": 1.0,
+      "fidelity_meanstd": {
+        "mean": 1.0,
+        "std": 0.0,
+        "n": 1
+      },
+      "sec_per_query_meanstd": {
+        "mean": 24.908704884847005,
+        "std": 0.0,
+        "n": 1
+      }
+    }
+  ],
+  "gates": {
+    "G0_A": {
+      "gate": "G0-A",
+      "pass": true,
+      "n_pass": 9,
+      "n_total": 10,
+      "per_dataset_pass": [
+        true,
+        true,
+        true,
+        true,
+        false,
+        true,
+        true,
+        true,
+        true,
+        true
+      ],
+      "detail": [
+        {
+          "dataset_id": 15,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.31933333333333336,
+          "explainer_instability": 0.0,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 29,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.37649999999999995,
+          "explainer_instability": 0.0014508928571428936,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 31,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.28403007518796997,
+          "explainer_instability": 0.007683270676691778,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 37,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.3633333333333333,
+          "explainer_instability": 0.0,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 50,
+          "pass": false,
+          "decouple_pred": false,
+          "over_explainer": false,
+          "feats_shift": false,
+          "instability": 0.08166666666666667,
+          "explainer_instability": 0.0,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 1049,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.2595258416311048,
+          "explainer_instability": 0.026504711948790893,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 1050,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.4090896159317212,
+          "explainer_instability": 0.02214838193456614,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 1063,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.46371428571428575,
+          "explainer_instability": 0.004099025974025949,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 1067,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.3681558441558441,
+          "explainer_instability": 0.023457792207792205,
+          "pred_instability": 0.0
+        },
+        {
+          "dataset_id": 1068,
+          "pass": true,
+          "decouple_pred": true,
+          "over_explainer": true,
+          "feats_shift": true,
+          "instability": 0.3208311688311688,
+          "explainer_instability": 0.01603084415584416,
+          "pred_instability": 0.0
+        }
+      ],
+      "criteria": {
+        "margin_over_pred": 0.15,
+        "margin_over_explainer": 0.1,
+        "max_top5_jaccard": 0.8,
+        "min_datasets": 7
+      },
+      "action_if_fail": "N\u1ebfu tr\u01b0\u1ee3t (ii) nhi\u1ec1u: nhi\u1ec5u explainer l\u1edbn -> t\u0103ng budget/trung b\u00ecnh h\u00f3a/explainer t\u1ea5t \u0111\u1ecbnh. N\u1ebfu tr\u01b0\u1ee3t (i): hi\u1ec7u \u1ee9ng ng\u1eef c\u1ea3nh y\u1ebfu -> xem l\u1ea1i gi\u1ea3 thuy\u1ebft RQ1."
+    },
+    "G0_B": {
+      "gate": "G0-B",
+      "pass": true,
+      "n_pass": 3,
+      "n_total": 3,
+      "per_dataset_pass": [
+        true,
+        true,
+        true
+      ],
+      "action_if_fail": "Ch\u1ec9nh k\u00edch th\u01b0\u1edbc l\u00e2n c\u1eadn/max_depth; n\u1ebfu v\u1eabn tr\u01b0\u1ee3t, xem l\u1ea1i gi\u1ea3 \u0111\u1ecbnh surrogate c\u1ee5c b\u1ed9."
+    },
+    "G0_overall": {
+      "gate": "G0",
+      "pass": true,
+      "decision": "SANG PHASE 1",
+      "subgates": [
+        {
+          "gate": "G0-A",
+          "pass": true,
+          "n_pass": 9,
+          "n_total": 10,
+          "per_dataset_pass": [
+            true,
+            true,
+            true,
+            true,
+            false,
+            true,
+            true,
+            true,
+            true,
+            true
+          ],
+          "detail": [
+            {
+              "dataset_id": 15,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.31933333333333336,
+              "explainer_instability": 0.0,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 29,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.37649999999999995,
+              "explainer_instability": 0.0014508928571428936,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 31,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.28403007518796997,
+              "explainer_instability": 0.007683270676691778,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 37,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.3633333333333333,
+              "explainer_instability": 0.0,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 50,
+              "pass": false,
+              "decouple_pred": false,
+              "over_explainer": false,
+              "feats_shift": false,
+              "instability": 0.08166666666666667,
+              "explainer_instability": 0.0,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 1049,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.2595258416311048,
+              "explainer_instability": 0.026504711948790893,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 1050,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.4090896159317212,
+              "explainer_instability": 0.02214838193456614,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 1063,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.46371428571428575,
+              "explainer_instability": 0.004099025974025949,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 1067,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.3681558441558441,
+              "explainer_instability": 0.023457792207792205,
+              "pred_instability": 0.0
+            },
+            {
+              "dataset_id": 1068,
+              "pass": true,
+              "decouple_pred": true,
+              "over_explainer": true,
+              "feats_shift": true,
+              "instability": 0.3208311688311688,
+              "explainer_instability": 0.01603084415584416,
+              "pred_instability": 0.0
+            }
+          ],
+          "criteria": {
+            "margin_over_pred": 0.15,
+            "margin_over_explainer": 0.1,
+            "max_top5_jaccard": 0.8,
+            "min_datasets": 7
+          },
+          "action_if_fail": "N\u1ebfu tr\u01b0\u1ee3t (ii) nhi\u1ec1u: nhi\u1ec5u explainer l\u1edbn -> t\u0103ng budget/trung b\u00ecnh h\u00f3a/explainer t\u1ea5t \u0111\u1ecbnh. N\u1ebfu tr\u01b0\u1ee3t (i): hi\u1ec7u \u1ee9ng ng\u1eef c\u1ea3nh y\u1ebfu -> xem l\u1ea1i gi\u1ea3 thuy\u1ebft RQ1."
+        },
+        {
+          "gate": "G0-B",
+          "pass": true,
+          "n_pass": 3,
+          "n_total": 3,
+          "per_dataset_pass": [
+            true,
+            true,
+            true
+          ],
+          "action_if_fail": "Ch\u1ec9nh k\u00edch th\u01b0\u1edbc l\u00e2n c\u1eadn/max_depth; n\u1ebfu v\u1eabn tr\u01b0\u1ee3t, xem l\u1ea1i gi\u1ea3 \u0111\u1ecbnh surrogate c\u1ee5c b\u1ed9."
+        }
+      ]
+    }
+  }
+}

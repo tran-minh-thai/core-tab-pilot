@@ -1,0 +1,5 @@
+# Keep artifact bytes exactly as written. Line endings are sometimes the only thing that
+# distinguishes two runs, so git must not normalise them here.
+results/**        -text
+results-probe/**  -text
+results-invariant/** -text

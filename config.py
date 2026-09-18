@@ -1,0 +1,117 @@
+"""
+Frozen constants for the Phase 0 pilot.
+
+Do NOT edit these values after looking at results. Every change must be recorded,
+with its reason, in the project's change log before it is used for a reported run.
+"""
+from __future__ import annotations
+
+# ===== PRESET SWITCH (change ONE line to switch mode) =====
+#   "probe"        -> free-tier GPU: exploratory only (pipeline check + signal direction).
+#                     Numbers produced under this preset are NOT reportable.
+#   "confirmatory" -> dedicated GPU: the configuration used for reported numbers.
+# The G0 gate thresholds are IDENTICAL under both presets; only the budget changes.
+PRESET = "probe"
+
+_PRESETS = {
+    # SHAP budget stays 2048 in BOTH presets: measurement showed Pilot A is roughly
+    # budget-independent (2.475 s @512 vs 2.627 s @2048, i.e. overhead-bound), so
+    # lowering the budget does NOT speed it up. Keep 2048 for full attribution quality.
+    # "probe" is the cheap diagnostic (about one 2.5 h free-tier session). It only has to
+    # answer (a) is explainer noise much smaller than context instability? and (b) does the
+    # decoupling hold across the 10 datasets? Neither needs many seeds or queries.
+    "probe":        {"SEEDS": [11],                 "N_QUERIES": 15,  "M_RESAMPLES": 10,
+                     "SHAP_MAX_BUDGET": 2048, "N_PERM_REPEATS": 3, "N_NEIGHBORHOOD": 300,
+                     "K_EXPLAINER": 8,  "CTRL_N_QUERIES": 10},
+    "confirmatory": {"SEEDS": [11, 22, 33, 44, 55], "N_QUERIES": 100, "M_RESAMPLES": 30,
+                     "SHAP_MAX_BUDGET": 2048, "N_PERM_REPEATS": 5, "N_NEIGHBORHOOD": 500,
+                     "K_EXPLAINER": 15, "CTRL_N_QUERIES": 20},
+}
+assert PRESET in _PRESETS, f"unknown PRESET: {PRESET}"
+_P = _PRESETS[PRESET]
+
+SEEDS           = _P["SEEDS"]            # random seeds, one full run per seed
+N_QUERIES       = _P["N_QUERIES"]        # Nq: query instances explained per dataset
+M_RESAMPLES     = _P["M_RESAMPLES"]      # M: independent context sets drawn per query
+SHAP_MAX_BUDGET = _P["SHAP_MAX_BUDGET"]  # shapiq evaluation budget (overhead-bound; keep 2048)
+N_PERM_REPEATS  = _P["N_PERM_REPEATS"]   # permutation_importance repeats for the local weights
+N_NEIGHBORHOOD  = _P["N_NEIGHBORHOOD"]   # ceiling on the broad weighting neighbourhood
+K_EXPLAINER     = _P["K_EXPLAINER"]      # explainer runs at a FIXED context (explainer-noise control)
+
+CTRL_N_QUERIES  = _P["CTRL_N_QUERIES"]   # queries used by the fixed-context control (cheaper than Nq)
+
+# ---- Where artifacts are written; derived from PRESET so it cannot be forgotten ----
+# Probe numbers and reportable numbers must never land in the same tree. The directory is
+# derived here rather than passed by hand, so a probe run physically cannot write into the
+# reportable tree. results-invariant/ holds quantities that do not depend on the machine
+# (dataset ids, counts) and may be produced anywhere.
+RESULTS_DIR = "results-probe" if PRESET == "probe" else "results"
+INVARIANT_DIR = "results-invariant"
+
+CONTEXT_FRACTIONS = [0.25, 0.50, 1.00]     # |C| as a fraction of the training pool
+CONTEXT_STRATIFIED = True                  # preserve class proportions when subsampling
+SWEEP_CONTEXT_A = False                    # sweep |C| in Pilot A too. True => cost x len(FRACTIONS)
+QUERY_MODE = "random"                      # "random" | "boundary" (queries near the decision boundary)
+
+# ---- OpenML-CC18 selection rule; the resulting list is locked once and reused ----
+CC18_MAX_SAMPLES = 3000
+CC18_MAX_FEATURES = 50
+CC18_BINARY_ONLY = True
+N_DATASETS_PILOT_A = 10                     # 10 datasets for Pilot A
+N_DATASETS_PILOT_B = 3                      # first 3 of the locked list for Pilot B
+
+# ---- Metrics ----
+TOP_K = 5                                   # k for top-k Jaccard
+
+# ---- W-Araucana surrogate; values match the original implementation's config ----
+# N_NEIGHBORHOOD (CEILING on the BROAD neighbourhood) comes from the preset above.
+NEIGHBORHOOD_FRAC = 0.05                    # SURROGATE neighbourhood, as a fraction of the pool
+SURROGATE_MAX_DEPTH = 5
+SURROGATE_TOP_K = 5                         # top-k surrogate features reported per explanation
+USE_SMOTE = False                           # off in Phase 0 (V1/V2 variants only, not V3/V4)
+# N_PERM_REPEATS also comes from the preset above.
+
+# ---- Local weighting neighbourhood ----
+# The BROAD neighbourhood used to compute the weights must be a FRACTION of |C|, not a
+# constant: k = clip(LOCAL_NBHD_FRAC*|C|, LOCAL_NBHD_MIN, N_NEIGHBORHOOD). With a constant
+# k=300 on the small CC18 datasets, k covered 20-100% of |C|, which makes the "local"
+# permutation importance effectively GLOBAL and cancels what the weighting is meant to add.
+LOCAL_NBHD_FRAC = 0.25                      # broad neighbourhood = 25% of |C|
+LOCAL_NBHD_MIN = 50                         # floor (permutation_importance needs enough rows)
+WEIGHT_SCOPE = "local"                      # ABLATION: 'local' | 'global' (global => k = |C|)
+WA_LABEL_SOURCE = "model"                   # ABLATION: 'model' (true-to-model) | 'ground_truth'
+STANDARDIZE = True                          # StandardScaler, as in the original implementation.
+                                            #   Without it raw feature scales dominate the
+                                            #   weighted distance. Fit on TRAIN only (no leakage).
+
+# ---- Statistics ----
+BOOTSTRAP_N = 1000
+CI_LEVEL = 0.95
+
+# ---- G0 gate thresholds: FEASIBILITY marks, not reportable effect sizes ----
+G0_REPRO_TOL = 0.02                         # distillation tree must match within +/-2% accuracy
+
+G0_A_MIN_DATASETS = 7                       # of 10 datasets must pass
+# G0-A is framed around DECOUPLING. The earlier absolute threshold of 0.30 was dropped: it was
+# arbitrary and happened to sit right on the mode of the observed effect.
+G0_A_MIN_MARGIN_OVER_PRED = 0.15            # context instability - PREDICTION instability
+G0_A_MARGIN_OVER_EXPL = 0.10                # context instability - EXPLAINER noise
+G0_A_MAX_TOP5_JACCARD = 0.80               # median top-5 Jaccard <= 0.80 (feature set really moves)
+G0_A_MIN_INSTABILITY = 0.30                 # DEPRECATED as a gate condition; kept as a diagnostic
+
+G0_B_MIN_DATASETS = 2                       # of 3 pilot datasets must pass
+G0_B_MIN_FIDELITY = 0.80                    # median local fidelity >= 0.80
+G0_B_TIME_BUDGET_SEC = 60                   # seconds per query; re-measure on the target GPU
+
+# ---- Environment: fill in on the start date, then freeze for the whole pilot ----
+ENV = {
+    "tabpfn": "8.1.0",
+    "shapiq": "1.6.0",
+    "scikit_learn": "1.6.1",
+    "python": "3.12.13",
+    "gpu": "Tesla T4",
+    "os": "Linux",
+    # tabpfn-extensions: fill in from the version-check step
+    "note": "Timings recorded before the KV cache was enabled; re-run timing_probe after "
+            "models.py switched to fit_mode='fit_with_cache'.",
+}

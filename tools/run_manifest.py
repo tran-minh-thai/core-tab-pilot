@@ -1,0 +1,160 @@
+"""
+Write a provenance manifest next to a run's artifacts.
+
+A result without a manifest cannot be traced back to the code that produced it, so this is
+run for every measurement, including quick exploratory ones: the quick run is exactly the
+one whose number gets quoted later.
+
+The manifest records the commit, whether the working tree was clean, the interpreter and
+library versions, the machine, and a checksum of every input file given.
+
+    python -m tools.run_manifest --out results/ --label pilot_a_seed11 \
+        --data results-invariant/locked_datasets.json
+
+    # refuse to write if the working tree has uncommitted changes
+    python -m tools.run_manifest --out results/ --label x --require-clean
+
+Importing it instead:
+
+    from tools.run_manifest import write_manifest
+    write_manifest("results", "pilot_a_seed11", data_files=[...], extra={...})
+"""
+from __future__ import annotations
+import argparse, hashlib, json, os, platform, subprocess, sys, datetime
+
+
+def _git(*args):
+    """Run a git command, returning None when git is unavailable or this is not a repo."""
+    try:
+        out = subprocess.run(["git", *args], capture_output=True, text=True, timeout=15)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return out.stdout.strip() if out.returncode == 0 else None
+
+
+def git_state():
+    """Return the commit and the working-tree state.
+
+    'tree' is one of 'clean', 'MODIFIED (n files)', or 'unknown'. It is written into the
+    artifact so the state is visible in the file itself, not only checked at the gate: a
+    commit hash recorded from a dirty tree describes code that never ran, which is worse
+    than recording nothing.
+    """
+    commit = _git("rev-parse", "HEAD")
+    if commit is None:
+        return {"commit": None, "branch": None, "tree": "unknown"}
+    status = _git("status", "--porcelain")
+    if status is None:
+        tree = "unknown"
+    elif status == "":
+        tree = "clean"
+    else:
+        tree = f"MODIFIED ({len(status.splitlines())} files)"
+    return {"commit": commit, "branch": _git("rev-parse", "--abbrev-ref", "HEAD"), "tree": tree}
+
+
+def sha256(path, chunk=1 << 20):
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(chunk), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def code_hash(roots=("src", "scripts", "config.py")):
+    """Hash of the source tree. This is what distinguishes 'the old number was wrong' from
+    'the code changed since then'; without it an argument about an old number cannot end."""
+    h = hashlib.sha256()
+    files = []
+    for root in roots:
+        if os.path.isfile(root):
+            files.append(root)
+        elif os.path.isdir(root):
+            for dirpath, dirnames, filenames in os.walk(root):
+                dirnames[:] = [d for d in dirnames if d != "__pycache__"]
+                files.extend(os.path.join(dirpath, f) for f in filenames if f.endswith(".py"))
+    for fp in sorted(files):
+        h.update(fp.encode()); h.update(sha256(fp).encode())
+    return {"code_sha256": h.hexdigest(), "n_files": len(files)}
+
+
+def library_versions():
+    versions = {"python": sys.version.split()[0]}
+    for name in ("numpy", "scipy", "sklearn", "tabpfn", "shapiq",
+                 "tabpfn_extensions", "openml", "imblearn", "torch"):
+        try:
+            mod = __import__(name)
+            versions[name] = getattr(mod, "__version__", "unknown")
+        except Exception:
+            versions[name] = None
+    return versions
+
+
+def gpu_info():
+    try:
+        import torch
+        if torch.cuda.is_available():
+            return {"cuda": True, "device": torch.cuda.get_device_name(0)}
+        return {"cuda": False, "device": None}
+    except Exception:
+        return {"cuda": None, "device": None}
+
+
+def write_manifest(out_dir, label, data_files=(), extra=None, require_clean=False):
+    """Write <out_dir>/run_meta_<label>.json and return its path."""
+    git = git_state()
+    if require_clean and git["tree"] != "clean":
+        raise SystemExit(
+            f"refusing to run: working tree is '{git['tree']}' (expected 'clean').\n"
+            f"  repository: {os.path.abspath(os.curdir)}\n"
+            f"  commit:     {git['commit']}\n"
+            f"Commit or stash the changes first, so the recorded commit describes the code "
+            f"that actually ran.")
+    if git["tree"] != "clean":
+        print(f"[!] working tree is '{git['tree']}'. The recorded commit {git['commit']} "
+              f"does NOT fully describe the code being run.", file=sys.stderr)
+
+    import config as C
+    manifest = {
+        "label": label,
+        "utc": datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"),
+        "argv": sys.argv,
+        "git": git,
+        "code": code_hash(),
+        "preset": C.PRESET,
+        "results_dir": C.RESULTS_DIR,
+        "config": {k: getattr(C, k) for k in
+                   ("SEEDS", "N_QUERIES", "M_RESAMPLES", "SHAP_MAX_BUDGET",
+                    "N_PERM_REPEATS", "N_NEIGHBORHOOD", "K_EXPLAINER", "CTRL_N_QUERIES",
+                    "WEIGHT_SCOPE", "WA_LABEL_SOURCE", "STANDARDIZE", "QUERY_MODE")},
+        "libraries": library_versions(),
+        "gpu": gpu_info(),
+        "machine": {"node": platform.node(), "platform": platform.platform(),
+                    "machine": platform.machine(), "processor": platform.processor()},
+        "data": {fp: (sha256(fp) if os.path.exists(fp) else None) for fp in data_files},
+    }
+    if extra:
+        manifest["extra"] = extra
+    os.makedirs(out_dir, exist_ok=True)
+    fp = os.path.join(out_dir, f"run_meta_{label}.json")
+    with open(fp, "w") as f:
+        json.dump(manifest, f, indent=2)
+    return fp
+
+
+def main():
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=None, help="directory to write into (default: by PRESET)")
+    ap.add_argument("--label", required=True, help="short name for this run")
+    ap.add_argument("--data", nargs="*", default=[], help="input files to checksum")
+    ap.add_argument("--require-clean", action="store_true",
+                    help="exit non-zero when the working tree has uncommitted changes")
+    args = ap.parse_args()
+    import config as C
+    fp = write_manifest(args.out or C.RESULTS_DIR, args.label,
+                        data_files=args.data, require_clean=args.require_clean)
+    print(f"wrote {fp}")
+
+
+if __name__ == "__main__":
+    main()

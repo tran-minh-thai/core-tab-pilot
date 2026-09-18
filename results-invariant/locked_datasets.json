@@ -1,0 +1,17 @@
+{
+  "dataset_ids": [
+    15,
+    29,
+    31,
+    37,
+    50,
+    1049,
+    1050,
+    1063,
+    1067,
+    1068
+  ],
+  "meta": {
+    "rule": "OpenML-CC18, binary, n<=3000, d<=50, sorted by dataset id asc, first 10"
+  }
+}

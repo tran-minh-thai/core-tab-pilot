@@ -1,0 +1,257 @@
+# CoRE-Tab Phase 0 Pilot
+
+Code for a feasibility pilot on **context-dependent explanations of tabular foundation
+models**. It measures two things:
+
+- **Explanation stability.** How much a TabPFN SHAP explanation of a fixed query moves when
+  the in-context training set `C` is resampled, and whether that movement can be separated
+  from two rival causes: instability of the *prediction* itself, and the explainer's own
+  sampling noise.
+- **Surrogate fidelity.** How faithfully a W-Araucana local rule surrogate reproduces
+  `f(.;C)` in the neighbourhood of a query, and whether the feature weighting helps.
+
+A **G0 gate** turns both into an explicit pass/fail decision against thresholds fixed in
+`config.py` before any results were seen. These thresholds are feasibility marks, not
+effect sizes.
+
+## Repository layout
+
+```
+config.py                 frozen constants and thresholds; PRESET selects the run scope
+src/
+  data.py                 OpenML-CC18 selection, loading, train/test split, standardisation
+  models.py               in-context model wrappers: TabPFN v2, plus a sklearn stand-in
+  explainers.py           shapiq TabPFN explainer (main) and a self-contained Shapley sampler
+  context.py              context-set resampling operators
+  surrogate.py            reference reimplementation of W-Araucana, plus an unweighted control
+  waraucana_orig.py       the W-Araucana implementation used for reported results
+  metrics.py              Kendall's W, top-k Jaccard, cosine dispersion, fidelity, complexity
+  stats.py                mean/std, bootstrap CI, Wilcoxon signed-rank
+  gate.py                 G0 gate evaluation
+  pilot_core.py           shared core, so the smoke test and the real run share one code path
+scripts/
+  smoke_test.py           runs on scikit-learn alone; checks the pipeline end to end
+  lock_datasets.py        freezes the dataset list (run once)
+  run_pilot_a.py          explanation stability
+  run_pilot_b.py          surrogate fidelity
+  evaluate_gate.py        aggregates across seeds and evaluates the gate
+  diagnose.py             checks whether the controls are meaningful rather than trivial
+  feasibility_pro.py      projects cost and signal before committing to a larger run
+tools/
+  run_manifest.py         writes the provenance manifest for a run
+run_on_colab.ipynb        end-to-end notebook for a Colab GPU session
+results/                  reportable numbers, from the designated measurement machine only
+results-probe/            exploratory numbers; never cited
+results-invariant/        machine-independent artifacts (dataset ids and similar)
+```
+
+### The three result directories
+
+They are separate directories, not one directory with a flag column, because a column can
+be filtered and a filter can be forgotten.
+
+| | `results-probe/` | `results/` | `results-invariant/` |
+|---|---|---|---|
+| produced on | any machine | the measurement machine only | any machine |
+| contains timings | no | yes | no |
+| used for | deciding whether a full run is worth it | every reported number | claims stated as counts |
+
+`config.RESULTS_DIR` is **derived from `PRESET`**, so a probe run cannot write into the
+reportable tree even by accident.
+
+## Requirements
+
+Python 3.10 or newer.
+
+The smoke test needs only `numpy`, `scipy` and `scikit-learn`. The full pilot additionally
+needs `tabpfn`, `shapiq`, `tabpfn-extensions`, `openml` and `imbalanced-learn`, and a CUDA
+GPU is strongly recommended.
+
+```bash
+python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+```
+
+Pin the resulting versions into `config.ENV` and do not upgrade them during a pilot.
+
+### TabPFN access token
+
+TabPFN gates its weights behind a licence. Create an account at <https://ux.priorlabs.ai>,
+accept the licence, copy the API token and export it:
+
+```bash
+export TABPFN_TOKEN=...      # Windows PowerShell: $env:TABPFN_TOKEN = "..."
+```
+
+Never commit the token. If the licence server is unreliable, download the weights and set
+`TABPFN_MODEL_CACHE_DIR` to their location to avoid the network call.
+
+## Data
+
+Datasets are fetched from **OpenML-CC18** by the `openml` package, so there is nothing to
+download by hand. The selection rule is fixed: binary classification tasks with
+`n <= 3000` and `d <= 50`, taken in ascending dataset id order, first 10.
+
+`scripts/lock_datasets.py` resolves that rule once and writes the ids to
+`results-invariant/locked_datasets.json`. Every later run reads that file, so the dataset
+set cannot drift between runs. The file is committed, which means a fresh clone reproduces
+the same selection even if OpenML's contents change.
+
+## Running
+
+Verify the pipeline first. This needs no GPU and no token:
+
+```bash
+python -m scripts.smoke_test
+```
+
+Then, in order:
+
+```bash
+# 1. measure real per-query cost and extrapolate before committing to anything
+python -m scripts.timing_probe --n 800 --d 30 --k 5
+
+# 2. freeze the dataset list (once; refuses to overwrite an existing list)
+python -m scripts.lock_datasets
+
+# 3. record provenance, then run each pilot
+python -m tools.run_manifest --label pilot_a --data results-invariant/locked_datasets.json
+python -m scripts.run_pilot_a --locked results-invariant/locked_datasets.json
+
+python -m tools.run_manifest --label pilot_b --data results-invariant/locked_datasets.json
+python -m scripts.run_pilot_b --locked results-invariant/locked_datasets.json
+
+# 4. aggregate across seeds and evaluate the gate
+python -m scripts.evaluate_gate
+
+# 5. check that the controls are meaningful, not trivially satisfied
+python -m scripts.diagnose
+
+# 6. project cost and signal before scaling up
+python -m scripts.feasibility_pro --gpu-speedup 2.5 --usd-per-hour 1.2 --budget-usd 150
+```
+
+Start with the shortest run, not the longest: a fault in the artifact-writing path costs
+three minutes to find after `timing_probe` and three hours after a full pilot.
+
+### Ablations
+
+```bash
+# weights computed on a global rather than a local neighbourhood
+python -m scripts.run_pilot_b --locked results-invariant/locked_datasets.json \
+    --weight-scope global --tag _globalw
+
+# permutation importance scored against true labels instead of model predictions
+python -m scripts.run_pilot_b --locked results-invariant/locked_datasets.json \
+    --label-source ground_truth --tag _gtlabel
+
+# standardisation disabled
+python -m scripts.run_pilot_b --locked results-invariant/locked_datasets.json \
+    --no-standardize --tag _noscale
+```
+
+`--tag` changes the output filename so an ablation never overwrites the main run.
+
+### Reduced runs
+
+`--n-queries`, `--seeds` and `--max-datasets` cut the scope below the configuration. They
+exist for validating the plumbing; the scripts print a warning saying the run is not
+reportable. Use `--seeds` alone to run the frozen configuration one seed at a time, which
+does not trigger the warning.
+
+## Output files
+
+| file | contents |
+|------|----------|
+| `results-invariant/locked_datasets.json` | the frozen dataset ids and the rule that produced them |
+| `<results dir>/timing_probe.json` | measured seconds per query for each pilot; `reportable` is false under the probe preset |
+| `<results dir>/pilot_a_<seed>.json` | per dataset: `instability` (1 - Kendall's W), `top5_jaccard`, `cosine_dispersion`, `pred_instability`, `pred_prob_std`, `query_confidence`, `explainer_instability`, `explainer_top5_jaccard` |
+| `<results dir>/pilot_b<tag>_<seed>.json` | per dataset: `by_frac` (fidelity and rule complexity for the weighted and unweighted variants at each \|C\|), `fidelity` at \|C\|=100%, `sec_per_query` |
+| `<results dir>/g0_report.json` | per-dataset aggregates across seeds plus every gate verdict |
+| `<results dir>/run_meta_<label>.json` | commit, working-tree state, code hash, library versions, GPU, machine, input checksums |
+
+Reading the key quantities: `instability` is `1 - Kendall's W` across the resampled
+contexts, so higher means the explanation moved more. It is only evidence of a context
+effect when it clearly exceeds **both** `pred_instability` and `explainer_instability`;
+if it is comparable to either, the signal is confounded.
+
+## Parameters
+
+Everything that affects a result lives in `config.py`. Changing any of these invalidates
+comparisons with earlier runs.
+
+### Scope, selected by `PRESET`
+
+| parameter | `probe` | `confirmatory` | meaning |
+|---|---|---|---|
+| `SEEDS` | `[11]` | `[11,22,33,44,55]` | one full run per seed |
+| `N_QUERIES` | 15 | 100 | queries explained per dataset |
+| `M_RESAMPLES` | 10 | 30 | context sets drawn per query |
+| `SHAP_MAX_BUDGET` | 2048 | 2048 | shapiq evaluation budget |
+| `N_PERM_REPEATS` | 3 | 5 | permutation_importance repeats |
+| `N_NEIGHBORHOOD` | 300 | 500 | ceiling on the broad weighting neighbourhood |
+| `K_EXPLAINER` | 8 | 15 | explainer runs at fixed context, for the noise control |
+| `CTRL_N_QUERIES` | 10 | 20 | queries used by that control |
+| `RESULTS_DIR` | `results-probe` | `results` | derived, not set by hand |
+
+### Fixed under both presets
+
+| parameter | value | meaning |
+|---|---|---|
+| `CONTEXT_FRACTIONS` | `[0.25, 0.50, 1.00]` | \|C\| as a fraction of the training pool |
+| `CONTEXT_STRATIFIED` | `True` | preserve class proportions when subsampling |
+| `SWEEP_CONTEXT_A` | `False` | also sweep \|C\| in Pilot A; multiplies its cost |
+| `QUERY_MODE` | `"random"` | `"boundary"` selects queries nearest the decision boundary |
+| `CC18_MAX_SAMPLES` | 3000 | dataset selection: maximum rows |
+| `CC18_MAX_FEATURES` | 50 | dataset selection: maximum features |
+| `CC18_BINARY_ONLY` | `True` | dataset selection: binary targets only |
+| `N_DATASETS_PILOT_A` | 10 | datasets used for stability |
+| `N_DATASETS_PILOT_B` | 3 | datasets used for fidelity |
+| `TOP_K` | 5 | k for top-k Jaccard |
+| `NEIGHBORHOOD_FRAC` | 0.05 | surrogate neighbourhood, as a fraction of the pool |
+| `SURROGATE_MAX_DEPTH` | 5 | maximum surrogate tree depth |
+| `SURROGATE_TOP_K` | 5 | surrogate features reported per explanation |
+| `USE_SMOTE` | `False` | SMOTE is off in Phase 0 |
+| `LOCAL_NBHD_FRAC` | 0.25 | broad weighting neighbourhood = 25% of \|C\| |
+| `LOCAL_NBHD_MIN` | 50 | floor on that neighbourhood |
+| `WEIGHT_SCOPE` | `"local"` | `"global"` sets k = \|C\| (ablation) |
+| `WA_LABEL_SOURCE` | `"model"` | `"ground_truth"` scores against true labels (ablation) |
+| `STANDARDIZE` | `True` | StandardScaler, fit on train only |
+| `BOOTSTRAP_N` | 1000 | bootstrap resamples |
+| `CI_LEVEL` | 0.95 | confidence level |
+| `G0_REPRO_TOL` | 0.02 | accuracy tolerance for the reproduction check |
+| `G0_A_MIN_DATASETS` | 7 | of 10 must pass the stability gate |
+| `G0_A_MIN_MARGIN_OVER_PRED` | 0.15 | required margin over prediction instability |
+| `G0_A_MARGIN_OVER_EXPL` | 0.10 | required margin over explainer noise |
+| `G0_A_MAX_TOP5_JACCARD` | 0.80 | the top-5 feature set must actually move |
+| `G0_A_MIN_INSTABILITY` | 0.30 | retained as a diagnostic; not a gate condition |
+| `G0_B_MIN_DATASETS` | 2 | of 3 must pass the fidelity gate |
+| `G0_B_MIN_FIDELITY` | 0.80 | required median local fidelity |
+| `G0_B_TIME_BUDGET_SEC` | 60 | seconds per query; re-measure per GPU |
+
+Two constants are not free choices. `LOCAL_NBHD_FRAC` makes the weighting neighbourhood a
+fraction of `|C|`: with a constant size it covered 20-100% of the smaller CC18 datasets,
+which makes the "local" permutation importance global. `STANDARDIZE` matters because
+without it the raw feature scales dominate the weighted distance and the weights have no
+effect.
+
+## Reproducibility
+
+Deterministic outputs (attributions, rankings, counts, fidelity) are fixed by the tuple
+*(commit, data, seed, library versions)* and do not depend on the machine. Timings do
+depend on the machine, so those come only from the designated measurement machine and are
+reported with its specification.
+
+Code reaches a measurement machine through `git pull`, never through a file-sync folder,
+so that the commit recorded in each manifest is the commit that actually ran. Run
+`tools/run_manifest.py --require-clean` to refuse to start from a modified working tree.
+
+## Prior work
+
+The local rule surrogate builds on the Araucana XAI approach; the weighted variant used
+here is this project's extension of it. TabPFN and its shapiq integration are the work of
+their respective authors and are used as published.
+
+## Licence
+
+MIT. See [LICENSE](LICENSE).

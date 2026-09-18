@@ -1,0 +1,10 @@
+{
+  "t_a_per_q_resample": 3.1220290660858154,
+  "t_b_per_q": 39.07195997238159,
+  "measured_preset": "probe",
+  "shap_budget": 2048,
+  "perm_repeats": 3,
+  "n_neighborhood": 300,
+  "probe_n": 800,
+  "probe_d": 30
+}
