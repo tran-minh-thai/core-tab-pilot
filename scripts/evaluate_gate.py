@@ -12,14 +12,12 @@ import numpy as np
 import config as C
 from src import stats as S
 from src import gate as G
+from src.runs import load_seed_runs
 
 
-def _load(pattern):
-    out = {}
-    for fp in sorted(glob.glob(pattern)):
-        seed = int(os.path.splitext(fp)[0].split("_")[-1])
-        out[seed] = json.load(open(fp))
-    return out
+def _load(results_dir, prefix):
+    """Main-run files only: <prefix>_<seed>.json. Ablation files are never mixed in."""
+    return load_seed_runs(results_dir, prefix)
 
 
 def aggregate_pilot_a(runs):
@@ -60,8 +58,8 @@ def aggregate_pilot_b(runs):
 
 def main(results_dir=None):
     results_dir = results_dir or C.RESULTS_DIR
-    a = aggregate_pilot_a(_load(os.path.join(results_dir, "pilot_a_*.json")))
-    b = aggregate_pilot_b(_load(os.path.join(results_dir, "pilot_b_*.json")))
+    a = aggregate_pilot_a(_load(results_dir, "pilot_a"))
+    b = aggregate_pilot_b(_load(results_dir, "pilot_b"))
 
     report = {"preset": C.PRESET, "results_dir": results_dir,
               "pilot_a": a, "pilot_b": b, "gates": {}}

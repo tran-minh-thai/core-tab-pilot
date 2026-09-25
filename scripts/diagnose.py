@@ -12,14 +12,12 @@ import glob, json, os
 import numpy as np
 
 import config as C
+from src.runs import load_seed_runs
 
 
-def _load(pattern):
-    out = {}
-    for fp in sorted(glob.glob(pattern)):
-        seed = os.path.splitext(fp)[0].split("_")[-1]
-        out[seed] = json.load(open(fp))
-    return out
+def _load(results_dir, prefix):
+    """Main-run files only: <prefix>_<seed>.json. Ablation files are never mixed in."""
+    return load_seed_runs(results_dir, prefix)
 
 
 def diag_pred(runs):
@@ -77,8 +75,8 @@ def diag_rq2(runs):
 def main(results_dir=None):
     results_dir = results_dir or C.RESULTS_DIR
     print(f"(reading {results_dir})")
-    diag_pred(_load(os.path.join(results_dir, "pilot_a_*.json")))
-    diag_rq2(_load(os.path.join(results_dir, "pilot_b_*.json")))
+    diag_pred(_load(results_dir, "pilot_a"))
+    diag_rq2(_load(results_dir, "pilot_b"))
 
 
 if __name__ == "__main__":
