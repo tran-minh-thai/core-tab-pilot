@@ -20,8 +20,8 @@ effect sizes.
 config.py                 frozen constants and thresholds; PRESET selects the run scope
 src/
   data.py                 OpenML-CC18 selection, loading, train/test split, standardisation
-  models.py               in-context model wrappers: TabPFN v2, plus a sklearn stand-in
-  explainers.py           shapiq TabPFN explainer (main) and a self-contained Shapley sampler
+  models.py               in-context model wrappers: TabPFN (weights pinned in config), plus a sklearn stand-in
+  explainers.py           the three official tabpfn-extensions SHAP adapters, and a self-contained Shapley sampler
   context.py              context-set resampling operators
   surrogate.py            reference reimplementation of W-Araucana, plus an unweighted control
   waraucana_orig.py       the W-Araucana implementation used for reported results
@@ -29,6 +29,7 @@ src/
   stats.py                mean/std, bootstrap CI, Wilcoxon signed-rank
   gate.py                 G0 gate evaluation
   pilot_core.py           shared core, so the smoke test and the real run share one code path
+  runs.py                 loads per-seed result files without mixing in ablation files
 scripts/
   smoke_test.py           runs on scikit-learn alone; checks the pipeline end to end
   lock_datasets.py        freezes the dataset list (run once)
@@ -37,6 +38,8 @@ scripts/
   evaluate_gate.py        aggregates across seeds and evaluates the gate
   diagnose.py             checks whether the controls are meaningful rather than trivial
   feasibility_pro.py      projects cost and signal before committing to a larger run
+  cost_estimate.py        order-of-magnitude cost of the Phase 1 design options
+tests/                    pytest suite (python -m pytest tests)
 tools/
   run_manifest.py         writes the provenance manifest for a run
 run_on_colab.ipynb        end-to-end notebook for a Colab GPU session
@@ -63,16 +66,36 @@ reportable tree even by accident.
 
 Python 3.10 or newer.
 
-The smoke test needs only `numpy`, `scipy` and `scikit-learn`. The full pilot additionally
-needs `tabpfn`, `shapiq`, `tabpfn-extensions`, `openml` and `imbalanced-learn`, and a CUDA
-GPU is strongly recommended.
+The smoke test needs only `numpy`, `scipy` and `scikit-learn`. The full runs additionally
+need `tabpfn`, `tabpfn-extensions[interpretability]`, `shapiq`, `openml`, `imbalanced-learn`
+and `lime`, and a CUDA GPU is strongly recommended.
 
 ```bash
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
 
-Pin the resulting versions into `config.ENV` and do not upgrade them during a pilot.
+Every version in `requirements.txt` is pinned exactly and must equal `config.ENV`;
+`tests/test_environment.py` fails otherwise. `torch` is the one exception, because its build
+depends on the machine's CUDA runtime; the run manifest records the version that ran.
+
+### Model and explainer choices
+
+- **TabPFN weights** are selected explicitly: `config.TABPFN_MODEL_VERSION` and
+  `config.TABPFN_CHECKPOINT`. The package default is never used, and a run refuses to start
+  if the version resolves to a different checkpoint.
+- **Shapley feature removal** is `config.SHAP_REMOVAL`, one of the three official
+  `tabpfn-extensions` adapters: `impute` (default; KV cache applies), `recontextualize`
+  (re-fits TabPFN per coalition; much slower) or `inf` (masked features set to `+inf`).
+  Approximator and imputer are the adapters' defaults. For `recontextualize` the whole
+  context is passed as `x_test`: without it shapiq keeps only the first 80% of `C` as the
+  context and re-fits the caller's model on it.
+
+### Tests
+
+```bash
+python -m pytest tests
+```
 
 ### TabPFN access token
 
@@ -110,15 +133,13 @@ Then, in order:
 ```bash
 # 1. measure real per-query cost and extrapolate before committing to anything
 python -m scripts.timing_probe --n 800 --d 30 --k 5
+python -m scripts.timing_probe --shap-removal recontextualize --k 1   # cost of another paradigm
 
 # 2. freeze the dataset list (once; refuses to overwrite an existing list)
 python -m scripts.lock_datasets
 
-# 3. record provenance, then run each pilot
-python -m tools.run_manifest --label pilot_a --data results-invariant/locked_datasets.json
+# 3. run each pilot; each run writes its own provenance manifest first
 python -m scripts.run_pilot_a --locked results-invariant/locked_datasets.json
-
-python -m tools.run_manifest --label pilot_b --data results-invariant/locked_datasets.json
 python -m scripts.run_pilot_b --locked results-invariant/locked_datasets.json
 
 # 4. aggregate across seeds and evaluate the gate
@@ -164,11 +185,11 @@ does not trigger the warning.
 | file | contents |
 |------|----------|
 | `results-invariant/locked_datasets.json` | the frozen dataset ids and the rule that produced them |
-| `<results dir>/timing_probe.json` | measured seconds per query for each pilot; `reportable` is false under the probe preset |
+| `<results dir>/timing_probe_<paradigm>.json` | measured seconds per query for each pilot, with the SHAP paradigm, approximator and TabPFN weights; `reportable` is false under the probe preset. `results-probe/timing_probe.json` is the Phase 0 file, kept as a record |
 | `<results dir>/pilot_a_<seed>.json` | per dataset: `instability` (1 - Kendall's W), `top5_jaccard`, `cosine_dispersion`, `pred_instability`, `pred_prob_std`, `query_confidence`, `explainer_instability`, `explainer_top5_jaccard` |
-| `<results dir>/pilot_b<tag>_<seed>.json` | per dataset: `by_frac` (fidelity and rule complexity for the weighted and unweighted variants at each \|C\|), `fidelity` at \|C\|=100%, `sec_per_query` |
+| `<results dir>/pilot_b<tag>_<seed>.json` | per dataset: `by_frac` (fidelity, rule complexity and query counts for the weighted and unweighted variants at each \|C\|), `fidelity` at \|C\|=100% with its `n_queries` and `n_degenerate` (single-class neighbourhoods, excluded from the median), `sec_per_query` |
 | `<results dir>/g0_report.json` | per-dataset aggregates across seeds plus every gate verdict |
-| `<results dir>/run_meta_<label>.json` | commit, working-tree state, code hash, library versions, GPU, machine, input checksums |
+| `<results dir>/run_meta_<label>.json` | commit, working-tree state, code hash, library versions, TabPFN weights (version, checkpoint, sha256 when present), SHAP paradigm, GPU, machine, input checksums |
 
 Reading the key quantities: `instability` is `1 - Kendall's W` across the resampled
 contexts, so higher means the explanation moved more. It is only evidence of a context

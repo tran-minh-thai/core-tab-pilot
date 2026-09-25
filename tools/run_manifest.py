@@ -61,7 +61,7 @@ def sha256(path, chunk=1 << 20):
     return h.hexdigest()
 
 
-def code_hash(roots=("src", "scripts", "config.py")):
+def code_hash(roots=("src", "scripts", "tools", "config.py")):
     """Hash of the source tree. This is what distinguishes 'the old number was wrong' from
     'the code changed since then'; without it an argument about an old number cannot end."""
     h = hashlib.sha256()
@@ -80,14 +80,34 @@ def code_hash(roots=("src", "scripts", "config.py")):
 
 def library_versions():
     versions = {"python": sys.version.split()[0]}
-    for name in ("numpy", "scipy", "sklearn", "tabpfn", "shapiq",
-                 "tabpfn_extensions", "openml", "imblearn", "torch"):
+    for name in ("numpy", "scipy", "sklearn", "pandas", "tabpfn", "shapiq",
+                 "tabpfn_extensions", "lightgbm", "xgboost", "openml", "imblearn", "lime",
+                 "torch"):
         try:
             mod = __import__(name)
             versions[name] = getattr(mod, "__version__", "unknown")
         except Exception:
             versions[name] = None
     return versions
+
+
+def tabpfn_weights():
+    """The TabPFN weights the pinned configuration resolves to, with the checkpoint's sha256
+    when the file is present locally. The version alone is not enough: the same version name
+    can be re-released, and the package default moves between releases."""
+    import config as C
+    out = {"version": C.TABPFN_MODEL_VERSION, "checkpoint": C.TABPFN_CHECKPOINT,
+           "path": None, "sha256": None}
+    try:
+        from src.models import TabPFNContextModel
+        path = str(TabPFNContextModel().build_classifier().model_path)
+    except Exception as e:                       # tabpfn missing, or checkpoint mismatch
+        out["error"] = f"{type(e).__name__}: {e}"
+        return out
+    out["path"] = path
+    if os.path.exists(path):
+        out["sha256"] = sha256(path)
+    return out
 
 
 def gpu_info():
@@ -126,7 +146,9 @@ def write_manifest(out_dir, label, data_files=(), extra=None, require_clean=Fals
         "config": {k: getattr(C, k) for k in
                    ("SEEDS", "N_QUERIES", "M_RESAMPLES", "SHAP_MAX_BUDGET",
                     "N_PERM_REPEATS", "N_NEIGHBORHOOD", "K_EXPLAINER", "CTRL_N_QUERIES",
-                    "WEIGHT_SCOPE", "WA_LABEL_SOURCE", "STANDARDIZE", "QUERY_MODE")},
+                    "WEIGHT_SCOPE", "WA_LABEL_SOURCE", "STANDARDIZE", "QUERY_MODE",
+                    "TABPFN_MODEL_VERSION", "TABPFN_CHECKPOINT", "SHAP_REMOVAL")},
+        "tabpfn_weights": tabpfn_weights(),
         "libraries": library_versions(),
         "gpu": gpu_info(),
         "machine": {"node": platform.node(), "platform": platform.platform(),

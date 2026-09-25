@@ -1,0 +1,18 @@
+# cmd: .venv/bin/python -m docs.m0.cost_estimate
+# commit: bb6155046f5eac438ba8afba5ec6611bb4b38699 tree: 1 untracked/modified entries
+# script sha256: 8fcf592b8639af0be7a30f739105e91adc5d53e0049651835ccafb0eee10458b
+# input sha256: 947374f6724946da44ceff0cf88c3e6e237720eeb6375a51faba4f66511011d7  config.py sha256: 25d644c32a7ba2c3c3d30559eb2b4a97a7ee8963963b2e7a838e5f801fbe5935
+# python: Python 3.14.6  host: ThaiTMs-MacBook-Pro.local  utc: 2026-09-23T23:25:41Z
+unit times from results-probe/timing_probe.json: t_a=3.122 s/explanation, t_b=39.07 s/query (preset=probe, before KV cache, T4, synthetic n=800 d=30)
+confirmatory preset: seeds=5 Nq=100 M=30 K_explainer=15 ctrl_Nq=20
+levels: {'size': 4, 'bootstrap': 1, 'subsample80': 1, 'class_ratio': 3, 'shift': 4}
+anchor, Phase 0 confirmatory Pilot A: 165,000 explanations -> 143 h
+
+option                                   RQ1 expl.  RQ1 ctrl    RQ1 h  RQ2 wtd q.    RQ2 h  total h
+A full design, 10 core + 10 domain       3,900,000   150,000    3,512     220,000    2,388    5,900
+B class_ratio/shift on core only         2,850,000   150,000    2,602     150,000    1,628    4,230
+C M=10 for class_ratio/shift             2,500,000   150,000    2,298     220,000    2,388    4,686
+D = B + C                                2,150,000   150,000    1,995     150,000    1,628    3,623
+E = D with 5 domain datasets             1,700,000   112,500    1,572     130,000    1,411    2,983
+
+Not included (no timing exists yet): recontextualize SHAP subset, faithfulness perturbation passes, LIME, AraucanaXAI, V1/V3 (no permutation importance), boundary_shift / transfer-fidelity prediction passes.
