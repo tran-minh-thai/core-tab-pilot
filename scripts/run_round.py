@@ -3,12 +3,17 @@ Run one round of experiments end to end and push the results, so that whoever ru
 a single command:
 
     python -m scripts.run_round m1-probes
-    python -m scripts.run_round m1-probes --dry-run      # print the plan, run nothing
+    python -m scripts.run_round m1-probes m1-resampling-check   # several rounds, in order
+    python -m scripts.run_round m1-probes --dry-run             # print the plan, run nothing
 
 Steps: check the Python version, install the pinned requirements, check the GPU, run the
-tests, run the round's commands (applying its stop rules after each), then commit ONLY the
-round's result directories and push. Anything else modified in the working tree stops the
-round before committing, so a run can never push code changes.
+tests, then for each round: run its commands (applying its stop rules after each), commit ONLY
+its result directories and push. Anything else modified in the working tree stops the round
+before committing, so a run can never push code changes.
+
+A round whose manifest is already in the upstream branch has been run and pushed before; it is
+skipped instead of being run a second time over its own results (--rerun overrides this). So
+the same command can simply be repeated after a disconnect.
 
 Pushing uses whatever git credentials the clone was made with (on Colab: the credential
 helper set at clone time, which reads the token from the GH_TOKEN environment variable).
@@ -36,6 +41,14 @@ ROUNDS = {
         "stops": {0: ["batch_independence"]},
         "results": ["results-probe"],
         "manifest": "results-probe/run_meta_timing_probe_impute_n500_d9.json",
+    },
+    # Bootstrap at the full pool versus sampling without replacement at half the pool: same
+    # between-context variability of Shapley rankings? Exact Shapley values, two datasets.
+    "m1-resampling-check": {
+        "commands": [["-m", "scripts.resampling_check"]],
+        "stops": {},
+        "results": ["results-probe"],
+        "manifest": "results-probe/run_meta_resampling_check_M10_nq20_s20.json",
     },
 }
 
@@ -95,6 +108,17 @@ def status_paths() -> list[str]:
     return changed_paths(raw)
 
 
+def pushed_in(path: str) -> str | None:
+    """Short hash of the upstream commit that last touched `path`, or None if the upstream
+    branch does not contain it. Without an upstream (a local-only clone) HEAD is used."""
+    ref = "@{u}"
+    if subprocess.run(["git", "rev-parse", "--verify", "-q", ref], capture_output=True).returncode:
+        ref = "HEAD"
+    if subprocess.run(["git", "cat-file", "-e", f"{ref}:{path}"], capture_output=True).returncode:
+        return None
+    return git("log", "-1", "--format=%h", ref, "--", path) or None
+
+
 def run(cmd, **kw):
     print("$", " ".join(cmd), flush=True)
     return subprocess.run(cmd, check=True, **kw)
@@ -128,66 +152,96 @@ def github_login() -> str | None:
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("round", choices=sorted(ROUNDS))
+    ap.add_argument("rounds", nargs="+", choices=sorted(ROUNDS), metavar="round",
+                    help="one or more of: " + ", ".join(sorted(ROUNDS)))
     ap.add_argument("--dry-run", action="store_true", help="print the plan and exit")
     ap.add_argument("--allow-cpu", action="store_true", help="do not require a CUDA GPU")
     ap.add_argument("--no-push", action="store_true", help="run everything but do not commit or push")
+    ap.add_argument("--rerun", action="store_true", help="run a round even if it was already pushed")
     args = ap.parse_args(argv)
-    spec = ROUNDS[args.round]
 
-    plan = [[PY, "-m", "pip", "install", "-q", "-r", "requirements.txt"],
-            [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"]]
-    plan += [[PY, *c] for c in spec["commands"]]
+    setup = [[PY, "-m", "pip", "install", "-q", "-r", "requirements.txt"],
+             [PY, "-m", "pytest", "-q", "-p", "no:cacheprovider", "tests"]]
     if args.dry_run:
-        print(f"round {args.round}:")
-        for i, c in enumerate(plan):
+        print("setup:")
+        for i, c in enumerate(setup):
             print(f"  {i + 1}. {' '.join(c)}")
-        print(f"  then commit {', '.join(spec['results'])} and push")
+        for name in args.rounds:
+            spec = ROUNDS[name]
+            print(f"round {name}:")
+            for i, c in enumerate(spec["commands"]):
+                print(f"  {i + 1}. {' '.join([PY, *c])}")
+            print(f"  then commit {', '.join(spec['results'])} and push")
         return 0
 
+    done = []
     try:
         if not (3, 12) <= sys.version_info[:2] <= (3, 14):
             raise Stop(f"Python {sys.version.split()[0]} is not supported (need 3.12 to 3.14)")
-        dirty = unexpected_changes(status_paths(), spec["results"])
+        allowed = sorted({d for name in args.rounds for d in ROUNDS[name]["results"]})
+        dirty = unexpected_changes(status_paths(), allowed)
         if dirty:
             raise Stop("working tree has changes outside the result directories: " + ", ".join(dirty))
-        run(plan[0])                                         # pinned requirements
-        gpu = gpu_name()
-        if not gpu and not args.allow_cpu:
-            raise Stop("no CUDA GPU (on Colab: Runtime > Change runtime type > T4 GPU)")
-        run(plan[1])                                         # tests
-        for i, cmd in enumerate(spec["commands"]):
-            run([PY, *cmd])
-            for check in spec["stops"].get(i, []):
-                print(CHECKS[check](), flush=True)
-        with open(spec["manifest"]) as f:
-            print("code_sha256 =", json.load(f)["code"]["code_sha256"], flush=True)
-
-        if args.no_push:
-            print("DONE (not pushed)")
-            return 0
-        dirty = unexpected_changes(status_paths(), spec["results"])
-        if dirty:
-            raise Stop("the run changed files outside the result directories: " + ", ".join(dirty))
-        login = github_login() or "coretab-runner"
-        git("config", "user.name", login)
-        git("config", "user.email", f"{login}@users.noreply.github.com")
-        git("add", *spec["results"])
-        git("commit", "-q", "-m", f"Add results of round {args.round} on {gpu or 'CPU'}")
-        try:
-            git("push", "-q")
-        except subprocess.CalledProcessError:
-            git("pull", "-q", "--rebase")                    # someone pushed meanwhile
-            git("push", "-q")
-        print("PUSHED", git("rev-parse", "--short", "HEAD"))
+        todo = []
+        for name in args.rounds:
+            sha = None if args.rerun else pushed_in(ROUNDS[name]["manifest"])
+            if sha:
+                done.append(f"{name} SKIPPED (already pushed in {sha})")
+                print(f"round {name}: already pushed in {sha}, skipped (--rerun runs it again)",
+                      flush=True)
+            else:
+                todo.append(name)
+        if todo:
+            run(setup[0])                                    # pinned requirements
+            gpu = gpu_name()
+            if not gpu and not args.allow_cpu:
+                raise Stop("no CUDA GPU (on Colab: Runtime > Change runtime type > T4 GPU)")
+            run(setup[1])                                    # tests
+        for name in todo:
+            spec = ROUNDS[name]
+            print(f"===== round {name} =====", flush=True)
+            for i, cmd in enumerate(spec["commands"]):
+                run([PY, *cmd])
+                for check in spec["stops"].get(i, []):
+                    print(CHECKS[check](), flush=True)
+            with open(spec["manifest"]) as f:
+                print("code_sha256 =", json.load(f)["code"]["code_sha256"], flush=True)
+            if args.no_push:
+                done.append(f"{name} not pushed")
+                continue
+            dirty = unexpected_changes(status_paths(), spec["results"])
+            if dirty:
+                raise Stop(f"round {name} changed files outside its result directories: "
+                           + ", ".join(dirty))
+            login = github_login() or "coretab-runner"
+            git("config", "user.name", login)
+            git("config", "user.email", f"{login}@users.noreply.github.com")
+            git("add", *spec["results"])
+            git("commit", "-q", "-m", f"Add results of round {name} on {gpu or 'CPU'}")
+            try:
+                git("push", "-q")
+            except subprocess.CalledProcessError:
+                git("pull", "-q", "--rebase")                # someone pushed meanwhile
+                git("push", "-q")
+            sha = git("rev-parse", "--short", "HEAD")
+            print(f"PUSHED {name} {sha}", flush=True)
+            done.append(f"{name} PUSHED {sha}")
+        print("DONE: " + "; ".join(done))
         return 0
     except Stop as e:
-        print(f"STOP: {e}\nNothing was pushed. Send this message to the supervisor.", flush=True)
+        print(f"{_before_stop(done)}STOP: {e}\nNothing further was pushed. Send this message to "
+              f"the supervisor.", flush=True)
         return 2
     except subprocess.CalledProcessError as e:
-        print(f"STOP: command failed with exit code {e.returncode}: {' '.join(map(str, e.cmd))}\n"
-              f"Nothing was pushed. Send the output above to the supervisor.", flush=True)
+        print(f"{_before_stop(done)}STOP: command failed with exit code {e.returncode}: "
+              f"{' '.join(map(str, e.cmd))}\nNothing further was pushed. Send the output above to "
+              f"the supervisor.", flush=True)
         return 3
+
+
+def _before_stop(done: list[str]) -> str:
+    """Rounds finished before the stop, so a stop in round 2 does not hide that round 1 was pushed."""
+    return ("Finished before the stop: " + "; ".join(done) + "\n") if done else ""
 
 
 if __name__ == "__main__":

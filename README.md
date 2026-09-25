@@ -155,14 +155,21 @@ the same selection even if OpenML's contents change.
 A round (a fixed list of runs with pre-declared stop rules) is run end to end by
 
 ```bash
-python -m scripts.run_round m1-probes          # add --dry-run to print the plan only
+python -m scripts.run_round m1-probes m1-resampling-check   # add --dry-run to print the plan only
 ```
 
-It installs the pinned requirements, checks the GPU, runs the tests and the round's commands,
-applies the stop rules, then commits and pushes **only** the round's result directories; any
-other change in the working tree stops it before committing. It ends with `PUSHED <commit>` or
+It installs the pinned requirements, checks the GPU, runs the tests, then for each round runs
+its commands, applies its stop rules, and commits and pushes **only** its result directories;
+any other change in the working tree stops it before committing. A round whose manifest is
+already in the upstream branch is skipped (`--rerun` runs it again), so the same command can be
+repeated after a disconnect. It ends with `DONE: <round> PUSHED <commit>; ...` or
 `STOP: <reason>`. On Colab, `run_on_colab.ipynb` holds the two cells needed: get the code, run
-the round. Rounds are defined in `scripts/run_round.py`.
+the rounds. Rounds are defined in `scripts/run_round.py`:
+
+| round | what it measures | output |
+|---|---|---|
+| `m1-probes` | fit and explanation times of TabPFN; whether a batch of rows is scored exactly as the same rows one by one | `results-probe/timing_probe_*` |
+| `m1-resampling-check` | whether stratified sampling without replacement at half the pool gives the same between-context variability of exact Shapley rankings as the stratified bootstrap at the full pool (blood-transfusion, diabetes; 20 seeds, 20 queries, M = 10) | `results-probe/resampling_check_*` |
 
 ### Individual steps
 
