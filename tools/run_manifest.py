@@ -61,9 +61,17 @@ def sha256(path, chunk=1 << 20):
     return h.hexdigest()
 
 
+def posix_name(path):
+    """Path with '/' separators, independent of the operating system."""
+    return str(path).replace("\\", "/")
+
+
 def code_hash(roots=("src", "scripts", "tools", "config.py")):
     """Hash of the source tree. This is what distinguishes 'the old number was wrong' from
-    'the code changed since then'; without it an argument about an old number cannot end."""
+    'the code changed since then'; without it an argument about an old number cannot end.
+
+    File names enter the hash with '/' separators, and .gitattributes checks source files out
+    with LF line endings, so one commit gives one hash on macOS, Linux and Windows."""
     h = hashlib.sha256()
     files = []
     for root in roots:
@@ -73,8 +81,8 @@ def code_hash(roots=("src", "scripts", "tools", "config.py")):
             for dirpath, dirnames, filenames in os.walk(root):
                 dirnames[:] = [d for d in dirnames if d != "__pycache__"]
                 files.extend(os.path.join(dirpath, f) for f in filenames if f.endswith(".py"))
-    for fp in sorted(files):
-        h.update(fp.encode()); h.update(sha256(fp).encode())
+    for name, fp in sorted((posix_name(fp), fp) for fp in files):
+        h.update(name.encode()); h.update(sha256(fp).encode())
     return {"code_sha256": h.hexdigest(), "n_files": len(files)}
 
 

@@ -1,5 +1,14 @@
+# Source and text files are stored and checked out with LF on every operating system, so
+# one commit has the same bytes, and the same manifest code hash, on macOS and Windows.
+*.py      text eol=lf
+*.md      text eol=lf
+*.txt     text eol=lf
+*.ipynb   text eol=lf
+*.json    text eol=lf
+
 # Keep artifact bytes exactly as written. Line endings are sometimes the only thing that
-# distinguishes two runs, so git must not normalise them here.
+# distinguishes two runs, so git must not normalise them here. These lines come last so
+# they override the text rules above.
 results/**        -text
 results-probe/**  -text
 results-invariant/** -text
