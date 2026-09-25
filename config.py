@@ -159,3 +159,9 @@ TABPFN_CHECKPOINT = "tabpfn-v3.5-20260909.safetensors"
 # Approximator and imputer are left at the adapters' own defaults.
 SHAP_REMOVAL = "impute"
 SHAP_REMOVAL_CHOICES = ("impute", "recontextualize", "inf")
+
+# ---- W-Araucana weights: permutation importance from one batched predict call ----
+# Same values as sklearn.inspection.permutation_importance (src/batched_permutation.py and its
+# tests); valid only while the model scores rows independently of the batch, which
+# scripts/timing_probe checks for TabPFN. Set to False to use the sklearn call instead.
+WA_BATCHED_PERMUTATION = True

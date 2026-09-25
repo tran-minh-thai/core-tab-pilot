@@ -134,6 +134,7 @@ def main():
                "batch_vs_single_maxdiff": batch_maxdiff,
                "measured_preset": C.PRESET, "reportable": C.PRESET != "probe",
                "shap_removal": args.shap_removal, "shap_approximator": expl.last_approximator,
+               "wa_batched_permutation": C.WA_BATCHED_PERMUTATION,
                "tabpfn_model_version": model.model_version,
                "tabpfn_checkpoint": model.checkpoint,
                "shap_budget": C.SHAP_MAX_BUDGET,

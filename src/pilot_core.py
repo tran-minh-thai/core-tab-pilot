@@ -10,6 +10,7 @@ from src import metrics as M
 from src.context import make_resamples, resample_context
 from src.surrogate import _sample_neighborhood
 from src.waraucana_orig import AraucanaExplainer, compute_local_weights
+from src.batched_permutation import compute_local_weights_batched
 import config as C
 
 
@@ -164,7 +165,9 @@ def waraucana_orig_dataset(model, X_pool, y_pool, queries, feature_names,
             # Label source ablation: 'model' scores model reliance (true to the model, which
             # is what fidelity is about); 'ground_truth' reproduces the original behaviour.
             y_for_w = y_pool if C.WA_LABEL_SOURCE == "ground_truth" else est.predict(X_pool)
-            w = compute_local_weights(est, X_pool, y_for_w, x,
+            weights_fn = (compute_local_weights_batched if C.WA_BATCHED_PERMUTATION
+                          else compute_local_weights)          # identical values, fewer calls
+            w = weights_fn(est, X_pool, y_for_w, x,
                                       k=k_weight, perm_repeats=C.N_PERM_REPEATS,
                                       random_state=seed)
             expl.set_weights(w)
