@@ -50,3 +50,12 @@ def test_fit_time_enters_rq1_hours(tmp_path):
     row = lambda text: next(l for l in text.splitlines() if l.startswith("G minimal"))
     rq1 = lambda line: float(line.split()[-4].replace(",", ""))
     assert round(rq1(row(out["fit"])) - rq1(row(out["no_fit"]))) == g["fits_per_context"]
+
+
+def test_days_column_uses_hours_per_day():
+    run = lambda *a: subprocess.run([sys.executable, "-m", "scripts.cost_estimate", *a],
+                                    capture_output=True, text=True, check=True).stdout
+    row = lambda text: next(l for l in text.splitlines() if l.startswith("F compact")).split()
+    full, day8 = row(run()), row(run("--hours-per-day", "8"))
+    assert full[-2] == day8[-2]                                   # same total hours
+    assert abs(float(day8[-1].replace(",", "")) - 3 * float(full[-1].replace(",", ""))) < 0.2

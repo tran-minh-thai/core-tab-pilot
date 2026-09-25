@@ -85,6 +85,8 @@ def counts(d):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--timing", default=TIMING, help="timing_probe output file to project from")
+    ap.add_argument("--hours-per-day", type=float, default=24.0,
+                    help="hours per day the machine can run experiments (days column)")
     args = ap.parse_args()
     tp = json.load(open(args.timing))
     t_a, t_b = tp["t_a_per_q_resample"], tp["t_b_per_q"]
@@ -98,7 +100,7 @@ def main():
         print("[!] this file has no fit time: RQ1 hours below EXCLUDE all TabPFN fits and are a "
               "LOWER bound for the current per-(query, C) code")
     print(f"\n{'option':<38} {'RQ1 expl.':>10} {'ctrl':>8} {'fits/(q,C)':>11} {'fits/C':>8} "
-          f"{'RQ2 q.':>8} {'RQ1 h':>7} {'RQ2 h':>7} {'total h':>8} {'days 24/7':>9}")
+          f"{'RQ2 q.':>8} {'RQ1 h':>7} {'RQ2 h':>7} {'total h':>8} {f'days@{args.hours_per_day:g}h':>9}")
     for name, d in DESIGNS:
         c = counts(d)
         h1 = (c["expl"] + c["ctrl"]) * t_a / 3600
@@ -107,7 +109,7 @@ def main():
         h2 = c["rq2"] * t_b / 3600
         print(f"{name:<38} {c['expl']:>10,} {c['ctrl']:>8,} {c['fits_per_query']:>11,} "
               f"{c['fits_per_context']:>8,} {c['rq2']:>8,} {h1:>7,.0f} {h2:>7,.0f} "
-              f"{h1 + h2:>8,.0f} {(h1 + h2) / 24:>9,.1f}")
+              f"{h1 + h2:>8,.0f} {(h1 + h2) / args.hours_per_day:>9,.1f}")
     if t_fit is not None:
         print("\nRQ1 h assumes the per-C organisation (fits/C). With the current per-(query, C) "
               "code add (fits/(q,C) - fits/C) x t_fit.")
