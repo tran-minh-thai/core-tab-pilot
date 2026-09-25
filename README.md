@@ -150,6 +150,23 @@ the same selection even if OpenML's contents change.
 
 ## Running
 
+### One command per round
+
+A round (a fixed list of runs with pre-declared stop rules) is run end to end by
+
+```bash
+python -m scripts.run_round m1-probes          # add --dry-run to print the plan only
+```
+
+It installs the pinned requirements, checks the GPU, runs the tests and the round's commands,
+applies the stop rules, then commits and pushes **only** the round's result directories; any
+other change in the working tree stops it before committing. It ends with `PUSHED <commit>` or
+`STOP: <reason>`. On Colab, `run_on_colab.ipynb` holds the two cells needed: get the code, run
+the round. Rounds are defined in `scripts/run_round.py`.
+
+### Individual steps
+
+
 Verify the pipeline first. This needs no GPU and no token:
 
 ```bash
