@@ -50,8 +50,19 @@ def main():
     print(f"Probe: n={args.n} d={args.d} k={args.k}. Initialising TabPFN "
           f"(the first run downloads the weights)...")
 
+    # ---- Fitting TabPFN on one context C, timed on its own ----
+    # The first fit also loads the weights, so it is reported apart; t_fit is the median of
+    # the following fits. The explanation timing below EXCLUDES the fit, so a design that
+    # fits one model per (query, C) costs t_fit + t_a per explanation, while one that fits
+    # each C once and explains every query on it costs t_fit per C plus t_a per explanation.
+    fit_times = []
+    for _ in range(4):
+        t0 = time.time()
+        est = model.fit_estimator(Xpool, ypool)
+        fit_times.append(time.time() - t0)
+    t_fit_first, t_fit = fit_times[0], float(np.median(fit_times[1:]))
+
     # ---- Pilot A: one shapiq explanation per query (one resample) ----
-    est = model.fit_estimator(Xpool, ypool)
     expl = ShapiqTabPFNExplainer(method=args.shap_removal, max_budget=C.SHAP_MAX_BUDGET,
                                  random_state=11)
     t0 = time.time()
@@ -68,13 +79,18 @@ def main():
 
     # ---- Extrapolate to the configured run ----
     n_seeds = len(C.SEEDS)
-    est_a_resample = t_a * C.N_DATASETS_PILOT_A * C.N_QUERIES * C.M_RESAMPLES * n_seeds
+    # run_pilot_a fits one model per (query, C), so each resampling unit pays t_fit + t_a;
+    # the fixed-context control fits once per dataset and seed.
+    est_a_resample = (t_fit + t_a) * C.N_DATASETS_PILOT_A * C.N_QUERIES * C.M_RESAMPLES * n_seeds
     est_a_ctrl = t_a * C.N_DATASETS_PILOT_A * C.CTRL_N_QUERIES * C.K_EXPLAINER * n_seeds
     est_a = est_a_resample + est_a_ctrl
     est_b = t_b * C.N_DATASETS_PILOT_B * C.N_QUERIES * n_seeds * 2   # V1 + V2
 
     print("\n===== MEASURED =====")
-    print(f"  Pilot A: {t_a:.3f} s per (query x resample), removal={args.shap_removal}")
+    print(f"  TabPFN fit on one context: {t_fit:.3f} s (first fit, with weight loading: "
+          f"{t_fit_first:.3f} s)")
+    print(f"  Pilot A: {t_a:.3f} s per (query x resample) excluding the fit, "
+          f"removal={args.shap_removal}")
     print(f"  Pilot B: {t_b:.3f} s per query (including permutation_importance)")
     print(f"\n===== EXTRAPOLATED (preset={C.PRESET}) =====")
     print(f"  Pilot A total ~ {est_a/3600:.1f} h "
@@ -92,6 +108,7 @@ def main():
     os.makedirs(out_dir, exist_ok=True)
     out_fp = os.path.join(out_dir, f"timing_probe_{args.shap_removal}.json")
     json.dump({"t_a_per_q_resample": t_a, "t_b_per_q": t_b,
+               "t_fit": t_fit, "t_fit_first": t_fit_first,
                "measured_preset": C.PRESET, "reportable": C.PRESET != "probe",
                "shap_removal": args.shap_removal, "shap_approximator": expl.last_approximator,
                "tabpfn_model_version": model.model_version,
