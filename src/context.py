@@ -8,11 +8,13 @@ import numpy as np
 
 
 def resample_context(X_pool, y_pool, frac: float, rng: np.random.Generator,
-                     stratified: bool = True, bootstrap: bool = True):
+                     stratified: bool = True, bootstrap: bool = True, return_index: bool = False):
     """
     Draw one context set C from the training pool.
     frac: size of |C| relative to the pool. bootstrap=True draws with replacement, which
     changes the membership; stratified=True preserves the class proportions.
+    return_index=True also returns the pool row indices (repeated rows appear repeatedly);
+    it does not change the random stream, so the drawn C is the same either way.
     """
     X_pool = np.asarray(X_pool); y_pool = np.asarray(y_pool)
     n = len(y_pool)
@@ -20,7 +22,7 @@ def resample_context(X_pool, y_pool, frac: float, rng: np.random.Generator,
 
     if not stratified:
         idx = rng.choice(n, size=n_c, replace=bootstrap)
-        return X_pool[idx], y_pool[idx]
+        return (X_pool[idx], y_pool[idx], idx) if return_index else (X_pool[idx], y_pool[idx])
 
     classes, counts = np.unique(y_pool, return_counts=True)
     idx_all = []
@@ -31,7 +33,7 @@ def resample_context(X_pool, y_pool, frac: float, rng: np.random.Generator,
         idx_all.append(take)
     idx = np.concatenate(idx_all)
     rng.shuffle(idx)
-    return X_pool[idx], y_pool[idx]
+    return (X_pool[idx], y_pool[idx], idx) if return_index else (X_pool[idx], y_pool[idx])
 
 
 def make_resamples(X_pool, y_pool, frac: float, M: int, seed: int,
