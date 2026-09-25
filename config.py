@@ -103,15 +103,59 @@ G0_B_MIN_DATASETS = 2                       # of 3 pilot datasets must pass
 G0_B_MIN_FIDELITY = 0.80                    # median local fidelity >= 0.80
 G0_B_TIME_BUDGET_SEC = 60                   # seconds per query; re-measure on the target GPU
 
-# ---- Environment: fill in on the start date, then freeze for the whole pilot ----
-ENV = {
+# ---- Environment of the Phase 0 probe run, kept as a record; it cannot be reinstalled ----
+# The weights version and the tabpfn-extensions version were never recorded, and
+# requirements.txt was unpinned at the time, so a fresh install does not reproduce it.
+PHASE0_ENV = {
     "tabpfn": "8.1.0",
     "shapiq": "1.6.0",
     "scikit_learn": "1.6.1",
     "python": "3.12.13",
     "gpu": "Tesla T4",
     "os": "Linux",
-    # tabpfn-extensions: fill in from the version-check step
-    "note": "Timings recorded before the KV cache was enabled; re-run timing_probe after "
-            "models.py switched to fit_mode='fit_with_cache'.",
+    "tabpfn_extensions": None,       # not recorded
+    "tabpfn_weights": None,          # not recorded
+    "note": "Timings recorded before the KV cache was enabled.",
 }
+
+# =====================================================================================
+# Phase 1
+# =====================================================================================
+
+# ---- Pinned library versions; must match requirements.txt (checked by tests) ----
+# torch is not pinned because its build depends on the CUDA runtime of the machine; the
+# manifest records the version that actually ran.
+ENV = {
+    "tabpfn": "9.0.0",
+    "tabpfn-extensions": "0.6.3",
+    "shapiq": "1.7.0",
+    "scikit-learn": "1.9.1",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "pandas": "3.0.6",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imbalanced-learn": "0.14.2",
+    "lime": "0.2.0.1",
+    "tqdm": "4.70.1",
+    "pytest": "9.1.1",
+}
+
+# ---- TabPFN weights: always selected explicitly, never left to the package default ----
+# The package default changes between releases (v3.5 under tabpfn 9.0.0). Naming both the
+# version and the checkpoint file turns a silent change of weights into a hard error.
+TABPFN_MODEL_VERSION = "v3.5"
+TABPFN_CHECKPOINT = "tabpfn-v3.5-20260909.safetensors"
+
+# ---- Shapley feature-removal paradigm, through the official tabpfn-extensions adapters ----
+#   "impute"          get_tabpfn_imputation_explainer: masked features take a fill value
+#                     from the background data (adapter default imputer "baseline"); one fit
+#                     per context, so the KV cache applies. Main path of the official examples.
+#   "recontextualize" get_tabpfn_explainer (Rundel et al. 2024): TabPFN is re-fit on each
+#                     coalition's columns; one fit per coalition, no KV cache.
+#   "inf"             get_tabpfn_inf_explainer: masked features are set to +inf and handled
+#                     by TabPFN as missing; requires PASSTHROUGH_INF on the model.
+# Approximator and imputer are left at the adapters' own defaults.
+SHAP_REMOVAL = "impute"
+SHAP_REMOVAL_CHOICES = ("impute", "recontextualize", "inf")

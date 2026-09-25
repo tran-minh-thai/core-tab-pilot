@@ -9,6 +9,7 @@ TabPFN is an external integration point. When it is not installed, SklearnContex
 provides a stand-in so the pipeline can still be exercised.
 """
 from __future__ import annotations
+import os
 import numpy as np
 
 
@@ -30,30 +31,56 @@ class ContextModel:
             return proba[:, 1] if proba.shape[1] > 1 else proba.ravel()
         return predict_fn
 
+    def describe(self) -> dict:
+        """Provenance of the model, written into the run manifest."""
+        return {"model": type(self).__name__}
+
 
 class TabPFNContextModel(ContextModel):
-    """TabPFN v2, the main integration point. Pin the version in config.ENV."""
-    def __init__(self, fit_mode="fit_with_cache", keep_cache_on_device=True, **kwargs):
+    """TabPFN with its weights selected explicitly (config.TABPFN_MODEL_VERSION).
+
+    The package default is never used: it changes between tabpfn releases, and a run that
+    silently loaded different weights would still produce plausible numbers. The checkpoint
+    the version resolves to is compared with config.TABPFN_CHECKPOINT before every fit.
+    """
+    def __init__(self, model_version=None, checkpoint=None, fit_mode="fit_with_cache",
+                 keep_cache_on_device=True, passthrough_inf=False, **kwargs):
+        import config as C
+        self.model_version = model_version or C.TABPFN_MODEL_VERSION
+        self.checkpoint = checkpoint or C.TABPFN_CHECKPOINT
         # The KV cache is required so that imputation-based SHAP (Pilot A) and the repeated
         # predict calls inside permutation_importance (Pilot B) do not re-encode the context
         # on every call.
         self.fit_mode = fit_mode
         self.keep_cache_on_device = keep_cache_on_device
+        self.passthrough_inf = passthrough_inf       # required by the "inf" SHAP adapter
         self.kwargs = kwargs
-        self._cls = None
 
-    def _lazy(self):
-        if self._cls is None:
-            from tabpfn import TabPFNClassifier  # noqa
-            self._cls = TabPFNClassifier
-        return self._cls
-
-    def fit_estimator(self, X_C, y_C):
-        Cls = self._lazy()
+    def build_classifier(self):
+        """Construct an unfitted TabPFNClassifier for the pinned weights. Raises if the
+        checkpoint that the version resolves to is not the pinned one."""
+        from tabpfn import TabPFNClassifier
+        from tabpfn.constants import ModelVersion
         kw = dict(self.kwargs)
         if self.fit_mode is not None:
             kw.setdefault("fit_mode", self.fit_mode)
-        clf = Cls(**kw)
+        kw.setdefault("keep_cache_on_device", self.keep_cache_on_device)
+        if self.passthrough_inf:
+            cfg = dict(kw.pop("inference_config", None) or {})
+            cfg["PASSTHROUGH_INF"] = True
+            kw["inference_config"] = cfg
+        clf = TabPFNClassifier.create_default_for_version(ModelVersion(self.model_version), **kw)
+        resolved = os.path.basename(str(clf.model_path))
+        if resolved != self.checkpoint:
+            raise RuntimeError(
+                f"TabPFN checkpoint mismatch: model_version={self.model_version!r} resolves "
+                f"to {resolved!r}, but config.TABPFN_CHECKPOINT={self.checkpoint!r}. Change "
+                f"config deliberately (with a deviation-log entry) instead of running on "
+                f"different weights.")
+        return clf
+
+    def fit_estimator(self, X_C, y_C):
+        clf = self.build_classifier()
         clf.fit(np.asarray(X_C), np.asarray(y_C))
         if self.keep_cache_on_device:
             try:
@@ -61,6 +88,11 @@ class TabPFNContextModel(ContextModel):
             except Exception:
                 pass
         return clf
+
+    def describe(self) -> dict:
+        return {"model": "TabPFNClassifier", "tabpfn_model_version": self.model_version,
+                "tabpfn_checkpoint": self.checkpoint, "fit_mode": self.fit_mode,
+                "passthrough_inf": self.passthrough_inf}
 
 
 class SklearnContextModel(ContextModel):

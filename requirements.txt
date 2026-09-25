@@ -1,17 +1,26 @@
-# Phase 0 pilot dependencies.
-# Pin exact versions on the start date and copy them into config.ENV; do not upgrade
-# any of these partway through a pilot.
+# Phase 1 dependencies, pinned exactly. Every pin here must equal config.ENV
+# (tests/test_environment.py checks this). Change a version only together with config.ENV
+# and a deviation-log entry; never partway through a run.
+#
+# torch is deliberately not pinned: its build depends on the machine's CUDA runtime. The run
+# manifest records the torch version that actually ran.
 
 # --- needed by the smoke test and all metric/statistics code ---
-numpy
-scipy
-scikit-learn
-pandas
+numpy==2.5.3
+scipy==1.18.1
+scikit-learn==1.9.1
+pandas==3.0.6
 
-# --- needed for the full pilot only ---
-tabpfn              # TabPFN v2, the in-context model under study
-shapiq              # Shapley / interaction-value backend
-tabpfn-extensions   # interpretability.shapiq.get_tabpfn_*_explainer, the main explainer
-openml              # loads the OpenML-CC18 datasets
-imbalanced-learn    # SMOTE (present for the V3/V4 ablations; off in Phase 0)
-tqdm
+# --- needed for the full runs ---
+tabpfn==9.0.0                                   # weights selected explicitly in config
+tabpfn-extensions[interpretability]==0.6.3      # official shapiq adapters for TabPFN
+shapiq==1.7.0                                   # Shapley backend used by those adapters
+lightgbm==4.7.0                                 # OddSHAP approximator (interpretability extra)
+xgboost==3.4.1                                  # ProxySHAP approximator (interpretability extra)
+openml==0.15.1                                  # loads the OpenML datasets
+imbalanced-learn==0.14.2                        # SMOTE for the V3/V4 ablations
+lime==0.2.0.1                                   # LIME baseline (RQ2)
+tqdm==4.70.1
+
+# --- tests ---
+pytest==9.1.1
