@@ -64,7 +64,8 @@ reportable tree even by accident.
 
 ## Requirements
 
-Python 3.10 or newer.
+Python 3.12, 3.13 or 3.14 (the pinned numpy, scipy and shapiq have no wheels outside that
+range). Development uses 3.14.
 
 The smoke test needs only `numpy`, `scipy` and `scikit-learn`. The full runs additionally
 need `tabpfn`, `tabpfn-extensions[interpretability]`, `shapiq`, `openml`, `imbalanced-learn`
@@ -74,6 +75,23 @@ and `lime`, and a CUDA GPU is strongly recommended.
 python -m venv .venv && source .venv/bin/activate   # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 ```
+
+### CUDA GPU
+
+Install `torch` from the PyTorch CUDA 13.0 index **before** `requirements.txt`. On Windows the
+`torch` wheel on PyPI is CPU-only, so installing it from PyPI gives a run that never touches
+the GPU and still produces numbers. `torch==2.14.0` is published for CUDA 13.0 only
+(`cu130`), which also covers Blackwell cards such as the RTX 50 series; `nvidia-smi` must
+report CUDA Version 13.0 or newer.
+
+```bash
+pip install torch==2.14.0 --index-url https://download.pytorch.org/whl/cu130
+pip install -r requirements.txt
+python -c "import torch; print(torch.__version__, torch.cuda.is_available(), torch.cuda.get_device_name(0), torch.cuda.get_arch_list())"
+```
+
+The last line must print `True`, the GPU name, and an architecture list that contains the
+card's compute capability (for example `sm_120` on an RTX 50 series card).
 
 Every version in `requirements.txt` is pinned exactly and must equal `config.ENV`;
 `tests/test_environment.py` fails otherwise. `torch` is the one exception, because its build
@@ -99,12 +117,22 @@ python -m pytest tests
 
 ### TabPFN access token
 
-TabPFN gates its weights behind a licence. Create an account at <https://ux.priorlabs.ai>,
-accept the licence, copy the API token and export it:
+TabPFN gates its weights behind a licence, and **each weights version has its own licence**
+(v3.5: `tabpfn-3-5-license-v1.0`, non-commercial). The token is the API key of a Prior Labs
+account; tabpfn uses it to check that the licence of the requested version was accepted.
+
+- On a machine with a browser, the first `fit` opens <https://ux.priorlabs.ai> for login and
+  licence acceptance, then caches the key in `~/.cache/tabpfn/auth_token`.
+- On a machine without a browser: log in at <https://ux.priorlabs.ai>, accept the licence on
+  the Licenses tab, copy the API key from the account page and export it:
 
 ```bash
 export TABPFN_TOKEN=...      # Windows PowerShell: $env:TABPFN_TOKEN = "..."
 ```
+
+A key that was valid for an earlier version still has to accept the newer version's
+licence. The HuggingFace repositories holding the weights are not gated, so no HuggingFace
+account is needed.
 
 Never commit the token. If the licence server is unreliable, download the weights and set
 `TABPFN_MODEL_CACHE_DIR` to their location to avoid the network call.
