@@ -1,14 +1,16 @@
 """
 Order-of-magnitude cost projection for the Phase 1 design (planning aid, NOT a measurement).
 
-Unit times are read from results-probe/timing_probe.json, which was measured under
-PRESET="probe" on a Colab T4, on synthetic data (n=800, d=30), BEFORE the KV cache was
-enabled. They are therefore an upper-bound extrapolation, valid only for comparing design
-options against each other. Rerun timing_probe on the measurement machine before M5.
+Unit times come from a timing_probe output file. By default that is the Phase 0 file
+results-probe/timing_probe.json (Colab T4, synthetic n=800 d=30, measured BEFORE the KV
+cache was enabled), which gives an upper-bound extrapolation. Pass --timing to project from
+a newer probe, for example one measured on the machine that will run the experiments.
 
     python -m scripts.cost_estimate
+    python -m scripts.cost_estimate --timing results-probe/timing_probe_impute.json
 """
 from __future__ import annotations
+import argparse
 import json
 import os
 
@@ -49,10 +51,15 @@ def rq2_units(n_core, n_domain, aux_on_core_only):
 
 
 def main():
-    tp = json.load(open(TIMING))
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--timing", default=TIMING, help="timing_probe output file to project from")
+    args = ap.parse_args()
+    tp = json.load(open(args.timing))
     t_a, t_b = tp["t_a_per_q_resample"], tp["t_b_per_q"]
-    print(f"unit times from {TIMING}: t_a={t_a:.3f} s/explanation, t_b={t_b:.2f} s/query "
-          f"(preset={tp['measured_preset']}, before KV cache, T4, synthetic n={tp['probe_n']} d={tp['probe_d']})")
+    source = (f"removal={tp['shap_removal']}, weights={tp.get('tabpfn_model_version')}"
+              if "shap_removal" in tp else "Phase 0 file: Colab T4, before KV cache")
+    print(f"unit times from {args.timing}: t_a={t_a:.3f} s/explanation, t_b={t_b:.2f} s/query "
+          f"(preset={tp['measured_preset']}, {source}, synthetic n={tp['probe_n']} d={tp['probe_d']})")
     print(f"confirmatory preset: seeds={SEEDS} Nq={NQ} M={M} K_explainer={K_EXPL} ctrl_Nq={CTRL_NQ}")
     print(f"levels: {LEVELS}")
     # Phase 0 confirmatory Pilot A as a sanity anchor: 10 datasets x 1 level
@@ -65,12 +72,12 @@ def main():
         ("D = B + C", 10, 10, True, 10),
         ("E = D with 5 domain datasets", 10, 5, True, 10),
     ]
-    print(f"\n{'option':<38} {'RQ1 expl.':>11} {'RQ1 ctrl':>9} {'RQ1 h':>8} {'RQ2 wtd q.':>11} {'RQ2 h':>8} {'total h':>8}")
+    print(f"\n{'option':<38} {'RQ1 expl.':>11} {'RQ1 ctrl':>9} {'RQ1 h':>8} {'RQ2 wtd q.':>11} {'RQ2 h':>8} {'total h':>8} {'days 24/7':>9}")
     for name, nc, nd, core_only, m_aux in options:
         u, ctrl = rq1_units(nc, nd, core_only, m_aux)
         r2 = rq2_units(nc, nd, core_only)
         h1, h2 = (u + ctrl) * t_a / 3600, r2 * t_b / 3600
-        print(f"{name:<38} {u:>11,} {ctrl:>9,} {h1:>8,.0f} {r2:>11,} {h2:>8,.0f} {h1 + h2:>8,.0f}")
+        print(f"{name:<38} {u:>11,} {ctrl:>9,} {h1:>8,.0f} {r2:>11,} {h2:>8,.0f} {h1 + h2:>8,.0f} {(h1 + h2) / 24:>9,.0f}")
     print("\nNot included (no timing exists yet): recontextualize SHAP subset, faithfulness "
           "perturbation passes, LIME, AraucanaXAI, V1/V3 (no permutation importance), "
           "boundary_shift / transfer-fidelity prediction passes.")
