@@ -73,3 +73,131 @@ def load_dataset(did):
     classes = np.unique(y)
     y01 = (y == classes[-1]).astype(int)
     return X, y01
+
+
+# ---------- Phase 1: tables with declared categorical columns and missing values ----------
+#
+# Phase 1 datasets carry categorical columns and missing values, which the Phase 0 loader above
+# turns into bare float codes with NaN. The policy below is applied to every dataset alike:
+#   - a column whose values are all missing, or that takes a single value, is dropped (it cannot
+#     inform any model), and the reason is recorded;
+#   - a categorical column is kept as its category codes 0..k-1 in the order OpenML declares
+#     them, and its index is reported, so that TabPFN is told it is categorical and the Shapley
+#     baseline of the column is its mode rather than the mean of its codes;
+#   - a missing value is filled once, before any model sees the data, with the median (numerical)
+#     or the mode (categorical) of the TRAINING part of the split only; TabPFN, the surrogates
+#     and LIME then all see the same complete rows, which the fidelity comparison requires;
+#   - columns are standardised with the training mean and standard deviation, as in Phase 0,
+#     and the transform is kept so that surrogate rules can be read in original units.
+from dataclasses import dataclass, field
+
+
+@dataclass
+class Table:
+    did: int
+    name: str
+    X: np.ndarray                      # float; categorical columns hold codes; NaN = missing
+    y: np.ndarray                      # 0/1, positive = the last declared class (as in Phase 0)
+    feature_names: list
+    categorical: list                  # indices of the categorical columns of X
+    categories: dict                   # column name -> category labels in code order
+    dropped: dict                      # column name -> reason
+    positive_label: str
+
+
+def table_from_frame(X, y, categorical_mask, did: int = 0, name: str = "") -> Table:
+    """Build a Table from a feature DataFrame, a target Series and a per-column categorical flag."""
+    import pandas as pd
+    X = X.copy()
+    cat_flag = dict(zip(X.columns, categorical_mask))
+    dropped = {}
+    for c in list(X.columns):
+        if X[c].isna().all():
+            dropped[c] = "all values missing"
+        elif X[c].nunique(dropna=True) <= 1:
+            dropped[c] = "constant"
+    X = X.drop(columns=list(dropped))
+    cols, categorical, categories = [], [], {}
+    for j, c in enumerate(X.columns):
+        if cat_flag[c]:
+            s = X[c] if isinstance(X[c].dtype, pd.CategoricalDtype) else X[c].astype("category")
+            codes = s.cat.codes.to_numpy().astype(float)
+            codes[codes < 0] = np.nan                          # pandas codes a missing value as -1
+            cols.append(codes)
+            categorical.append(j)
+            categories[c] = [str(v) for v in s.cat.categories]
+        else:
+            cols.append(pd.to_numeric(X[c], errors="raise").to_numpy(dtype=float))
+    ys = y if isinstance(y.dtype, pd.CategoricalDtype) else y.astype("category")
+    labels = [str(v) for v in ys.cat.categories]
+    if len(labels) != 2 or ys.isna().any():
+        raise ValueError(f"{name}: expected a binary target without missing labels, got {labels}")
+    y01 = (ys.cat.codes.to_numpy() == len(labels) - 1).astype(int)
+    return Table(did=did, name=name, X=np.column_stack(cols), y=y01, feature_names=list(X.columns),
+                 categorical=categorical, categories=categories, dropped=dropped,
+                 positive_label=labels[-1])
+
+
+def load_table(did: int) -> Table:
+    """Load an OpenML dataset as a Table. Needs `openml` and network access (or its cache)."""
+    import openml
+    ds = openml.datasets.get_dataset(did)
+    X, y, mask, _ = ds.get_data(target=ds.default_target_attribute, dataset_format="dataframe")
+    return table_from_frame(X, y, mask, did=did, name=ds.name)
+
+
+def _mode(v: np.ndarray) -> float:
+    """Most frequent value; ties go to the smallest value (np.unique order), as in shapiq."""
+    values, counts = np.unique(v, return_counts=True)
+    return float(values[np.argmax(counts)])
+
+
+@dataclass
+class Split:
+    X_train: np.ndarray
+    X_test: np.ndarray
+    y_train: np.ndarray
+    y_test: np.ndarray
+    categorical: list
+    fill: np.ndarray                   # per-column fill value, original units, from TRAIN only
+    mean: np.ndarray                   # standardisation, from the imputed TRAIN part
+    scale: np.ndarray
+    train_index: np.ndarray
+    test_index: np.ndarray
+    n_imputed: dict = field(default_factory=dict)
+
+    def to_original(self, Z) -> np.ndarray:
+        """Map standardised rows back to original units (e.g. rule thresholds)."""
+        return np.asarray(Z, dtype=float) * self.scale + self.mean
+
+
+def split_table(t: Table, seed: int, test_size: float = 0.3, standardize: bool = True) -> Split:
+    """Stratified split, then impute and standardise with statistics of the training part only.
+
+    On a table with no missing value this gives the same rows and values as split_and_scale."""
+    from sklearn.model_selection import train_test_split
+    idx_tr, idx_te = train_test_split(np.arange(len(t.y)), test_size=test_size, stratify=t.y,
+                                      random_state=seed)
+    Xtr, Xte = t.X[idx_tr].copy(), t.X[idx_te].copy()
+    cat = set(t.categorical)
+    fill = np.empty(t.X.shape[1])
+    for j in range(t.X.shape[1]):
+        observed = Xtr[~np.isnan(Xtr[:, j]), j]
+        if observed.size == 0:
+            raise ValueError(f"{t.name}: column {t.feature_names[j]!r} has no observed value in the "
+                             f"training part of seed {seed}; nothing to impute it from")
+        fill[j] = _mode(observed) if j in cat else float(np.median(observed))
+    n_imp = {"train": int(np.isnan(Xtr).sum()), "test": int(np.isnan(Xte).sum())}
+    for A in (Xtr, Xte):
+        r, c = np.where(np.isnan(A))
+        A[r, c] = fill[c]
+    if standardize:
+        mean = Xtr.mean(axis=0)
+        scale = Xtr.std(axis=0)
+        scale[scale == 0] = 1.0                        # as sklearn's StandardScaler
+        Xtr, Xte = (Xtr - mean) / scale, (Xte - mean) / scale
+    else:
+        mean, scale = np.zeros(t.X.shape[1]), np.ones(t.X.shape[1])
+    return Split(X_train=Xtr, X_test=Xte, y_train=t.y[idx_tr], y_test=t.y[idx_te],
+                 categorical=list(t.categorical), fill=fill, mean=mean, scale=scale,
+                 train_index=idx_tr, test_index=idx_te, n_imputed=n_imp)
