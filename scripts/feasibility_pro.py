@@ -73,7 +73,8 @@ def main():
     ap.add_argument("--session-hours", type=float, default=24.0, help="max hours per session")
     args = ap.parse_args()
 
-    tp_fp = os.path.join(C.RESULTS_DIR, "timing_probe.json")
+    # One timing file per Shapley removal paradigm; the configured paradigm is the one projected.
+    tp_fp = os.path.join(C.RESULTS_DIR, f"timing_probe_{C.SHAP_REMOVAL}.json")
     g0_fp = os.path.join(C.RESULTS_DIR, "g0_report.json")
     if not os.path.exists(tp_fp):
         print(f"[x] Missing {tp_fp} - run 'python -m scripts.timing_probe' under "

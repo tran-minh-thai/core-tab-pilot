@@ -7,6 +7,11 @@ The output suggests a value for config.G0_B_TIME_BUDGET_SEC and indicates whethe
 needs to be reduced.
 
     python -m scripts.timing_probe --n 800 --d 30 --k 5
+    python -m scripts.timing_probe --shap-removal recontextualize --k 1
+
+The Shapley removal paradigm defaults to config.SHAP_REMOVAL; the result is written to
+<results dir>/timing_probe_<paradigm>.json, so probes of different paradigms, and the Phase 0
+file timing_probe.json, never overwrite each other.
 
 Timings measured under PRESET="probe" are a FEASIBILITY PROJECTION, not a benchmark: the
 written file records reportable=false in that case.
@@ -20,6 +25,7 @@ import config as C
 from src.models import TabPFNContextModel
 from src.explainers import ShapiqTabPFNExplainer
 from src import pilot_core as PC
+from tools.run_manifest import write_manifest
 
 
 def main():
@@ -27,20 +33,27 @@ def main():
     ap.add_argument("--n", type=int, default=800, help="size of the synthetic context pool")
     ap.add_argument("--d", type=int, default=30, help="number of features")
     ap.add_argument("--k", type=int, default=5, help="number of queries to time")
+    ap.add_argument("--shap-removal", choices=C.SHAP_REMOVAL_CHOICES, default=C.SHAP_REMOVAL,
+                    help="Shapley feature-removal paradigm to time (default: config)")
     args = ap.parse_args()
+    out_dir = C.RESULTS_DIR
+    write_manifest(out_dir, f"timing_probe_{args.shap_removal}",
+                   extra={"n": args.n, "d": args.d, "k": args.k,
+                          "shap_removal": args.shap_removal})
 
     X, y = make_classification(n_samples=args.n + 50, n_features=args.d,
                                n_informative=max(4, args.d // 3), random_state=0)
     X = X.astype(float); y = y.astype(int)
     Xpool, ypool, queries = X[:args.n], y[:args.n], X[args.n:args.n + args.k]
 
-    model = TabPFNContextModel()
+    model = TabPFNContextModel(passthrough_inf=(args.shap_removal == "inf"))
     print(f"Probe: n={args.n} d={args.d} k={args.k}. Initialising TabPFN "
           f"(the first run downloads the weights)...")
 
     # ---- Pilot A: one shapiq explanation per query (one resample) ----
     est = model.fit_estimator(Xpool, ypool)
-    expl = ShapiqTabPFNExplainer(method="impute", max_budget=C.SHAP_MAX_BUDGET, random_state=11)
+    expl = ShapiqTabPFNExplainer(method=args.shap_removal, max_budget=C.SHAP_MAX_BUDGET,
+                                 random_state=11)
     t0 = time.time()
     for x in queries:
         _ = expl.attribute(est, Xpool, ypool, x)
@@ -61,7 +74,7 @@ def main():
     est_b = t_b * C.N_DATASETS_PILOT_B * C.N_QUERIES * n_seeds * 2   # V1 + V2
 
     print("\n===== MEASURED =====")
-    print(f"  Pilot A: {t_a:.3f} s per (query x resample)")
+    print(f"  Pilot A: {t_a:.3f} s per (query x resample), removal={args.shap_removal}")
     print(f"  Pilot B: {t_b:.3f} s per query (including permutation_importance)")
     print(f"\n===== EXTRAPOLATED (preset={C.PRESET}) =====")
     print(f"  Pilot A total ~ {est_a/3600:.1f} h "
@@ -76,11 +89,13 @@ def main():
               f"first pass, or run one seed at a time and checkpoint.")
 
     # Saved so feasibility_pro.py can project onto the confirmatory configuration.
-    out_dir = C.RESULTS_DIR
     os.makedirs(out_dir, exist_ok=True)
-    out_fp = os.path.join(out_dir, "timing_probe.json")
+    out_fp = os.path.join(out_dir, f"timing_probe_{args.shap_removal}.json")
     json.dump({"t_a_per_q_resample": t_a, "t_b_per_q": t_b,
                "measured_preset": C.PRESET, "reportable": C.PRESET != "probe",
+               "shap_removal": args.shap_removal, "shap_approximator": expl.last_approximator,
+               "tabpfn_model_version": model.model_version,
+               "tabpfn_checkpoint": model.checkpoint,
                "shap_budget": C.SHAP_MAX_BUDGET,
                "perm_repeats": C.N_PERM_REPEATS, "n_neighborhood": C.N_NEIGHBORHOOD,
                "probe_n": args.n, "probe_d": args.d},

@@ -15,6 +15,7 @@ from src import data as D
 from src.models import TabPFNContextModel
 from src.explainers import ShapiqTabPFNExplainer, SamplingShapleyExplainer
 from src import pilot_core as PC
+from tools.run_manifest import write_manifest
 
 
 def build_run_context(model, explainer, use_shapiq):
@@ -22,12 +23,14 @@ def build_run_context(model, explainer, use_shapiq):
     W-Araucana need a fitted estimator rather than a bare predict function."""
     def run_context(X_C, y_C, x):
         est = model.fit_estimator(X_C, y_C)               # f(.;C) held fixed
+        # The prediction is read BEFORE the explainer runs: a removal paradigm that re-fits
+        # the model (recontextualize) must not be able to change the model being measured.
+        prob = float(est.predict_proba(np.atleast_2d(x))[0, 1])
         if use_shapiq:
             phi = explainer.attribute(est, X_C, y_C, x)   # shapiq get_tabpfn_*_explainer
         else:
             pf = lambda X: est.predict_proba(np.atleast_2d(X))[:, 1]
             phi = explainer.attribute(pf, X_C, x)         # SamplingShapley (control)
-        prob = float(est.predict_proba(np.atleast_2d(x))[0, 1])
         return phi, prob
     return run_context
 
@@ -37,7 +40,7 @@ def make_attribute_seeded(explainer_name, seed):
     DIFFERENT seed at a fixed context C."""
     def attribute_seeded(est, X_C, y_C, x, j):
         if explainer_name == "shapiq":
-            expl = ShapiqTabPFNExplainer(method="impute", max_budget=C.SHAP_MAX_BUDGET,
+            expl = ShapiqTabPFNExplainer(method=C.SHAP_REMOVAL, max_budget=C.SHAP_MAX_BUDGET,
                                          random_state=1000 * seed + j)
             return expl.attribute(est, X_C, y_C, x)
         expl = SamplingShapleyExplainer(n_perm=50, seed=1000 * seed + j)
@@ -48,9 +51,9 @@ def make_attribute_seeded(explainer_name, seed):
 
 def run_one_seed(dataset_ids, seed, explainer_name="shapiq", n_queries=None):
     n_queries = n_queries or C.N_QUERIES
-    model = TabPFNContextModel()
+    model = TabPFNContextModel(passthrough_inf=(C.SHAP_REMOVAL == "inf"))
     if explainer_name == "shapiq":
-        explainer = ShapiqTabPFNExplainer(method="impute", max_budget=C.SHAP_MAX_BUDGET,
+        explainer = ShapiqTabPFNExplainer(method=C.SHAP_REMOVAL, max_budget=C.SHAP_MAX_BUDGET,
                                           random_state=seed)  # main explainer
         use_shapiq = True
     else:
@@ -103,6 +106,13 @@ def main():
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else C.SEEDS
     if args.n_queries or args.max_datasets:   # --seeds alone is just running seed by seed
         print("[!] VALIDATION run: scope reduced below the configuration. Not a reportable run.")
+
+    # Provenance first, so a run that crashes halfway still leaves a record of what it was.
+    write_manifest(out_dir, f"pilot_a_{'-'.join(map(str, seeds))}", data_files=[args.locked],
+                   extra={"explainer": args.explainer, "dataset_ids": dataset_ids,
+                          "n_queries_override": args.n_queries,
+                          "model": TabPFNContextModel(
+                              passthrough_inf=(C.SHAP_REMOVAL == "inf")).describe()})
 
     for seed in seeds:
         res = run_one_seed(dataset_ids, seed, explainer_name=args.explainer, n_queries=args.n_queries)
