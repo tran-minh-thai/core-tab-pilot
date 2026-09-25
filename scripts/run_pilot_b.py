@@ -14,6 +14,7 @@ import config as C
 from src import data as D
 from src.models import TabPFNContextModel
 from src import pilot_core as PC
+from tools.run_manifest import write_manifest
 
 
 def run_one_seed(dataset_ids, seed, n_queries=None):
@@ -44,8 +45,10 @@ def run_one_seed(dataset_ids, seed, n_queries=None):
         full = by_frac["1.00"]["V2_weighted"]
         per_dataset.append({
             "dataset_id": int(did),
-            "by_frac": by_frac,                                       # fidelity and complexity by |C|
-            "fidelity": full["fidelity"] if full else float("nan"),   # gate G0-B, at |C| = 100%
+            "by_frac": by_frac,                       # fidelity, complexity and counts by |C|
+            "fidelity": full["fidelity"],             # gate G0-B, at |C| = 100%; NaN if none usable
+            "n_queries": full["n_queries"],           # denominator of that median ...
+            "n_degenerate": full["n_degenerate"],     # ... and the single-class neighbourhoods excluded
             "sec_per_query": wa_time,
         })
     return per_dataset
@@ -82,6 +85,13 @@ def main():
     seeds = [int(s) for s in args.seeds.split(",")] if args.seeds else C.SEEDS
     if args.n_queries or args.max_datasets:   # --seeds alone is just running seed by seed
         print("[!] VALIDATION run: scope reduced below the configuration. Not a reportable run.")
+
+    # Written after the ablation overrides, so the recorded config is the one that runs.
+    write_manifest(out_dir, f"pilot_b{args.tag}_{'-'.join(map(str, seeds))}",
+                   data_files=[args.locked],
+                   extra={"tag": args.tag, "dataset_ids": dataset_ids,
+                          "n_queries_override": args.n_queries,
+                          "model": TabPFNContextModel().describe()})
 
     for seed in seeds:
         res = run_one_seed(dataset_ids, seed, n_queries=args.n_queries)

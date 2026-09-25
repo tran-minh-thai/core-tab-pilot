@@ -67,6 +67,22 @@ def fidelity_per_query(predict_fn, surrogate, X_ref, x, eval_n=500, seed=0):
     return res
 
 
+def _median_with_counts(rows, keys, n_queries):
+    """Median over the non-degenerate queries, always reported with its denominator.
+
+    A query whose neighbourhood holds a single class yields no surrogate. Those queries are
+    excluded from the median (the repository's handling), but they are COUNTED: a median
+    over 3 of 15 queries must not read like a median over 15, and a dataset on which every
+    query is degenerate must still appear, with NaN metrics, instead of vanishing.
+    """
+    out = {k: (float(np.nanmedian([r[k] for r in rows])) if rows else float("nan"))
+           for k in keys}
+    out["n_queries"] = int(n_queries)
+    out["n_used"] = int(len(rows))
+    out["n_degenerate"] = int(n_queries - len(rows))
+    return out
+
+
 def fidelity_dataset(model, surrogate_factory, X_pool, y_pool, queries, seed):
     """C is the whole pool, bound once. Median over queries for ONE dataset."""
     predict_fn = model.bind(X_pool, y_pool)
@@ -75,10 +91,8 @@ def fidelity_dataset(model, surrogate_factory, X_pool, y_pool, queries, seed):
         r = fidelity_per_query(predict_fn, surrogate_factory(), X_pool, x, seed=seed)
         if r is not None:
             rows.append(r)
-    if not rows:
-        return None
-    keys = rows[0].keys()
-    return {k: float(np.nanmedian([r[k] for r in rows])) for k in keys}
+    keys = ["fidelity", "depth", "n_leaves", "n_internal"]
+    return _median_with_counts(rows, keys, len(queries))
 
 
 # ---------- Fixed-context control: explainer noise on its own ----------
@@ -154,13 +168,11 @@ def waraucana_orig_dataset(model, X_pool, y_pool, queries, feature_names,
                                       k=k_weight, perm_repeats=C.N_PERM_REPEATS,
                                       random_state=seed)
             expl.set_weights(w)
-        res = expl.explain(x)
+        res = expl.explain(x)          # None = single-class neighbourhood (algorithm unchanged)
         if res is not None:
             rows.append(res)
-    if not rows:
-        return None
     keys = ["fidelity", "rule_length", "tree_depth", "n_internal_nodes"]
-    out = {k: float(np.nanmedian([r[k] for r in rows])) for k in keys}
+    out = _median_with_counts(rows, keys, len(queries))
     out["_k_weight"] = int(k_weight); out["_n_context"] = int(len(y_C))   # weighting provenance
     return out
 
