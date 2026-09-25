@@ -50,16 +50,18 @@ DESIGNS = [
     ("D = B + C", _design(aux_core_only=True, m_aux=10)),
     ("E = D with 5 domain datasets", _design(n_domain=5, aux_core_only=True, m_aux=10)),
     # Compact: keep the number of datasets (the unit of analysis in the statistical tests),
-    # cut the within-dataset repetitions and the number of levels.
+    # cut the within-dataset repetitions and the number of levels. One M for every operator
+    # and K = M for the explainer control: without ties 1 - W = (M-1)/M * (1 - mean pairwise
+    # Spearman), so instabilities computed from different numbers of rankings are not comparable.
     ("F compact: 15 ds, 3 seeds, Nq30, M10", _design(
         n_domain=5, seeds=3, nq=30, m=10, m_aux=10,
         levels={"size": 3, "bootstrap": 1, "subsample80": 0, "class_ratio": 2, "shift": 2},
-        ctrl_settings=5, ctrl_nq=10, k=8, rq2_size=3, rq2_aux=2 + 2, rq2_nq=30, rq2_weighted=2)),
+        ctrl_settings=5, ctrl_nq=10, k=10, rq2_size=3, rq2_aux=2 + 2, rq2_nq=30, rq2_weighted=2)),
     # Minimal: two points per operator (reference and strongest), one weighted variant.
     ("G minimal: 15 ds, 3 seeds, Nq20, M10", _design(
         n_domain=5, aux_core_only=True, seeds=3, nq=20, m=10, m_aux=10,
         levels={"size": 2, "bootstrap": 1, "subsample80": 0, "class_ratio": 1, "shift": 1},
-        ctrl_settings=3, ctrl_nq=10, k=8, rq2_size=2, rq2_aux=1 + 1, rq2_nq=20, rq2_weighted=1)),
+        ctrl_settings=3, ctrl_nq=10, k=10, rq2_size=2, rq2_aux=1 + 1, rq2_nq=20, rq2_weighted=1)),
 ]
 
 
