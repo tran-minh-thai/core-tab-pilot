@@ -213,7 +213,7 @@ does not trigger the warning.
 | file | contents |
 |------|----------|
 | `results-invariant/locked_datasets.json` | the frozen dataset ids and the rule that produced them |
-| `<results dir>/timing_probe_<paradigm>.json` | measured seconds per query for each pilot, with the SHAP paradigm, approximator and TabPFN weights; `reportable` is false under the probe preset. `results-probe/timing_probe.json` is the Phase 0 file, kept as a record |
+| `<results dir>/timing_probe_<paradigm>_n<n>_d<d>.json` | measured seconds per query for each pilot, with the SHAP paradigm, approximator and TabPFN weights; `reportable` is false under the probe preset. `results-probe/timing_probe.json` is the Phase 0 file, kept as a record |
 | `<results dir>/pilot_a_<seed>.json` | per dataset: `instability` (1 - Kendall's W), `top5_jaccard`, `cosine_dispersion`, `pred_instability`, `pred_prob_std`, `query_confidence`, `explainer_instability`, `explainer_top5_jaccard` |
 | `<results dir>/pilot_b<tag>_<seed>.json` | per dataset: `by_frac` (fidelity, rule complexity and query counts for the weighted and unweighted variants at each \|C\|), `fidelity` at \|C\|=100% with its `n_queries` and `n_degenerate` (single-class neighbourhoods, excluded from the median), `sec_per_query` |
 | `<results dir>/g0_report.json` | per-dataset aggregates across seeds plus every gate verdict |

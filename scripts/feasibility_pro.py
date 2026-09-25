@@ -71,10 +71,12 @@ def main():
                     help="GPU price per hour (0 for a flat subscription)")
     ap.add_argument("--budget-usd", type=float, default=None, help="maximum budget in USD")
     ap.add_argument("--session-hours", type=float, default=24.0, help="max hours per session")
+    ap.add_argument("--timing", default=None, help="timing_probe output file (default: n=800, d=30)")
     args = ap.parse_args()
 
     # One timing file per Shapley removal paradigm; the configured paradigm is the one projected.
-    tp_fp = os.path.join(C.RESULTS_DIR, f"timing_probe_{C.SHAP_REMOVAL}.json")
+    tp_fp = args.timing or os.path.join(C.RESULTS_DIR,
+                                        f"timing_probe_{C.SHAP_REMOVAL}_n800_d30.json")
     g0_fp = os.path.join(C.RESULTS_DIR, "g0_report.json")
     if not os.path.exists(tp_fp):
         print(f"[x] Missing {tp_fp} - run 'python -m scripts.timing_probe' under "
