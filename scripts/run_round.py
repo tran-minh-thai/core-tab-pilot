@@ -182,6 +182,7 @@ def main(argv=None):
         dirty = unexpected_changes(status_paths(), allowed)
         if dirty:
             raise Stop("working tree has changes outside the result directories: " + ", ".join(dirty))
+        start_head = git("rev-parse", "HEAD")
         todo = []
         for name in args.rounds:
             sha = None if args.rerun else pushed_in(ROUNDS[name]["manifest"])
@@ -199,6 +200,15 @@ def main(argv=None):
             run(setup[1])                                    # tests
         for name in todo:
             spec = ROUNDS[name]
+            # A push that had to rebase may have brought in code pushed by someone else. The
+            # tests above ran on the code at start_head, so a later round must not run on
+            # anything else: stop, and let the repeated command test the new code and skip the
+            # rounds already pushed.
+            moved = unexpected_changes(git("diff", "--name-only", start_head, "HEAD").split(), allowed)
+            if moved:
+                raise Stop(f"code on the branch changed during this run ({', '.join(moved)}); round "
+                           f"{name} was not started on untested code. Run the same command again: "
+                           f"the rounds already pushed are skipped")
             print(f"===== round {name} =====", flush=True)
             for i, cmd in enumerate(spec["commands"]):
                 run([PY, *cmd])

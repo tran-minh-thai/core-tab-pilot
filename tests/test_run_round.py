@@ -143,3 +143,58 @@ def test_main_skips_pushed_rounds_unless_rerun(tmp_path, monkeypatch, capsys):
     assert RR.main(["m1-probes", "m1-resampling-check"]) == 2      # the second is not pushed yet
     out = capsys.readouterr().out
     assert "Finished before the stop: m1-probes SKIPPED" in out and "STOP: reached setup" in out
+
+
+def _two_clones(tmp_path):
+    run = lambda *a, cwd: subprocess.run(["git", *a], cwd=cwd, check=True, capture_output=True)
+    remote = tmp_path / "remote.git"
+    run("init", "-q", "--bare", "-b", "main", str(remote), cwd=tmp_path)
+    clones = []
+    for name in ("runner", "developer"):
+        c = tmp_path / name
+        run("clone", "-q", str(remote), str(c), cwd=tmp_path)
+        for k, v in (("user.email", "t@t"), ("user.name", name)):
+            run("config", k, v, cwd=c)
+        clones.append(c)
+    runner, dev = clones
+    (runner / "src").mkdir(); (runner / "src" / "code.py").write_text("A = 1\n")
+    run("add", ".", cwd=runner); run("commit", "-q", "-m", "code", cwd=runner)
+    run("push", "-q", "-u", "origin", "main", cwd=runner)
+    run("pull", "-q", "origin", "main", cwd=dev)
+    return run, runner, dev
+
+
+def _fake_rounds(monkeypatch, RR):
+    write = ("import json, os; os.makedirs('results-probe', exist_ok=True); "
+             "json.dump({{'code': {{'code_sha256': 'x'}}}}, open('results-probe/run_meta_{0}.json', 'w'))")
+    monkeypatch.setattr(RR, "ROUNDS", {
+        n: {"commands": [["-c", write.format(n)]], "stops": {}, "results": ["results-probe"],
+            "manifest": f"results-probe/run_meta_{n}.json"} for n in ("r1", "r2")})
+    real_run = RR.run
+    monkeypatch.setattr(RR, "run", lambda cmd, **kw: None if ("pip" in cmd or "pytest" in cmd)
+                        else real_run(cmd, **kw))
+    monkeypatch.setattr(RR, "gpu_name", lambda: "fake GPU")
+    monkeypatch.setattr(RR, "github_login", lambda: None)
+
+
+@pytest.mark.parametrize("pushed_meanwhile, expect_stop", [("src/code.py", True),
+                                                           ("results-probe/other.json", False)])
+def test_no_round_runs_on_code_that_arrived_during_the_run(tmp_path, monkeypatch, capsys,
+                                                           pushed_meanwhile, expect_stop):
+    """Code pushed by someone else while a multi-round command runs reaches the runner through
+    the rebase that follows a rejected push; the next round must not run on it."""
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    f = dev / pushed_meanwhile
+    f.parent.mkdir(parents=True, exist_ok=True); f.write_text("changed = True\n")
+    run("add", ".", cwd=dev); run("commit", "-q", "-m", "meanwhile", cwd=dev); run("push", "-q", cwd=dev)
+    _fake_rounds(monkeypatch, RR)
+    monkeypatch.chdir(runner)
+    code = RR.main(["r1", "r2"])
+    out = capsys.readouterr().out
+    assert "PUSHED r1" in out                                  # r1 was pushed through the rebase
+    if expect_stop:
+        assert code == 2 and "code on the branch changed during this run (src/code.py)" in out
+        assert "Finished before the stop: r1 PUSHED" in out and "PUSHED r2" not in out
+    else:
+        assert code == 0 and "PUSHED r2" in out
