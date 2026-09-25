@@ -68,7 +68,7 @@ class ShapiqTabPFNExplainer:
     whole C as the context and estimates the empty prediction as the mean of f(.;C) over C.
     """
     def __init__(self, method: str = "impute", max_budget: int = 2048, class_index=None,
-                 random_state: int | None = None, **kwargs):
+                 random_state: int | None = None, categorical_features=None, **kwargs):
         import config as C
         if method not in C.SHAP_REMOVAL_CHOICES:
             raise ValueError(f"unknown SHAP removal method {method!r}; "
@@ -77,6 +77,10 @@ class ShapiqTabPFNExplainer:
         self.max_budget = max_budget
         self.class_index = class_index
         self.random_state = random_state
+        # Indices of categorical columns. Only the imputation adapter uses them: shapiq's baseline
+        # imputer then fills an absent categorical feature with its mode instead of the mean of
+        # its codes. The other two paradigms never fill a value, so they do not take them.
+        self.categorical_features = list(categorical_features) if categorical_features else None
         self.kwargs = kwargs
         self.last_approximator = None      # class name of the approximator actually used
 
@@ -91,6 +95,8 @@ class ShapiqTabPFNExplainer:
                                                   **common)
         if self.method == "inf":
             return tx_shapiq.get_tabpfn_inf_explainer(model=tabpfn_clf, data=data, **common)
+        if self.categorical_features:
+            common["categorical_features"] = list(self.categorical_features)
         return tx_shapiq.get_tabpfn_imputation_explainer(model=tabpfn_clf, data=data, **common)
 
     def attribute(self, tabpfn_clf, X_context, y_context, x) -> np.ndarray:
@@ -106,5 +112,6 @@ class ShapiqTabPFNExplainer:
         """Provenance of the explainer, written into the run manifest."""
         return {"shap_removal": self.method, "shap_max_budget": self.max_budget,
                 "shap_index": "SV", "shap_approximator": self.last_approximator,
+                "shap_categorical_features": self.categorical_features,
                 "shap_adapter_overrides": ({"x_test": "context (whole C)"}
                                            if self.method == "recontextualize" else {})}

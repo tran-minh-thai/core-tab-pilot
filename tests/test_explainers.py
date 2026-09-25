@@ -77,3 +77,23 @@ def test_adapter_default_would_shrink_the_context(data):
     ShapiqTabPFNExplainer(method="recontextualize", max_budget=16, random_state=0,
                           x_test=None).attribute(est, X, y, X[0])
     assert est._fit_X.shape[0] == int(0.8 * len(X))
+
+
+@pytest.mark.parametrize("method, passed", [("impute", True), ("recontextualize", False),
+                                            ("inf", False)])
+def test_categorical_features_reach_only_the_imputation_adapter(monkeypatch, data, method, passed):
+    from tabpfn_extensions.interpretability import shapiq as tx
+    X, y = data
+    seen = {}
+
+    def fake(**kwargs):
+        seen.update(kwargs)
+        raise RuntimeError("stop after the call")
+
+    for name in ("get_tabpfn_imputation_explainer", "get_tabpfn_explainer", "get_tabpfn_inf_explainer"):
+        monkeypatch.setattr(tx, name, fake)
+    with pytest.raises(RuntimeError, match="stop after the call"):
+        ShapiqTabPFNExplainer(method=method, categorical_features=[1, 3]).attribute(object(), X, y, X[0])
+    assert ("categorical_features" in seen) == passed
+    if passed:
+        assert seen["categorical_features"] == [1, 3]

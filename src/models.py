@@ -44,7 +44,8 @@ class TabPFNContextModel(ContextModel):
     the version resolves to is compared with config.TABPFN_CHECKPOINT before every fit.
     """
     def __init__(self, model_version=None, checkpoint=None, fit_mode="fit_with_cache",
-                 keep_cache_on_device=True, passthrough_inf=False, **kwargs):
+                 keep_cache_on_device=True, passthrough_inf=False, categorical_features_indices=None,
+                 **kwargs):
         import config as C
         self.model_version = model_version or C.TABPFN_MODEL_VERSION
         self.checkpoint = checkpoint or C.TABPFN_CHECKPOINT
@@ -54,6 +55,11 @@ class TabPFNContextModel(ContextModel):
         self.fit_mode = fit_mode
         self.keep_cache_on_device = keep_cache_on_device
         self.passthrough_inf = passthrough_inf       # required by the "inf" SHAP adapter
+        # Declared categorical columns. Left to None, TabPFN infers them from each context it is
+        # fitted on, so the same column could be treated differently in contexts of different
+        # sizes; declaring them keeps the treatment fixed across contexts.
+        self.categorical_features_indices = (list(categorical_features_indices)
+                                             if categorical_features_indices else None)
         self.kwargs = kwargs
 
     def build_classifier(self):
@@ -65,6 +71,8 @@ class TabPFNContextModel(ContextModel):
         if self.fit_mode is not None:
             kw.setdefault("fit_mode", self.fit_mode)
         kw.setdefault("keep_cache_on_device", self.keep_cache_on_device)
+        if self.categorical_features_indices:
+            kw.setdefault("categorical_features_indices", list(self.categorical_features_indices))
         if self.passthrough_inf:
             cfg = dict(kw.pop("inference_config", None) or {})
             cfg["PASSTHROUGH_INF"] = True
@@ -92,7 +100,8 @@ class TabPFNContextModel(ContextModel):
     def describe(self) -> dict:
         return {"model": "TabPFNClassifier", "tabpfn_model_version": self.model_version,
                 "tabpfn_checkpoint": self.checkpoint, "fit_mode": self.fit_mode,
-                "passthrough_inf": self.passthrough_inf}
+                "passthrough_inf": self.passthrough_inf,
+                "categorical_features_indices": self.categorical_features_indices}
 
 
 class SklearnContextModel(ContextModel):

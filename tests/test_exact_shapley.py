@@ -63,3 +63,49 @@ def test_equals_the_official_imputation_game_computed_exactly():
         ex.imputer.fit(x)
         ref.append(np.asarray(ExactComputer(ex.imputer, n_players=6)("SV", 1).get_n_order_values(1)).ravel())
     assert np.abs(ours - np.array(ref)).max() < 1e-12
+
+
+def _mixed_data(seed=5):
+    """Two numerical and two categorical columns (integer codes); the mean of a code column
+    is not one of its codes, so a mean baseline and a mode baseline differ."""
+    rng = np.random.default_rng(seed)
+    n = 300
+    X = np.column_stack([rng.normal(size=n), rng.integers(0, 4, size=n).astype(float),
+                         rng.normal(size=n), rng.choice([0.0, 1.0, 2.0], size=n, p=[0.2, 0.5, 0.3])])
+    y = ((X[:, 0] + (X[:, 1] == 2) - (X[:, 3] == 0) + 0.3 * rng.normal(size=n)) > 0.5).astype(int)
+    return X, y, [1, 3]
+
+
+def test_categorical_baseline_is_the_mode_with_shapiq_tie_rule():
+    from src.exact_shapley import baseline_values
+    bg = np.array([[0.0, 2.0], [1.0, 1.0], [5.0, 1.0], [2.0, 2.0]])     # column 1: tie 1 vs 2
+    base = baseline_values(bg, categorical=[1])
+    assert base[0] == pytest.approx(2.0) and base[1] == 1.0            # smallest of the tied values
+    assert baseline_values(bg)[1] == pytest.approx(1.5)                # numerical: mean
+
+
+@pytest.mark.parametrize("seed", [5, 6, 7])
+def test_equals_the_official_game_with_categorical_features(seed):
+    """With categorical_features passed to the official adapter, shapiq fills absent categorical
+    features with the mode; our batched path must compute the same game. A smooth model is used:
+    a random forest is piecewise constant, and on some data the mean and the mode of a code
+    column fall in the same leaf, which makes the two baselines indistinguishable."""
+    pytest.importorskip("tabpfn_extensions")
+    from sklearn.linear_model import LogisticRegression
+    from shapiq import ExactComputer
+    from tabpfn_extensions.interpretability import shapiq as tx
+    X, y, cat = _mixed_data(seed)
+    bg, q = X[:250], X[250:255]
+    rf = LogisticRegression(max_iter=1000).fit(bg, y[:250])
+    ours = exact_shapley_values(lambda Z: rf.predict_proba(Z)[:, 1], bg, q, categorical=cat)
+    mean_based = exact_shapley_values(lambda Z: rf.predict_proba(Z)[:, 1], bg, q)
+    ref = []
+    for x in q:
+        ex = tx.get_tabpfn_imputation_explainer(model=rf, data=bg, index="SV", max_order=1,
+                                                class_index=1, random_state=0,
+                                                categorical_features=list(cat))
+        ex.imputer.fit(x)
+        ref.append(np.asarray(ExactComputer(ex.imputer, n_players=4)("SV", 1).get_n_order_values(1)).ravel())
+    ref = np.array(ref)
+    assert np.abs(ours - ref).max() < 1e-12
+    assert np.abs(mean_based - ref).max() > 1e-3        # the check can tell the two baselines apart

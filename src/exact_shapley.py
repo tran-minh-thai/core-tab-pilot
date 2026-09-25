@@ -3,8 +3,11 @@ Exact Shapley values for many queries at once, from ONE call to the model.
 
 The game is the one of the official imputation adapter
 (tabpfn_extensions get_tabpfn_imputation_explainer, imputer "baseline"): for a query x and a
-coalition S, v(S) = f(z) with z_j = x_j for j in S and z_j = mean of the background data
-otherwise. Enumerating all 2^d coalitions for every query gives an (n_queries * 2^d, d)
+coalition S, v(S) = f(z) with z_j = x_j for j in S and z_j = the baseline value of feature j
+otherwise. As in shapiq's BaselineImputer, the baseline of a numerical feature is its mean over
+the background data and that of a categorical feature is its mode (the most frequent value,
+ties going to the smallest value), so that an absent categorical feature takes a real
+category instead of the mean of its codes. Enumerating all 2^d coalitions for every query gives an (n_queries * 2^d, d)
 matrix, which the model scores in a single batched call (for TabPFN: one pass against the
 KV-cached context). The Shapley value of feature i is then
 
@@ -35,13 +38,24 @@ def shapley_weights(d: int) -> np.ndarray:
                      for s in range(d)])
 
 
-def coalition_rows(background: np.ndarray, queries: np.ndarray) -> np.ndarray:
+def baseline_values(background: np.ndarray, categorical=None) -> np.ndarray:
+    """Per-feature baseline: mean for numerical features, mode for the categorical ones
+    (indices in `categorical`), with shapiq's tie rule (np.unique order, first maximum)."""
+    background = np.asarray(background, dtype=float)
+    base = background.mean(axis=0)
+    for j in (categorical or ()):
+        values, counts = np.unique(background[:, j], return_counts=True)
+        base[j] = values[np.argmax(counts)]
+    return base
+
+
+def coalition_rows(background: np.ndarray, queries: np.ndarray, categorical=None) -> np.ndarray:
     """The (n_queries * 2^d, d) matrix to score: every query under every coalition, absent
-    features set to the background mean."""
+    features set to their baseline value (see baseline_values)."""
     background = np.asarray(background, dtype=float)
     queries = np.atleast_2d(np.asarray(queries, dtype=float))
     d = background.shape[1]
-    base = background.mean(axis=0)
+    base = baseline_values(background, categorical)
     masks = coalition_masks(d)
     return np.where(masks[None], queries[:, None, :], base[None, None, :]).reshape(-1, d)
 
@@ -60,10 +74,10 @@ def shapley_from_game_values(values: np.ndarray, d: int) -> np.ndarray:
     return phi
 
 
-def exact_shapley_values(predict_pos, background, queries) -> np.ndarray:
+def exact_shapley_values(predict_pos, background, queries, categorical=None) -> np.ndarray:
     """Exact Shapley values of predict_pos (rows -> positive-class probability) for every
     query, from one call to predict_pos."""
     queries = np.atleast_2d(np.asarray(queries, dtype=float))
     d = np.asarray(background).shape[1]
-    values = np.asarray(predict_pos(coalition_rows(background, queries)), dtype=float)
+    values = np.asarray(predict_pos(coalition_rows(background, queries, categorical)), dtype=float)
     return shapley_from_game_values(values.reshape(len(queries), 2 ** d), d)
