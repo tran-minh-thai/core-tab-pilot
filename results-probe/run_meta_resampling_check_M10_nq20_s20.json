@@ -1,0 +1,121 @@
+{
+  "label": "resampling_check_M10_nq20_s20",
+  "utc": "2026-09-29T16:19:47+00:00",
+  "argv": [
+    "/content/core-tab-pilot/scripts/resampling_check.py"
+  ],
+  "git": {
+    "commit": "2e488f585a89767bebda156e7c836dbda083d20c",
+    "branch": "m1-foundation",
+    "tree": "clean"
+  },
+  "code": {
+    "code_sha256": "5741294511d00539aa41d18cdd12cc4796be9f244f192293b3e8653b4645a016",
+    "n_files": 31
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "/root/.cache/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
+  },
+  "libraries": {
+    "python": "3.13.15",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "unknown",
+    "torch": "2.11.0+cu128"
+  },
+  "gpu": {
+    "cuda": true,
+    "device": "Tesla T4"
+  },
+  "machine": {
+    "node": "ca2b955d637c",
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "data": {},
+  "extra": {
+    "datasets": {
+      "1464": "blood-transfusion-service-center",
+      "37": "diabetes"
+    },
+    "seeds": [
+      11,
+      22,
+      33,
+      44,
+      55,
+      66,
+      77,
+      88,
+      99,
+      110,
+      121,
+      132,
+      143,
+      154,
+      165,
+      176,
+      187,
+      198,
+      209,
+      220
+    ],
+    "n_queries": 20,
+    "M": 10,
+    "arms": {
+      "bootstrap_full": [
+        1.0,
+        true
+      ],
+      "subsample_half": [
+        0.5,
+        false
+      ]
+    },
+    "model": {
+      "model": "TabPFNClassifier",
+      "tabpfn_model_version": "v3.5",
+      "tabpfn_checkpoint": "tabpfn-v3.5-20260909.safetensors",
+      "fit_mode": "fit_with_cache",
+      "passthrough_inf": false,
+      "categorical_features_indices": null,
+      "inference_precision": "float32"
+    }
+  }
+}
