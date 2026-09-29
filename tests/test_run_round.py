@@ -94,8 +94,14 @@ def test_round_manifests_are_where_their_commands_write():
         assert spec["manifest"].startswith(C.RESULTS_DIR + "/run_meta_"), name
     label = f"resampling_check_M{RC.M_CONTEXTS}_nq{RC.N_QUERIES}_s{len(RC.SEEDS)}"
     assert ROUNDS["m1-resampling-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_{label}.json"
-    assert ROUNDS["m1-probes"]["manifest"] == \
-        f"{C.RESULTS_DIR}/run_meta_timing_probe_{C.SHAP_REMOVAL}_n500_d9.json"
+    from scripts.run_round import BATCH_FILE
+    from scripts.timing_probe import probe_tag
+    first = ROUNDS["m1-probes"]["commands"][0]
+    assert first[first.index("--n") + 1] == "500" and first[first.index("--d") + 1] == "9"
+    assert "--precision" not in first and "--shap-removal" not in first      # config defaults
+    tag = probe_tag(C.SHAP_REMOVAL, C.TABPFN_INFERENCE_PRECISION, 500, 9)
+    assert ROUNDS["m1-probes"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_timing_probe_{tag}.json"
+    assert BATCH_FILE == f"{C.RESULTS_DIR}/timing_probe_{tag}.json"
 
 
 def test_pushed_in_reads_the_upstream_branch(tmp_path, monkeypatch):
@@ -198,3 +204,62 @@ def test_no_round_runs_on_code_that_arrived_during_the_run(tmp_path, monkeypatch
         assert "Finished before the stop: r1 PUSHED" in out and "PUSHED r2" not in out
     else:
         assert code == 0 and "PUSHED r2" in out
+
+
+
+@pytest.mark.parametrize("push", [True, False])
+def test_a_stopped_round_saves_its_files_and_keeps_published_ones(tmp_path, monkeypatch, capsys, push):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    (runner / "results-probe").mkdir()
+    (runner / "results-probe" / "old.json").write_text("published\n")
+    run("add", ".", cwd=runner); run("commit", "-q", "-m", "published", cwd=runner)
+    run("push", "-q", cwd=runner)
+    # like a fresh Colab clone: no committer identity until the runner sets one
+    for key in ("user.name", "user.email"):
+        run("config", "--unset", key, cwd=runner)
+    run("config", "user.useConfigOnly", "true", cwd=runner)
+    empty = tmp_path / "empty.gitconfig"; empty.write_text("")
+    monkeypatch.setenv("GIT_CONFIG_GLOBAL", str(empty)); monkeypatch.setenv("GIT_CONFIG_NOSYSTEM", "1")
+    _fake_rounds(monkeypatch, RR)
+    write = ("import json, os; os.makedirs('results-probe/sub', exist_ok=True); "
+             "open('results-probe/new.json', 'w').write('new'); "
+             "open('results-probe/sub/deep.json', 'w').write('deep'); "
+             "open('results-probe/old.json', 'w').write('overwritten'); "
+             "json.dump({'code': {'code_sha256': 'x'}}, open('results-probe/run_meta_r1.json', 'w'))")
+    RR.ROUNDS["r1"]["commands"] = [["-c", write]]
+    RR.ROUNDS["r1"]["stops"] = {0: ["always_stop"]}
+    monkeypatch.setitem(RR.CHECKS, "always_stop", lambda: (_ for _ in ()).throw(RR.Stop("rule fired")))
+    monkeypatch.chdir(runner)
+    code = RR.main(["r1", "r2"] + ([] if push else ["--no-push"]))
+    out = capsys.readouterr().out
+    assert code == 2 and "STOP: rule fired" in out and "===== round r2" not in out
+    assert "SAVED the files of the stopped round" in out
+    saved = [p for p in (runner / "results-probe" / "stopped").iterdir()]
+    assert len(saved) == 1 and saved[0].name.startswith("r1-")
+    names = sorted(str(p.relative_to(saved[0])) for p in saved[0].rglob("*") if p.is_file())
+    assert names == ["STOP.txt", "new.json", "old.json", "run_meta_r1.json", "sub/deep.json"]
+    assert (saved[0] / "old.json").read_text() == "overwritten"
+    assert "rule fired" in (saved[0] / "STOP.txt").read_text()
+    assert (runner / "results-probe" / "old.json").read_text() == "published\n"   # restored
+    assert not (runner / "results-probe" / "run_meta_r1.json").exists()
+    assert RR.pushed_in("results-probe/run_meta_r1.json") is None                   # not taken as done
+    tracked = subprocess.run(["git", "ls-files", "--", "results-probe"], cwd=runner,
+                             capture_output=True, text=True).stdout.split()
+    in_upstream = subprocess.run(["git", "ls-tree", "-r", "--name-only", "@{u}", "--", "results-probe"],
+                                 cwd=runner, capture_output=True, text=True).stdout.split()
+    if push:
+        assert any(p.endswith("/STOP.txt") for p in in_upstream) and "results-probe/old.json" in in_upstream
+    else:
+        assert not any("/stopped/" in p for p in tracked + in_upstream)
+
+
+def test_a_stop_before_any_round_saves_nothing(tmp_path, monkeypatch, capsys):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    _fake_rounds(monkeypatch, RR)
+    monkeypatch.setattr(RR, "gpu_name", lambda: "")
+    monkeypatch.chdir(runner)
+    assert RR.main(["r1"]) == 2
+    out = capsys.readouterr().out
+    assert "no CUDA GPU" in out and "SAVED" not in out and not (runner / "results-probe").exists()

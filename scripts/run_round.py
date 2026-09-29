@@ -3,7 +3,7 @@ Run one round of experiments end to end and push the results, so that whoever ru
 a single command:
 
     python -m scripts.run_round m1-probes
-    python -m scripts.run_round m1-probes m1-resampling-check   # several rounds, in order
+    python -m scripts.run_round m1-precision-check m1-probes m1-resampling-check   # in order
     python -m scripts.run_round m1-probes --dry-run             # print the plan, run nothing
 
 Steps: check the Python version, install the pinned requirements, check the GPU, run the
@@ -14,6 +14,12 @@ before committing, so a run can never push code changes.
 A round whose manifest is already in the upstream branch has been run and pushed before; it is
 skipped instead of being run a second time over its own results (--rerun overrides this). So
 the same command can simply be repeated after a disconnect.
+
+A round that stops after its commands have started still has its files saved: they are moved
+to <results dir>/stopped/<round>-<UTC time>/ with the reason in STOP.txt, and pushed. A stop
+rule protects the rounds that follow, not the evidence of why it fired. A result file that was
+already in the repository and got overwritten is restored, so a stop never alters published
+results; and since the manifest leaves its usual place, the round is not taken as done.
 
 Pushing uses whatever git credentials the clone was made with (on Colab: the credential
 helper set at clone time, which reads the token from the GH_TOKEN environment variable).
@@ -29,8 +35,22 @@ import urllib.request
 
 PY = sys.executable
 
+# Paths the rounds write, derived from the same config values the scripts read, so that a
+# change of paradigm or precision cannot leave the runner looking for a stale file name.
+import config as _C
+_RESULTS = _C.RESULTS_DIR
+_PROBE_TAG = f"{_C.SHAP_REMOVAL}_{_C.TABPFN_INFERENCE_PRECISION}_n500_d9"
+
 # One entry per round. "stops" maps the index of a command to the checks run after it.
 ROUNDS = {
+    # Which inference precision scores a row the same whatever else shares the call: repeat,
+    # call size, companions, and the effect on exact Shapley rankings (fp16 autocast, float32).
+    "m1-precision-check": {
+        "commands": [["-m", "scripts.batch_invariance"]],
+        "stops": {},
+        "results": [_RESULTS],
+        "manifest": f"{_RESULTS}/run_meta_batch_invariance.json",
+    },
     "m1-probes": {
         "commands": [
             ["-m", "scripts.timing_probe", "--n", "500", "--d", "9", "--k", "30"],
@@ -40,7 +60,7 @@ ROUNDS = {
         ],
         "stops": {0: ["batch_independence"]},
         "results": ["results-probe"],
-        "manifest": "results-probe/run_meta_timing_probe_impute_n500_d9.json",
+        "manifest": f"{_RESULTS}/run_meta_timing_probe_{_PROBE_TAG}.json",
     },
     # Bootstrap at the full pool versus sampling without replacement at half the pool: same
     # between-context variability of Shapley rankings? Exact Shapley values, two datasets.
@@ -53,7 +73,7 @@ ROUNDS = {
 }
 
 BATCH_TOL = 1e-5
-BATCH_FILE = "results-probe/timing_probe_impute_n500_d9.json"
+BATCH_FILE = f"{_RESULTS}/timing_probe_{_PROBE_TAG}.json"
 
 
 class Stop(Exception):
@@ -102,9 +122,10 @@ def unexpected_changes(paths: list[str], allowed: list[str]) -> list[str]:
     return [p for p in paths if not inside(p)]
 
 
-def status_paths() -> list[str]:
-    raw = subprocess.run(["git", "status", "--porcelain", "-z"], check=True,
-                         capture_output=True, text=True).stdout      # never stripped
+def status_paths(every_file: bool = False) -> list[str]:
+    """Changed paths; with every_file, an untracked directory is listed file by file."""
+    cmd = ["git", "status", "--porcelain", "-z"] + (["--untracked-files=all"] if every_file else [])
+    raw = subprocess.run(cmd, check=True, capture_output=True, text=True).stdout   # never stripped
     return changed_paths(raw)
 
 
@@ -117,6 +138,50 @@ def pushed_in(path: str) -> str | None:
     if subprocess.run(["git", "cat-file", "-e", f"{ref}:{path}"], capture_output=True).returncode:
         return None
     return git("log", "-1", "--format=%h", ref, "--", path) or None
+
+
+def commit_and_push(paths: list[str], message: str) -> str:
+    git("add", "--", *paths)
+    git("commit", "-q", "-m", message)
+    try:
+        git("push", "-q")
+    except subprocess.CalledProcessError:
+        git("pull", "-q", "--rebase")                        # someone pushed meanwhile
+        git("push", "-q")
+    return git("rev-parse", "--short", "HEAD")
+
+
+def save_stopped(name: str, spec: dict, reason: str, push: bool = True) -> str | None:
+    """Move the files a stopped round wrote into a stopped/ folder with STOP.txt and push them.
+
+    Returns the folder, or None when the round wrote nothing."""
+    import datetime
+    import shutil
+    changed = [p for p in status_paths(every_file=True) if not unexpected_changes([p], spec["results"])]
+    changed = [p for p in changed if os.path.isfile(p) and "/stopped/" not in p]
+    if not changed:
+        return None
+    stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    root = spec["results"][0].rstrip("/")
+    dest = f"{root}/stopped/{name}-{stamp}"
+    tracked = set(git("ls-files", "--", *spec["results"]).split("\n"))
+    for p in changed:
+        target = os.path.join(dest, os.path.relpath(p, root))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        if p in tracked:                                     # keep the published version in place
+            shutil.copy2(p, target)
+            git("checkout", "--", p)
+        else:
+            shutil.move(p, target)
+    with open(os.path.join(dest, "STOP.txt"), "w") as f:
+        f.write(f"round: {name}\ncommit: {git('rev-parse', 'HEAD')}\nreason: {reason}\n"
+                f"files: {len(changed)}\n")
+    if push:
+        sha = commit_and_push([dest], f"Save the files of stopped round {name}")
+        print(f"SAVED the files of the stopped round in {dest} ({sha})", flush=True)
+    else:
+        print(f"SAVED the files of the stopped round in {dest} (not pushed)", flush=True)
+    return dest
 
 
 def run(cmd, **kw):
@@ -175,6 +240,7 @@ def main(argv=None):
         return 0
 
     done = []
+    running = None                                           # the round whose commands have started
     try:
         if not (3, 12) <= sys.version_info[:2] <= (3, 14):
             raise Stop(f"Python {sys.version.split()[0]} is not supported (need 3.12 to 3.14)")
@@ -198,6 +264,9 @@ def main(argv=None):
             if not gpu and not args.allow_cpu:
                 raise Stop("no CUDA GPU (on Colab: Runtime > Change runtime type > T4 GPU)")
             run(setup[1])                                    # tests
+            login = github_login() or "coretab-runner"       # committer of results, set before any
+            git("config", "user.name", login)                # commit, including a stopped round's
+            git("config", "user.email", f"{login}@users.noreply.github.com")
         for name in todo:
             spec = ROUNDS[name]
             # A push that had to rebase may have brought in code pushed by someone else. The
@@ -210,12 +279,14 @@ def main(argv=None):
                            f"{name} was not started on untested code. Run the same command again: "
                            f"the rounds already pushed are skipped")
             print(f"===== round {name} =====", flush=True)
+            running = name
             for i, cmd in enumerate(spec["commands"]):
                 run([PY, *cmd])
                 for check in spec["stops"].get(i, []):
                     print(CHECKS[check](), flush=True)
             with open(spec["manifest"]) as f:
                 print("code_sha256 =", json.load(f)["code"]["code_sha256"], flush=True)
+            running = None
             if args.no_push:
                 done.append(f"{name} not pushed")
                 continue
@@ -223,30 +294,33 @@ def main(argv=None):
             if dirty:
                 raise Stop(f"round {name} changed files outside its result directories: "
                            + ", ".join(dirty))
-            login = github_login() or "coretab-runner"
-            git("config", "user.name", login)
-            git("config", "user.email", f"{login}@users.noreply.github.com")
-            git("add", *spec["results"])
-            git("commit", "-q", "-m", f"Add results of round {name} on {gpu or 'CPU'}")
-            try:
-                git("push", "-q")
-            except subprocess.CalledProcessError:
-                git("pull", "-q", "--rebase")                # someone pushed meanwhile
-                git("push", "-q")
-            sha = git("rev-parse", "--short", "HEAD")
+            sha = commit_and_push(spec["results"], f"Add results of round {name} on {gpu or 'CPU'}")
             print(f"PUSHED {name} {sha}", flush=True)
             done.append(f"{name} PUSHED {sha}")
         print("DONE: " + "; ".join(done))
         return 0
     except Stop as e:
-        print(f"{_before_stop(done)}STOP: {e}\nNothing further was pushed. Send this message to "
+        _save_quietly(running, str(e), args)
+        print(f"{_before_stop(done)}STOP: {e}\nNo further round was run. Send this message to "
               f"the supervisor.", flush=True)
         return 2
     except subprocess.CalledProcessError as e:
-        print(f"{_before_stop(done)}STOP: command failed with exit code {e.returncode}: "
-              f"{' '.join(map(str, e.cmd))}\nNothing further was pushed. Send the output above to "
-              f"the supervisor.", flush=True)
+        reason = f"command failed with exit code {e.returncode}: {' '.join(map(str, e.cmd))}"
+        _save_quietly(running, reason, args)
+        print(f"{_before_stop(done)}STOP: {reason}\nNo further round was run. Send the output "
+              f"above to the supervisor.", flush=True)
         return 3
+
+
+def _save_quietly(running: str | None, reason: str, args) -> None:
+    """Save a stopped round's files; a failure here is reported but never hides the stop."""
+    if running is None:
+        return
+    try:
+        if not save_stopped(running, ROUNDS[running], reason, push=not args.no_push):
+            print(f"round {running} wrote no file before it stopped", flush=True)
+    except Exception as err:                                  # noqa: BLE001
+        print(f"could not save the files of the stopped round {running}: {err}", flush=True)
 
 
 def _before_stop(done: list[str]) -> str:
