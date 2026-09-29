@@ -45,9 +45,13 @@ class TabPFNContextModel(ContextModel):
     """
     def __init__(self, model_version=None, checkpoint=None, fit_mode="fit_with_cache",
                  keep_cache_on_device=True, passthrough_inf=False, categorical_features_indices=None,
-                 **kwargs):
+                 inference_precision=None, **kwargs):
         import config as C
         self.model_version = model_version or C.TABPFN_MODEL_VERSION
+        self.inference_precision = inference_precision or C.TABPFN_INFERENCE_PRECISION
+        if self.inference_precision not in C.TABPFN_PRECISION_CHOICES:
+            raise ValueError(f"unknown inference precision {self.inference_precision!r}; "
+                             f"choose one of {C.TABPFN_PRECISION_CHOICES}")
         self.checkpoint = checkpoint or C.TABPFN_CHECKPOINT
         # The KV cache is required so that imputation-based SHAP (Pilot A) and the repeated
         # predict calls inside permutation_importance (Pilot B) do not re-encode the context
@@ -71,6 +75,7 @@ class TabPFNContextModel(ContextModel):
         if self.fit_mode is not None:
             kw.setdefault("fit_mode", self.fit_mode)
         kw.setdefault("keep_cache_on_device", self.keep_cache_on_device)
+        kw.setdefault("inference_precision", self._torch_precision())
         if self.categorical_features_indices:
             kw.setdefault("categorical_features_indices", list(self.categorical_features_indices))
         if self.passthrough_inf:
@@ -87,6 +92,13 @@ class TabPFNContextModel(ContextModel):
                 f"different weights.")
         return clf
 
+    def _torch_precision(self):
+        """The value TabPFNClassifier takes: a torch dtype forces that precision (no autocast)."""
+        if self.inference_precision == "float32":
+            import torch
+            return torch.float32
+        return self.inference_precision                  # "autocast" or "auto"
+
     def fit_estimator(self, X_C, y_C):
         clf = self.build_classifier()
         clf.fit(np.asarray(X_C), np.asarray(y_C))
@@ -101,7 +113,8 @@ class TabPFNContextModel(ContextModel):
         return {"model": "TabPFNClassifier", "tabpfn_model_version": self.model_version,
                 "tabpfn_checkpoint": self.checkpoint, "fit_mode": self.fit_mode,
                 "passthrough_inf": self.passthrough_inf,
-                "categorical_features_indices": self.categorical_features_indices}
+                "categorical_features_indices": self.categorical_features_indices,
+                "inference_precision": self.inference_precision}
 
 
 class SklearnContextModel(ContextModel):

@@ -9,9 +9,11 @@ needs to be reduced.
     python -m scripts.timing_probe --n 800 --d 30 --k 5
     python -m scripts.timing_probe --shap-removal recontextualize --k 1
 
-The Shapley removal paradigm defaults to config.SHAP_REMOVAL; the result is written to
-<results dir>/timing_probe_<paradigm>_n<n>_d<d>.json, so probes of different paradigms or
-problem sizes, and the Phase 0 file timing_probe.json, never overwrite each other.
+The Shapley removal paradigm defaults to config.SHAP_REMOVAL and the inference precision to
+config.TABPFN_INFERENCE_PRECISION; the result is written to
+<results dir>/timing_probe_<paradigm>_<precision>_n<n>_d<d>.json, so probes of different
+paradigms, precisions or problem sizes, and the Phase 0 file timing_probe.json, never overwrite
+each other.
 
 Timings measured under PRESET="probe" are a FEASIBILITY PROJECTION, not a benchmark: the
 written file records reportable=false in that case.
@@ -29,6 +31,11 @@ from src.exact_shapley import coalition_rows, exact_shapley_values
 from tools.run_manifest import write_manifest
 
 
+def probe_tag(shap_removal: str, precision: str, n: int, d: int) -> str:
+    """One file per paradigm, precision and problem size."""
+    return f"{shap_removal}_{precision}_n{n}_d{d}"
+
+
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=800, help="size of the synthetic context pool")
@@ -36,19 +43,23 @@ def main():
     ap.add_argument("--k", type=int, default=5, help="number of queries to time")
     ap.add_argument("--shap-removal", choices=C.SHAP_REMOVAL_CHOICES, default=C.SHAP_REMOVAL,
                     help="Shapley feature-removal paradigm to time (default: config)")
+    ap.add_argument("--precision", choices=C.TABPFN_PRECISION_CHOICES,
+                    default=C.TABPFN_INFERENCE_PRECISION,
+                    help="TabPFN inference precision (default: config)")
     args = ap.parse_args()
     out_dir = C.RESULTS_DIR
-    tag = f"{args.shap_removal}_n{args.n}_d{args.d}"      # one file per paradigm and problem size
+    tag = probe_tag(args.shap_removal, args.precision, args.n, args.d)
     write_manifest(out_dir, f"timing_probe_{tag}",
                    extra={"n": args.n, "d": args.d, "k": args.k,
-                          "shap_removal": args.shap_removal})
+                          "shap_removal": args.shap_removal, "inference_precision": args.precision})
 
     X, y = make_classification(n_samples=args.n + 50, n_features=args.d,
                                n_informative=max(4, args.d // 3), random_state=0)
     X = X.astype(float); y = y.astype(int)
     Xpool, ypool, queries = X[:args.n], y[:args.n], X[args.n:args.n + args.k]
 
-    model = TabPFNContextModel(passthrough_inf=(args.shap_removal == "inf"))
+    model = TabPFNContextModel(passthrough_inf=(args.shap_removal == "inf"),
+                               inference_precision=args.precision)
     print(f"Probe: n={args.n} d={args.d} k={args.k}. Initialising TabPFN "
           f"(the first run downloads the weights)...")
 
@@ -137,6 +148,7 @@ def main():
                "wa_batched_permutation": C.WA_BATCHED_PERMUTATION,
                "tabpfn_model_version": model.model_version,
                "tabpfn_checkpoint": model.checkpoint,
+               "inference_precision": model.inference_precision,
                "shap_budget": C.SHAP_MAX_BUDGET,
                "perm_repeats": C.N_PERM_REPEATS, "n_neighborhood": C.N_NEIGHBORHOOD,
                "probe_n": args.n, "probe_d": args.d},

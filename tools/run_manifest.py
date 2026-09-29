@@ -155,7 +155,7 @@ def write_manifest(out_dir, label, data_files=(), extra=None, require_clean=Fals
                    ("SEEDS", "N_QUERIES", "M_RESAMPLES", "SHAP_MAX_BUDGET",
                     "N_PERM_REPEATS", "N_NEIGHBORHOOD", "K_EXPLAINER", "CTRL_N_QUERIES",
                     "WEIGHT_SCOPE", "WA_LABEL_SOURCE", "STANDARDIZE", "QUERY_MODE",
-                    "TABPFN_MODEL_VERSION", "TABPFN_CHECKPOINT", "SHAP_REMOVAL",
+                    "TABPFN_MODEL_VERSION", "TABPFN_CHECKPOINT", "TABPFN_INFERENCE_PRECISION", "SHAP_REMOVAL",
                     "WA_BATCHED_PERMUTATION")},
         "tabpfn_weights": tabpfn_weights(),
         "libraries": library_versions(),

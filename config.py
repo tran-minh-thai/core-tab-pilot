@@ -148,6 +148,16 @@ ENV = {
 TABPFN_MODEL_VERSION = "v3.5"
 TABPFN_CHECKPOINT = "tabpfn-v3.5-20260909.safetensors"
 
+# ---- TabPFN inference precision ----
+# The package default ("auto") runs fp16 autocast on a GPU. TabPFN's architecture lets a test row
+# attend to training rows only, so its score cannot depend on the other rows of a call; but the
+# fp16 rounding does depend on the shape of the call. On a Colab T4 (2026-09-29) the same 20 rows
+# scored together and one by one differed by up to 1.6e-4 under autocast. Exact Shapley values
+# and the batched permutation step both assume that grouping rows into calls changes nothing, so
+# the model is run in float32, where that assumption is checked again (scripts/batch_invariance).
+TABPFN_INFERENCE_PRECISION = "float32"
+TABPFN_PRECISION_CHOICES = ("float32", "autocast", "auto")
+
 # ---- Shapley feature-removal paradigm, through the official tabpfn-extensions adapters ----
 #   "impute"          get_tabpfn_imputation_explainer: masked features take a fill value
 #                     from the background data (adapter default imputer "baseline"); one fit

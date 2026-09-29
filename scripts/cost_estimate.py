@@ -10,7 +10,7 @@ cache was enabled, and without a separate fit time). Pass --timing to project fr
 probe, for example one measured on the machine that will run the experiments.
 
     python -m scripts.cost_estimate
-    python -m scripts.cost_estimate --timing results-probe/timing_probe_impute.json
+    python -m scripts.cost_estimate --timing results-probe/timing_probe_impute_float32_n500_d9.json
 
 Two ways of organising RQ1 are counted:
   per (query, C)  one TabPFN fit for every explanation, as run_pilot_a does now;
