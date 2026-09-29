@@ -89,9 +89,16 @@ def test_dry_run_lists_several_rounds_in_order():
 
 def test_round_manifests_are_where_their_commands_write():
     """A round is recognised as pushed by its manifest path; a stale path would rerun it forever."""
+    from scripts.run_rq1 import root_dir
     for name, spec in ROUNDS.items():
         assert spec["results"] == [C.RESULTS_DIR], name
-        assert spec["manifest"].startswith(C.RESULTS_DIR + "/run_meta_"), name
+        if "done_file" in spec:                           # a round run in several goes (RQ1)
+            cmd = spec["commands"][0]
+            marker = cmd[cmd.index("--marker") + 1] if "--marker" in cmd else "COMPLETE"
+            assert spec["done_file"] == f"{root_dir(C.RQ1_M, C.RQ1_N_QUERIES, 'tabpfn')}/{marker}.json", name
+            assert "--m" not in cmd and "--n-queries" not in cmd and "--model" not in cmd, name
+        else:
+            assert spec["manifest"].startswith(C.RESULTS_DIR + "/run_meta_"), name
     label = f"resampling_check_M{RC.M_CONTEXTS}_nq{RC.N_QUERIES}_s{len(RC.SEEDS)}"
     assert ROUNDS["m1-resampling-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_{label}.json"
     from scripts.run_round import BATCH_FILE
@@ -263,3 +270,58 @@ def test_a_stop_before_any_round_saves_nothing(tmp_path, monkeypatch, capsys):
     assert RR.main(["r1"]) == 2
     out = capsys.readouterr().out
     assert "no CUDA GPU" in out and "SAVED" not in out and not (runner / "results-probe").exists()
+
+
+
+def _resumable_round(monkeypatch, RR, finish_after: int):
+    """One round that needs `finish_after` runs: each run adds a piece; the last writes DONE.json."""
+    code = ("import json, os, glob; os.makedirs('results-probe/rq', exist_ok=True); "
+            "n = len(glob.glob('results-probe/rq/piece*.json')); "
+            "open(f'results-probe/rq/piece{n}.json', 'w').write('{}'); "
+            f"n + 1 >= {finish_after} and open('results-probe/rq/DONE.json', 'w').write('{{}}')")
+    monkeypatch.setattr(RR, "ROUNDS", {"rr": {"commands": [["-c", code]], "stops": {},
+                                              "results": ["results-probe"],
+                                              "done_file": "results-probe/rq/DONE.json"}})
+    real_run = RR.run
+    monkeypatch.setattr(RR, "run", lambda cmd, **kw: None if ("pip" in cmd or "pytest" in cmd)
+                        else real_run(cmd, **kw))
+    monkeypatch.setattr(RR, "gpu_name", lambda: "fake GPU")
+    monkeypatch.setattr(RR, "github_login", lambda: None)
+
+
+def test_a_round_run_in_several_goes_continues_until_its_done_file(tmp_path, monkeypatch, capsys):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    _resumable_round(monkeypatch, RR, finish_after=2)
+    monkeypatch.chdir(runner)
+    assert RR.main(["rr"]) == 0
+    out = capsys.readouterr().out.strip().splitlines()[-1]
+    assert out.startswith("CONTINUE: rr PUSHED") and "NOT FINISHED" in out
+    assert RR.main(["rr"]) == 0                                   # not skipped: runs again
+    out = capsys.readouterr().out.strip().splitlines()[-1]
+    assert out.startswith("DONE: rr PUSHED") and "NOT FINISHED" not in out
+    assert RR.main(["rr"]) == 0
+    assert "rr SKIPPED" in capsys.readouterr().out                # finished: skipped from now on
+    pieces = subprocess.run(["git", "ls-tree", "-r", "--name-only", "@{u}", "results-probe/rq"], cwd=runner,
+                            capture_output=True, text=True).stdout.split()
+    assert pieces == ["results-probe/rq/DONE.json", "results-probe/rq/piece0.json", "results-probe/rq/piece1.json"]
+
+
+def test_a_stopped_round_run_in_several_goes_keeps_its_pieces_in_place(tmp_path, monkeypatch, capsys):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    _resumable_round(monkeypatch, RR, finish_after=5)
+    crash = ("import os; os.makedirs('results-probe/rq', exist_ok=True); "
+             "open('results-probe/rq/piece0.json', 'w').write('{}'); "
+             "open('results-probe/rq/piece1.json.partial', 'w').write('half'); raise SystemExit(1)")
+    RR.ROUNDS["rr"]["commands"] = [["-c", crash]]
+    monkeypatch.chdir(runner)
+    assert RR.main(["rr"]) == 3
+    out = capsys.readouterr().out
+    assert "SAVED the progress of the stopped round in place" in out
+    upstream = subprocess.run(["git", "ls-tree", "-r", "--name-only", "@{u}", "results-probe"], cwd=runner,
+                              capture_output=True, text=True).stdout.split()
+    assert "results-probe/rq/piece0.json" in upstream                       # kept where it was
+    assert not any(p.endswith(".partial") for p in upstream)               # unfinished file dropped
+    assert any(p.endswith("/STOP.txt") and "/stopped/rr-" in p for p in upstream)
+    assert RR.pushed_in("results-probe/rq/DONE.json") is None              # the round is not done

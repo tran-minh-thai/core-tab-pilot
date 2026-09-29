@@ -40,6 +40,7 @@ PY = sys.executable
 import config as _C
 _RESULTS = _C.RESULTS_DIR
 _PROBE_TAG = f"{_C.SHAP_REMOVAL}_{_C.TABPFN_INFERENCE_PRECISION}_n500_d9"
+_RQ1_ROOT = f"{_RESULTS}/rq1_M{_C.RQ1_M}_nq{_C.RQ1_N_QUERIES}"
 
 # One entry per round. "stops" maps the index of a command to the checks run after it.
 ROUNDS = {
@@ -64,6 +65,23 @@ ROUNDS = {
     },
     # Bootstrap at the full pool versus sampling without replacement at half the pool: same
     # between-context variability of Shapley rankings? Exact Shapley values, two datasets.
+    # RQ1 on two datasets and one seed, to see the size of the effect before the full campaign;
+    # its chunks are part of the full plan and are not run again there.
+    "m2-rq1-signal": {
+        "commands": [["-m", "scripts.run_rq1", "--datasets", "37", "1464", "--seeds", str(_C.RQ1_SEEDS[0]),
+                      "--marker", "SIGNAL"]],
+        "stops": {},
+        "results": [_RESULTS],
+        "done_file": f"{_RQ1_ROOT}/SIGNAL.json",
+    },
+    # The full RQ1 plan, resumable: each run stops before a new chunk after 150 minutes, pushes
+    # what it finished, and the same command continues; the round is done once COMPLETE.json is.
+    "m2-rq1": {
+        "commands": [["-m", "scripts.run_rq1", "--max-minutes", "150"]],
+        "stops": {},
+        "results": [_RESULTS],
+        "done_file": f"{_RQ1_ROOT}/COMPLETE.json",
+    },
     "m1-resampling-check": {
         "commands": [["-m", "scripts.resampling_check"]],
         "stops": {},
@@ -129,6 +147,12 @@ def status_paths(every_file: bool = False) -> list[str]:
     return changed_paths(raw)
 
 
+def done_file(spec: dict) -> str:
+    """The file whose presence upstream means the round is finished: its manifest, or for a
+    round that takes several runs, the completion file it writes at the end."""
+    return spec.get("done_file") or spec["manifest"]
+
+
 def pushed_in(path: str) -> str | None:
     """Short hash of the upstream commit that last touched `path`, or None if the upstream
     branch does not contain it. Without an upstream (a local-only clone) HEAD is used."""
@@ -164,6 +188,21 @@ def save_stopped(name: str, spec: dict, reason: str, push: bool = True) -> str |
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     root = spec["results"][0].rstrip("/")
     dest = f"{root}/stopped/{name}-{stamp}"
+    if "done_file" in spec:
+        # A round run in several goes writes self-checking pieces (each with its completion
+        # marker): keep the finished ones where the next run looks for them, drop the unfinished
+        # temporary files, and record the stop beside them.
+        for p in changed:
+            if p.endswith(".partial"):
+                os.remove(p)
+        os.makedirs(dest, exist_ok=True)
+        with open(os.path.join(dest, "STOP.txt"), "w") as f:
+            f.write(f"round: {name}\ncommit: {git('rev-parse', 'HEAD')}\nreason: {reason}\n"
+                    f"finished pieces kept in place; the same command continues the round\n")
+        if push:
+            sha = commit_and_push(spec["results"], f"Save the progress of stopped round {name}")
+            print(f"SAVED the progress of the stopped round in place, reason in {dest} ({sha})", flush=True)
+        return dest
     tracked = set(git("ls-files", "--", *spec["results"]).split("\n"))
     for p in changed:
         target = os.path.join(dest, os.path.relpath(p, root))
@@ -251,7 +290,7 @@ def main(argv=None):
         start_head = git("rev-parse", "HEAD")
         todo = []
         for name in args.rounds:
-            sha = None if args.rerun else pushed_in(ROUNDS[name]["manifest"])
+            sha = None if args.rerun else pushed_in(done_file(ROUNDS[name]))
             if sha:
                 done.append(f"{name} SKIPPED (already pushed in {sha})")
                 print(f"round {name}: already pushed in {sha}, skipped (--rerun runs it again)",
@@ -284,9 +323,11 @@ def main(argv=None):
                 run([PY, *cmd])
                 for check in spec["stops"].get(i, []):
                     print(CHECKS[check](), flush=True)
-            with open(spec["manifest"]) as f:
-                print("code_sha256 =", json.load(f)["code"]["code_sha256"], flush=True)
+            if "manifest" in spec:
+                with open(spec["manifest"]) as f:
+                    print("code_sha256 =", json.load(f)["code"]["code_sha256"], flush=True)
             running = None
+            unfinished = not os.path.exists(done_file(spec))
             if args.no_push:
                 done.append(f"{name} not pushed")
                 continue
@@ -294,10 +335,13 @@ def main(argv=None):
             if dirty:
                 raise Stop(f"round {name} changed files outside its result directories: "
                            + ", ".join(dirty))
-            sha = commit_and_push(spec["results"], f"Add results of round {name} on {gpu or 'CPU'}")
+            sha = commit_and_push(spec["results"], f"Add results of round {name} on {gpu or 'CPU'}"
+                                  + (" (partial)" if unfinished else ""))
             print(f"PUSHED {name} {sha}", flush=True)
-            done.append(f"{name} PUSHED {sha}")
-        print("DONE: " + "; ".join(done))
+            done.append(f"{name} PUSHED {sha}" + (" (NOT FINISHED: run the same command again)"
+                                                  if unfinished else ""))
+        unfinished_rounds = [d for d in done if "NOT FINISHED" in d]
+        print(("CONTINUE: " if unfinished_rounds else "DONE: ") + "; ".join(done))
         return 0
     except Stop as e:
         _save_quietly(running, str(e), args)
