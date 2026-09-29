@@ -52,12 +52,15 @@ def baseline_values(background: np.ndarray, categorical=None) -> np.ndarray:
 def coalition_rows(background: np.ndarray, queries: np.ndarray, categorical=None) -> np.ndarray:
     """The (n_queries * 2^d, d) matrix to score: every query under every coalition, absent
     features set to their baseline value (see baseline_values)."""
-    background = np.asarray(background, dtype=float)
+    return rows_with_baseline(baseline_values(background, categorical), queries)
+
+
+def rows_with_baseline(base: np.ndarray, queries: np.ndarray) -> np.ndarray:
+    """coalition_rows for a given baseline vector, e.g. the baseline of another context."""
+    base = np.asarray(base, dtype=float).ravel()
     queries = np.atleast_2d(np.asarray(queries, dtype=float))
-    d = background.shape[1]
-    base = baseline_values(background, categorical)
-    masks = coalition_masks(d)
-    return np.where(masks[None], queries[:, None, :], base[None, None, :]).reshape(-1, d)
+    masks = coalition_masks(len(base))
+    return np.where(masks[None], queries[:, None, :], base[None, None, :]).reshape(-1, len(base))
 
 
 def shapley_from_game_values(values: np.ndarray, d: int) -> np.ndarray:

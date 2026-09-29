@@ -170,6 +170,16 @@ TABPFN_PRECISION_CHOICES = ("float32", "autocast", "auto")
 SHAP_REMOVAL = "impute"
 SHAP_REMOVAL_CHOICES = ("impute", "recontextualize", "inf")
 
+# ---- RQ1: stability of explanations across context sets (scripts/run_rq1.py) ----
+# Levels await the supervisor's confirmation; every level is part of the chunk file name.
+RQ1_SIZE_LEVELS = (0.25, 0.5, 0.8)       # |C| / pool; stratified, drawn without replacement
+RQ1_REFERENCE_SIZE = 0.5                 # the resampling scenario is the variation at this size
+RQ1_CLASS_RATIO_LEVELS = (0.5, 0.25)     # minority share times this, at |C| = reference size
+RQ1_SEEDS = (11, 22, 33)                 # one train/test split, query set and context draw each
+RQ1_N_QUERIES = 30
+RQ1_M = 10                               # contexts per level, and explainer runs K = M
+RQ1_EXACT_MAX_D = 13                     # exact Shapley values up to 2^13 coalitions per query
+
 # ---- W-Araucana weights: permutation importance from one batched predict call ----
 # Same values as sklearn.inspection.permutation_importance (src/batched_permutation.py and its
 # tests); valid only while the model scores rows independently of the batch, which

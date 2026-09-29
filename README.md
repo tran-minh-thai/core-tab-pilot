@@ -171,8 +171,21 @@ the rounds. Rounds are defined in `scripts/run_round.py`:
 | round | what it measures | output |
 |---|---|---|
 | `m1-precision-check` | whether TabPFN scores a row the same whatever else shares the predict call, under fp16 autocast and float32 (repeat, call size, companions) and what that does to exact Shapley rankings | `results-probe/batch_invariance.json` |
+| `m2-rq1-signal` | RQ1 on diabetes and blood-transfusion for the first seed, to see the size of the effect | `results-probe/rq1_M<M>_nq<Nq>/` (chunks reused by `m2-rq1`) |
+| `m2-rq1` | the full RQ1 plan, run in several goes: each stops before a new chunk after 150 minutes and pushes its progress; the last line says `CONTINUE` until `COMPLETE.json` exists | `results-probe/rq1_M<M>_nq<Nq>/` |
 | `m1-probes` | fit and explanation times of TabPFN; whether a batch of rows is scored exactly as the same rows one by one | `results-probe/timing_probe_*` |
 | `m1-resampling-check` | whether stratified sampling without replacement at half the pool gives the same between-context variability of exact Shapley rankings as the stratified bootstrap at the full pool (blood-transfusion, diabetes; 20 seeds, 20 queries, M = 10) | `results-probe/resampling_check_*` |
+
+### RQ1
+
+`python -m scripts.run_rq1` runs every chunk (dataset, seed, condition) of the plan set in
+`config.py` (`RQ1_*`): three size levels drawn without replacement (the reference level is also
+the resampling scenario), two class-ratio levels at the reference size, and, on datasets whose
+Shapley values are approximated, an explainer-noise condition (K = M runs at one fixed context).
+One TabPFN fit per context explains every query; with at most 13 features the Shapley values are
+exact, and the terms of the baseline decomposition (`src/rq1.py`, `decompose`) are recorded too.
+Each chunk is a JSONL file plus a `.done.json` holding the checksums of the file, the dataset table
+and the code. Repeating the command resumes; chunks from other data or other code are refused.
 
 ### Individual steps
 
