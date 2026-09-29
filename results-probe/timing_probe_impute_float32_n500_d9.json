@@ -1,0 +1,23 @@
+{
+  "t_a_per_q_resample": 1.4338728109995524,
+  "t_b_per_q": 5.905385629336039,
+  "t_fit": 3.4364356994628906,
+  "t_fit_first": 3.8417537212371826,
+  "t_exact_batch_all_queries": 17.308541297912598,
+  "exact_rows": 15360,
+  "k_queries": 30,
+  "batch_vs_single_maxdiff": 2.682209014892578e-07,
+  "measured_preset": "probe",
+  "reportable": false,
+  "shap_removal": "impute",
+  "shap_approximator": "OddSHAP",
+  "wa_batched_permutation": true,
+  "tabpfn_model_version": "v3.5",
+  "tabpfn_checkpoint": "tabpfn-v3.5-20260909.safetensors",
+  "inference_precision": "float32",
+  "shap_budget": 2048,
+  "perm_repeats": 3,
+  "n_neighborhood": 300,
+  "probe_n": 500,
+  "probe_d": 9
+}
