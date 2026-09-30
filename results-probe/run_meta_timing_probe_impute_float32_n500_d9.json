@@ -1,0 +1,85 @@
+{
+  "label": "timing_probe_impute_float32_n500_d9",
+  "utc": "2026-09-29T15:41:51+00:00",
+  "argv": [
+    "/content/core-tab-pilot/scripts/timing_probe.py",
+    "--n",
+    "500",
+    "--d",
+    "9",
+    "--k",
+    "30"
+  ],
+  "git": {
+    "commit": "0ee29c25a2520e671f0f58394ede8a2067f47807",
+    "branch": "m1-foundation",
+    "tree": "clean"
+  },
+  "code": {
+    "code_sha256": "5741294511d00539aa41d18cdd12cc4796be9f244f192293b3e8653b4645a016",
+    "n_files": 31
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "/root/.cache/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
+  },
+  "libraries": {
+    "python": "3.13.15",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "unknown",
+    "torch": "2.11.0+cu128"
+  },
+  "gpu": {
+    "cuda": true,
+    "device": "Tesla T4"
+  },
+  "machine": {
+    "node": "ca2b955d637c",
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "data": {},
+  "extra": {
+    "n": 500,
+    "d": 9,
+    "k": 30,
+    "shap_removal": "impute",
+    "inference_precision": "float32"
+  }
+}
