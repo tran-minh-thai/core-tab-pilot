@@ -44,6 +44,20 @@ def instability(attrs: np.ndarray) -> float:
     return float("nan") if np.isnan(w) else 1.0 - w
 
 
+def mean_pairwise_spearman(attrs: np.ndarray) -> float:
+    """Mean Spearman correlation between the importance (|phi|) rankings of all pairs of rows.
+    With no ties, 1 - W = (M - 1) / M * (1 - this); unlike W it does not depend on M."""
+    from scipy import stats
+    a = np.abs(np.asarray(attrs, dtype=float))
+    M = a.shape[0]
+    if M < 2:
+        return float("nan")
+    rho = np.atleast_2d(stats.spearmanr(a, axis=1).statistic)
+    if rho.shape != (M, M):                          # M == 2 returns a scalar
+        rho = np.array([[1.0, float(rho[0, 0])], [float(rho[0, 0]), 1.0]])
+    return float(np.nanmean(rho[np.triu_indices(M, 1)]))
+
+
 def top_k_jaccard(attrs: np.ndarray, k: int = 5) -> float:
     """Mean pairwise Jaccard similarity between the top-k most important feature sets."""
     attrs = np.asarray(attrs, dtype=float)

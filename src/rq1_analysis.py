@@ -1,0 +1,154 @@
+"""
+Per-query measures of the RQ1 chunks, with the integrity checks that must pass before any of them
+is used. Everything is recomputed from the raw records (Shapley vectors, probabilities, context
+statistics); nothing is taken from a summary written by the runner.
+
+Integrity, per chunk (a failure raises ChunkError; nothing is silently skipped):
+  - the JSONL file has the checksum and the record counts its .done.json declares;
+  - M contexts, and M explanations for every query of the chunk;
+  - for a TabPFN run, every context's model treated exactly the declared columns as categorical;
+  - where decomposition terms exist, each (context m >= 1, query) has both terms, of length d and
+    finite. That the two parts add up to phi_m - phi_0 is an identity of decompose() and is not
+    a check; the terms themselves were checked when computed (Shapley efficiency in the runner).
+
+Per query of a context-drawing chunk (size, ratio, bootstrap):
+  W, instability = 1 - W, rho_bar  Kendall's W and mean pairwise Spearman over the M rankings of |phi|
+  jaccard_k, jaccard             top-k Jaccard with k = min(5, d - 1)
+  cosine_dispersion              spread of the M attribution vectors
+  flip_rate, prob_std, confidence prediction control over the same M contexts
+  n_same_label, W_same_label     W over the contexts whose label is the majority label (NaN if < 2)
+  model_sq, baseline_sq, share_model  (chunks with decomposition terms) sums over m >= 1 of the squared
+                                 norms of the model part and the baseline part of phi_m - phi_0, and
+                                 model_sq / (model_sq + baseline_sq)
+Per query of an explainer chunk: W_explainer and rho_bar_explainer over the K explainer runs.
+"""
+from __future__ import annotations
+import hashlib
+import json
+import os
+
+import numpy as np
+
+from src import metrics as MT
+from src.rq1 import chunk_paths, decompose
+
+class ChunkError(RuntimeError):
+    """A chunk that cannot be used as it stands."""
+
+
+def _sha256(path: str) -> str:
+    h = hashlib.sha256()
+    with open(path, "rb") as f:
+        for block in iter(lambda: f.read(1 << 20), b""):
+            h.update(block)
+    return h.hexdigest()
+
+
+def read_chunk(root: str, did: int, seed: int, cond: str) -> tuple[dict, list[dict]]:
+    data_path, done_path = chunk_paths(root, did, seed, cond)
+    if not os.path.exists(done_path):
+        raise ChunkError(f"{done_path} does not exist: the chunk is missing or unfinished")
+    meta = json.load(open(done_path))
+    if not os.path.exists(data_path):
+        raise ChunkError(f"{data_path} does not exist, although {done_path} does")
+    if _sha256(data_path) != meta["jsonl_sha256"]:
+        raise ChunkError(f"{data_path} does not match the checksum in {done_path}")
+    records = [json.loads(line) for line in open(data_path)]
+    counts = {}
+    for r in records:
+        counts[r["record"]] = counts.get(r["record"], 0) + 1
+    if counts != meta["records"]:
+        raise ChunkError(f"{data_path}: record counts {counts} differ from {meta['records']} in {done_path}")
+    return meta, records
+
+
+def _k(d: int) -> int:
+    return max(1, min(5, d - 1))
+
+
+def chunk_rows(meta: dict, records: list[dict]) -> list[dict]:
+    """Per-query rows of one chunk, after its integrity checks."""
+    where = f"dataset {meta['dataset_id']} seed {meta['seed']} {meta['condition']}"
+    M, nq, d = meta["M"], meta["n_queries"], meta["d"]
+    declared = list(meta.get("categorical") or [])
+    contexts = [r for r in records if r["record"] == "context"]
+    typing = [r.get("model_categorical") for r in contexts]
+    if any(t is not None and list(t) != declared for t in typing):
+        bad = sum(1 for t in typing if t is not None and list(t) != declared)
+        raise ChunkError(f"{where}: in {bad}/{len(typing)} contexts the model's categorical columns differ "
+                         f"from the declared {declared}")
+    base = {"dataset_id": meta["dataset_id"], "seed": meta["seed"], "condition": meta["condition"],
+            "kind": meta["kind"], "d": d, "shapley": meta["shapley"]}
+
+    if meta["kind"] == "explainer":
+        runs = {}
+        for r in (r for r in records if r["record"] == "explainer"):
+            runs.setdefault(r["query"], []).append(r["phi"])
+        if sorted(runs) != list(range(nq)) or any(len(v) != M for v in runs.values()):
+            raise ChunkError(f"{where}: expected {M} explainer runs for each of {nq} queries")
+        return [{**base, "query": q, "M_used": M, "W_explainer": MT.kendalls_w(np.array(runs[q])),
+                 "rho_bar_explainer": MT.mean_pairwise_spearman(np.array(runs[q]))} for q in range(nq)]
+
+    if len(contexts) != M:
+        raise ChunkError(f"{where}: {len(contexts)} contexts, expected {M}")
+    phi = np.full((M, nq, d), np.nan)
+    prob = np.full((M, nq), np.nan)
+    for r in (r for r in records if r["record"] == "explanation"):
+        phi[r["m"], r["query"]] = r["phi"]
+        prob[r["m"], r["query"]] = r["prob"]
+    if np.isnan(phi).any() or np.isnan(prob).any():
+        raise ChunkError(f"{where}: some (context, query) pairs have no explanation")
+    cross = {(r["m"], r["query"]): r for r in records if r["record"] == "cross"}
+    if meta.get("cross_terms") and len(cross) != (M - 1) * nq:
+        raise ChunkError(f"{where}: {len(cross)} decomposition records, expected {(M - 1) * nq}")
+
+    rows = []
+    for q in range(nq):
+        a, p = phi[:, q, :], prob[:, q]
+        pred = MT.prediction_instability(p)
+        labels = (p >= 0.5).astype(int)
+        majority = int(np.round(labels.mean()))
+        same = labels == majority
+        w = MT.kendalls_w(a)
+        row = {**base, "query": q, "M_used": M, "W": w, "instability": 1 - w if np.isfinite(w) else np.nan,
+               "rho_bar": MT.mean_pairwise_spearman(a), "jaccard_k": _k(d), "jaccard": MT.top_k_jaccard(a, _k(d)),
+               "cosine_dispersion": MT.cosine_dispersion(a), "flip_rate": pred["flip_rate"],
+               "prob_std": pred["prob_std"], "confidence": pred["confidence"],
+               "n_same_label": int(same.sum()),
+               "W_same_label": MT.kendalls_w(a[same]) if same.sum() >= 2 else np.nan}
+        if cross:
+            model_sq = base_sq = 0.0
+            for m in range(1, M):
+                c = cross.get((m, q))
+                terms = [np.asarray(c[k], dtype=float) for k in ("phi_m_base0", "phi_0_basem")] if c else []
+                if len(terms) != 2 or any(t.shape != (d,) or not np.isfinite(t).all() for t in terms):
+                    raise ChunkError(f"{where}: decomposition record for context {m}, query {q} is missing, "
+                                     f"not of length {d}, or not finite")
+                model, base_part = decompose(a[0], a[m], *terms)
+                model_sq += float(model @ model); base_sq += float(base_part @ base_part)
+            total = model_sq + base_sq
+            row.update(model_sq=model_sq, baseline_sq=base_sq,
+                       share_model=model_sq / total if total > 0 else np.nan)
+        rows.append(row)
+    return rows
+
+
+def summarise(rows: list[dict]) -> list[dict]:
+    """Per (dataset, condition): means and medians over every seed and query, with denominators."""
+    groups = {}
+    for r in rows:
+        groups.setdefault((r["dataset_id"], r["condition"]), []).append(r)
+    out = []
+    for (did, cond), rs in sorted(groups.items()):
+        s = {"dataset_id": did, "condition": cond, "kind": rs[0]["kind"], "shapley": rs[0]["shapley"],
+             "n_rows": len(rs), "seeds": sorted({r["seed"] for r in rs})}
+        for key in ("instability", "rho_bar", "jaccard", "cosine_dispersion", "flip_rate", "prob_std",
+                    "W_same_label", "share_model", "W_explainer", "rho_bar_explainer"):
+            vals = np.array([r[key] for r in rs if key in r], dtype=float)
+            finite = vals[np.isfinite(vals)]
+            if vals.size:
+                s[f"{key}_n"] = int(finite.size)
+                s[f"{key}_mean"] = float(finite.mean()) if finite.size else float("nan")
+                s[f"{key}_median"] = float(np.median(finite)) if finite.size else float("nan")
+        out.append(s)
+    return out

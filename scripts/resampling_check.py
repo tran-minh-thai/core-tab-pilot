@@ -49,7 +49,7 @@ from scripts.run_round import BATCH_TOL
 from src.context import resample_context
 from src.data import load_dataset, split_and_scale
 from src.exact_shapley import coalition_rows, shapley_from_game_values
-from src.metrics import kendalls_w
+from src.metrics import kendalls_w, mean_pairwise_spearman
 
 ARMS = {"bootstrap_full": (1.0, True), "subsample_half": (0.5, False)}   # name -> (frac, bootstrap)
 DATASETS = {1464: "blood-transfusion-service-center", 37: "diabetes"}
@@ -80,19 +80,6 @@ def verdict(lo: float, hi: float, instability_boot: float, instability_sub: floa
     if lo > 0:
         return "bootstrap more stable"
     return "inconclusive"
-
-
-def mean_pairwise_spearman(attrs: np.ndarray) -> float:
-    """Mean Spearman correlation between the importance (|phi|) rankings of all context pairs."""
-    a = np.abs(np.asarray(attrs, dtype=float))
-    M = a.shape[0]
-    if M < 2:
-        return float("nan")
-    rho = stats.spearmanr(a, axis=1).statistic
-    rho = np.atleast_2d(rho)
-    if rho.shape != (M, M):                          # M == 2 returns a scalar
-        rho = np.array([[1.0, float(rho[0, 0])], [float(rho[0, 0]), 1.0]])
-    return float(np.nanmean(rho[np.triu_indices(M, 1)]))
 
 
 def interval(values) -> tuple[float, float, float, int]:

@@ -101,10 +101,7 @@ def test_cross_terms_match_an_independent_computation(tmp_path):
         assert np.abs(pm0 - r["phi_m_base0"]).max() < 1e-12 and np.abs(p0m - r["phi_0_basem"]).max() < 1e-12
         checked += 1
     assert checked == 15
-    expl = {(r["m"], r["query"]): np.array(r["phi"]) for r in recs if r["record"] == "explanation"}
-    for r in (r for r in recs if r["record"] == "cross"):
-        model, base = R.decompose(expl[(0, r["query"])], expl[(r["m"], r["query"])], r["phi_m_base0"], r["phi_0_basem"])
-        assert np.allclose(model + base, expl[(r["m"], r["query"])] - expl[(0, r["query"])], atol=1e-14)
+    # (model part + baseline part = phi_m - phi_0 holds for any cross terms, so it checks nothing here)
 
 
 def test_approximate_path_and_explainer_condition(tmp_path):
