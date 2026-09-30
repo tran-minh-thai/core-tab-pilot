@@ -26,8 +26,28 @@ from src import rq1 as R
 LOCK = os.path.join(C.INVARIANT_DIR, "locked_datasets_v2.json")
 
 
-def root_dir(M: int, n_queries: int, model: str) -> str:
-    return os.path.join(C.RESULTS_DIR, f"rq1_M{M}_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}"))
+def root_dir(M: int, n_queries: int, model: str, probe: bool = False) -> str:
+    """The campaign writes into the reportable tree; a probe run, or any stand-in model, into the
+    probe tree, whatever it is asked."""
+    base = C.RQ1_RESULTS_DIR if (model == "tabpfn" and not probe) else C.RESULTS_DIR
+    return os.path.join(base, f"rq1_M{M}_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}"))
+
+
+def check_measurement_gpu(gpu: str) -> None:
+    """A run into the reportable tree must be on the project's measurement GPU."""
+    if gpu != C.RQ1_MEASUREMENT_GPU:
+        found = repr(gpu) if gpu else "no CUDA GPU"
+        raise SystemExit(f"the reportable RQ1 campaign runs on the measurement GPU {C.RQ1_MEASUREMENT_GPU!r}; "
+                         f"this machine has {found}. Pass --probe for a run that does not count "
+                         f"(it writes to {C.RESULTS_DIR}/)")
+
+
+def current_gpu() -> str:
+    try:
+        import torch
+        return torch.cuda.get_device_name(0) if torch.cuda.is_available() else ""
+    except Exception:
+        return ""
 
 
 def build_plan(datasets: list[dict], seeds, only=None) -> list:
@@ -109,6 +129,8 @@ def main(argv=None):
                     help="where the baseline decomposition terms are recorded (default: config)")
     ap.add_argument("--allow-mixed-code", action="store_true")
     ap.add_argument("--model", choices=["tabpfn", "sklearn"], default="tabpfn")
+    ap.add_argument("--probe", action="store_true",
+                    help=f"write to {C.RESULTS_DIR}/ instead of the reportable {C.RQ1_RESULTS_DIR}/")
     ap.add_argument("--marker", default=None,
                     help="name of the completion file for a filtered plan (default: COMPLETE, full plan only)")
     args = ap.parse_args(argv)
@@ -120,11 +142,15 @@ def main(argv=None):
     if unknown:
         raise SystemExit(f"datasets {unknown} are not in {LOCK}")
     plan = build_plan([locked[i] for i in ids], args.seeds, args.conditions)
-    root = root_dir(args.m, args.n_queries, args.model)
+    root = root_dir(args.m, args.n_queries, args.model, args.probe)
+    reportable = args.model == "tabpfn" and not args.probe          # the same rule as root_dir
+    if reportable:
+        check_measurement_gpu(current_gpu())
     os.makedirs(root, exist_ok=True)
     stamp = datetime.datetime.now(datetime.timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     write_manifest(root, f"rq1_{stamp}", extra={"argv": sys.argv, "planned_chunks": len(plan),
-                                                "datasets": ids, "seeds": args.seeds})
+                                                "datasets": ids, "seeds": args.seeds,
+                                                "rq1_root": root, "reportable": reportable})
     code = {"code_sha256": code_hash()["code_sha256"], "commit": git_state()["commit"],
             "inference_precision": C.TABPFN_INFERENCE_PRECISION, "tabpfn_model_version": C.TABPFN_MODEL_VERSION,
             "model": args.model, "shap_removal": "impute", "shap_max_budget": C.SHAP_MAX_BUDGET}
@@ -133,7 +159,7 @@ def main(argv=None):
                         args.n_queries, C.RQ1_EXACT_MAX_D, code, cross_terms=args.cross_terms,
                         reference=R.reference_name(C.RQ1_REFERENCE_SIZE),
                         allow_mixed_code=args.allow_mixed_code, max_minutes=args.max_minutes,
-                        record_seconds=(C.PRESET != "probe"))
+                        record_seconds=reportable)
     finished = result["already_done"] + result["ran"]
     marker = completion_marker(args.datasets, args.seeds, args.conditions, args.marker)
     if result["remaining"] == 0 and marker:

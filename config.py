@@ -182,7 +182,7 @@ SHAP_REMOVAL = "impute"
 SHAP_REMOVAL_CHOICES = ("impute", "recontextualize", "inf")
 
 # ---- RQ1: stability of explanations across context sets (scripts/run_rq1.py) ----
-# Levels await the supervisor's confirmation; every level is part of the chunk file name.
+# Levels confirmed by the supervisor on 2026-09-30; every level is part of the chunk file name.
 RQ1_SIZE_LEVELS = (0.25, 0.5, 0.8)       # |C| / pool; stratified, drawn without replacement
 RQ1_REFERENCE_SIZE = 0.5                 # the resampling scenario is the variation at this size
 RQ1_CLASS_RATIO_LEVELS = (0.5, 0.25)     # minority share times this, at |C| = reference size
@@ -197,6 +197,12 @@ RQ1_CROSS_TERMS = "reference"            # "all" | "reference" | "none"
 # Bootstrap at the full pool, drawn with the same queries as the size levels, on these datasets:
 # it changes the membership, the number of distinct rows and adds repeated rows all at once.
 RQ1_BOOTSTRAP_DATASETS = (37, 1464)
+# Where the RQ1 campaign writes: the reportable tree (supervisor, 2026-09-30). A probe run of the
+# same plan (run_rq1 --probe) and any stand-in model write to the probe tree instead.
+RQ1_RESULTS_DIR = "results"
+# The measurement machine of this project: the GPU of its first experimental runs (Colab). A run
+# into the reportable tree on another GPU is refused, since its chunk timings would not compare.
+RQ1_MEASUREMENT_GPU = "Tesla T4"
 
 # ---- W-Araucana weights: permutation importance from one batched predict call ----
 # Same values as sklearn.inspection.permutation_importance (src/batched_permutation.py and its

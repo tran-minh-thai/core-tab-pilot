@@ -38,3 +38,51 @@ def test_bootstrap_only_on_the_configured_datasets():
 def test_config_matches_the_chosen_cost_option():
     assert C.RQ1_EXACT_MAX_D == 10 and C.RQ1_CROSS_TERMS == "reference"
     assert set(C.RQ1_BOOTSTRAP_DATASETS) == {37, 1464}
+
+
+@pytest.mark.parametrize("model, probe, base", [("tabpfn", False, C.RQ1_RESULTS_DIR), ("tabpfn", True, C.RESULTS_DIR),
+                                               ("sklearn", False, C.RESULTS_DIR), ("sklearn", True, C.RESULTS_DIR)])
+def test_only_the_tabpfn_campaign_writes_to_the_reportable_tree(model, probe, base):
+    import os
+    from scripts.run_rq1 import root_dir
+    from pathlib import Path
+    root = root_dir(10, 30, model, probe)
+    assert Path(root).parts[0] == base and root.endswith("rq1_M10_nq30" + ("" if model == "tabpfn" else "_sklearn"))
+
+
+@pytest.mark.parametrize("gpu, ok", [("Tesla T4", True), ("NVIDIA A100-SXM4-40GB", False), ("NVIDIA L4", False), ("", False)])
+def test_measurement_gpu_check(gpu, ok):
+    from scripts.run_rq1 import check_measurement_gpu
+    if ok:
+        check_measurement_gpu(gpu)
+    else:
+        with pytest.raises(SystemExit, match="measurement GPU 'Tesla T4'"):
+            check_measurement_gpu(gpu)
+
+
+
+@pytest.mark.parametrize("argv, gpu, expect_stop, reportable", [
+    ([], "", True, True), ([], "NVIDIA L4", True, True), ([], "Tesla T4", False, True),
+    (["--probe"], "", False, False), (["--model", "sklearn"], "", False, False)])
+def test_main_checks_the_gpu_before_writing_to_the_reportable_tree(tmp_path, monkeypatch, argv, gpu,
+                                                                     expect_stop, reportable):
+    import scripts.run_rq1 as RQ
+    monkeypatch.setattr(C, "RQ1_RESULTS_DIR", str(tmp_path / "results"))
+    monkeypatch.setattr(C, "RESULTS_DIR", str(tmp_path / "results-probe"))
+    monkeypatch.setattr(RQ, "current_gpu", lambda: gpu)
+    seen = {}
+
+    def fake_run_plan(plan, *a, **kw):
+        seen.update(kw)
+        return {"planned": len(plan), "already_done": 0, "ran": len(plan), "remaining": 0}
+    monkeypatch.setattr(RQ.R, "run_plan", fake_run_plan)
+    monkeypatch.setattr(RQ, "write_complete", lambda *a, **k: None)
+    args = ["--datasets", "37", "--seeds", "11"] + argv
+    if expect_stop:
+        with pytest.raises(SystemExit, match="measurement GPU"):
+            RQ.main(args)
+        assert not seen and not (tmp_path / "results").exists()            # nothing written
+    else:
+        RQ.main(args)
+        assert seen["record_seconds"] == reportable
+        assert (tmp_path / ("results" if reportable else "results-probe")).exists()

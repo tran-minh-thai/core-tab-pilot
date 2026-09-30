@@ -89,18 +89,26 @@ def test_dry_run_lists_several_rounds_in_order():
 
 def test_round_manifests_are_where_their_commands_write():
     """A round is recognised as pushed by its manifest path; a stale path would rerun it forever."""
+    from pathlib import Path
     from scripts.run_rq1 import root_dir
     for name, spec in ROUNDS.items():
-        assert spec["results"] == [C.RESULTS_DIR], name
         if "done_file" in spec:                           # a round run in several goes (RQ1)
             rq1 = [c for c in spec["commands"] if "scripts.run_rq1" in c]
             assert len(rq1) == 1, name
             cmd = rq1[0]
             marker = cmd[cmd.index("--marker") + 1] if "--marker" in cmd else "COMPLETE"
-            assert spec["done_file"] == f"{root_dir(C.RQ1_M, C.RQ1_N_QUERIES, 'tabpfn')}/{marker}.json", name
+            root = root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe="--probe" in cmd)
+            assert Path(spec["done_file"]) == Path(root) / f"{marker}.json", name
             assert "--m" not in cmd and "--n-queries" not in cmd and "--model" not in cmd, name
+            # every directory the round writes into is committed: the RQ1 root, plus the probe
+            # tree when another command (the typing check) writes there
+            expected = {Path(root).parts[0]} | ({C.RESULTS_DIR} if len(spec["commands"]) > 1 else set())
+            assert set(spec["results"]) == expected, name
         else:
+            assert spec["results"] == [C.RESULTS_DIR], name
             assert spec["manifest"].startswith(C.RESULTS_DIR + "/run_meta_"), name
+    assert ROUNDS["m2-rq1"]["results"] == [C.RQ1_RESULTS_DIR]                  # the campaign is reportable
+    assert "--probe" in ROUNDS["m2-rq1-signal"]["commands"][1]                 # the signal round is not
     label = f"resampling_check_M{RC.M_CONTEXTS}_nq{RC.N_QUERIES}_s{len(RC.SEEDS)}"
     assert ROUNDS["m1-resampling-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_{label}.json"
     from scripts.run_round import BATCH_FILE

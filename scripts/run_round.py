@@ -40,7 +40,8 @@ PY = sys.executable
 import config as _C
 _RESULTS = _C.RESULTS_DIR
 _PROBE_TAG = f"{_C.SHAP_REMOVAL}_{_C.TABPFN_INFERENCE_PRECISION}_n500_d9"
-_RQ1_ROOT = f"{_RESULTS}/rq1_M{_C.RQ1_M}_nq{_C.RQ1_N_QUERIES}"
+_RQ1_PROBE_ROOT = f"{_RESULTS}/rq1_M{_C.RQ1_M}_nq{_C.RQ1_N_QUERIES}"
+_RQ1_ROOT = f"{_C.RQ1_RESULTS_DIR}/rq1_M{_C.RQ1_M}_nq{_C.RQ1_N_QUERIES}"
 
 # One entry per round. "stops" maps the index of a command to the checks run after it.
 ROUNDS = {
@@ -65,22 +66,23 @@ ROUNDS = {
     },
     # Bootstrap at the full pool versus sampling without replacement at half the pool: same
     # between-context variability of Shapley rankings? Exact Shapley values, two datasets.
-    # RQ1 on two datasets and one seed, to see the size of the effect before the full campaign;
-    # its chunks are part of the full plan and are not run again there.
+    # RQ1 on two datasets and one seed, as a probe (written to the probe tree): to see the size of
+    # the effect before the hypotheses of the campaign are registered. The campaign runs these
+    # chunks again in the reportable tree.
     "m2-rq1-signal": {
         "commands": [["-m", "scripts.typing_check"],
-                     ["-m", "scripts.run_rq1", "--datasets", "37", "1464", "--seeds", str(_C.RQ1_SEEDS[0]),
-                      "--marker", "SIGNAL"]],
+                     ["-m", "scripts.run_rq1", "--probe", "--datasets", "37", "1464", "--seeds",
+                      str(_C.RQ1_SEEDS[0]), "--marker", "SIGNAL"]],
         "stops": {0: ["typing_frozen"]},
         "results": [_RESULTS],
-        "done_file": f"{_RQ1_ROOT}/SIGNAL.json",
+        "done_file": f"{_RQ1_PROBE_ROOT}/SIGNAL.json",
     },
     # The full RQ1 plan, resumable: each run stops before a new chunk after 150 minutes, pushes
     # what it finished, and the same command continues; the round is done once COMPLETE.json is.
     "m2-rq1": {
         "commands": [["-m", "scripts.run_rq1", "--max-minutes", "150"]],
         "stops": {},
-        "results": [_RESULTS],
+        "results": [_C.RQ1_RESULTS_DIR],
         "done_file": f"{_RQ1_ROOT}/COMPLETE.json",
     },
     "m1-resampling-check": {

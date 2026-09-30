@@ -171,8 +171,8 @@ the rounds. Rounds are defined in `scripts/run_round.py`:
 | round | what it measures | output |
 |---|---|---|
 | `m1-precision-check` | whether TabPFN scores a row the same whatever else shares the predict call, under fp16 autocast and float32 (repeat, call size, companions) and what that does to exact Shapley rankings | `results-probe/batch_invariance.json` |
-| `m2-rq1-signal` | RQ1 on diabetes and blood-transfusion for the first seed, to see the size of the effect | `results-probe/rq1_M<M>_nq<Nq>/` (chunks reused by `m2-rq1`) |
-| `m2-rq1` | the full RQ1 plan, run in several goes: each stops before a new chunk after 150 minutes and pushes its progress; the last line says `CONTINUE` until `COMPLETE.json` exists | `results-probe/rq1_M<M>_nq<Nq>/` |
+| `m2-rq1-signal` | a probe: checks on credit-g that TabPFN keeps the declared column types, then RQ1 on diabetes and blood-transfusion for the first seed, to see the size of the effect before the campaign's hypotheses are registered | `results-probe/typing_check.json`, `results-probe/rq1_M<M>_nq<Nq>/` |
+| `m2-rq1` | the RQ1 campaign, run in several goes on the measurement GPU: each stops before a new chunk after 150 minutes and pushes its progress; the last line says `CONTINUE` until `COMPLETE.json` exists | `results/rq1_M<M>_nq<Nq>/` |
 | `m1-probes` | fit and explanation times of TabPFN; whether a batch of rows is scored exactly as the same rows one by one | `results-probe/timing_probe_*` |
 | `m1-resampling-check` | whether stratified sampling without replacement at half the pool gives the same between-context variability of exact Shapley rankings as the stratified bootstrap at the full pool (blood-transfusion, diabetes; 20 seeds, 20 queries, M = 10) | `results-probe/resampling_check_*` |
 
