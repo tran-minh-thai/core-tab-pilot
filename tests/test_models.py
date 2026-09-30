@@ -23,3 +23,23 @@ def test_inference_precision_reaches_the_classifier(precision, expected):
 def test_unknown_precision_is_refused():
     with pytest.raises(ValueError, match="unknown inference precision"):
         TabPFNContextModel(inference_precision="float16")
+
+
+@pytest.mark.parametrize("freeze, passthrough", [(True, False), (True, True), (False, True), (False, False)])
+def test_column_typing_frozen_through_the_inference_config(freeze, passthrough):
+    clf = TabPFNContextModel(freeze_column_types=freeze, passthrough_inf=passthrough).build_classifier()
+    cfg = clf.inference_config or {}
+    assert (cfg.get("MIN_NUMBER_SAMPLES_FOR_CATEGORICAL_INFERENCE") == 10 ** 9) == freeze
+    assert (cfg.get("MAX_UNIQUE_FOR_CATEGORICAL_FEATURES") == 10 ** 9) == freeze
+    assert bool(cfg.get("PASSTHROUGH_INF")) == passthrough
+
+
+def test_model_categorical_reads_the_fitted_schema():
+    from types import SimpleNamespace
+    from src.models import model_categorical
+    kind = lambda n: SimpleNamespace(name=n)
+    est = SimpleNamespace(inferred_feature_schema_=SimpleNamespace(features=[
+        SimpleNamespace(modality=kind("NUMERICAL")), SimpleNamespace(modality=kind("CATEGORICAL")),
+        SimpleNamespace(modality=kind("CONSTANT")), SimpleNamespace(modality=kind("CATEGORICAL"))]))
+    assert model_categorical(est) == [1, 3]
+    assert model_categorical(object()) is None

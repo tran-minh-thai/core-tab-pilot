@@ -42,7 +42,7 @@ def build_plan(datasets: list[dict], seeds, only=None) -> list:
 
 def make_loader(locked: dict):
     from scripts.lock_datasets_v2 import table_sha256
-    from src.data import load_table, split_table
+    from src.data import frozen_categorical, load_table, split_table
 
     def load(did, seed):
         t = load_table(did)
@@ -52,7 +52,8 @@ def make_loader(locked: dict):
                              f"{locked[did]['table_sha256'][:12]}); check it with "
                              f"python -m scripts.lock_datasets_v2 --check")
         s = split_table(t, seed)
-        return sha, s.X_train, s.y_train, s.X_test, list(t.categorical)
+        # column types decided once on this training pool, then fixed for every context
+        return sha, s.X_train, s.y_train, s.X_test, frozen_categorical(s.X_train, t.categorical)
     return load
 
 

@@ -45,10 +45,12 @@ class TabPFNContextModel(ContextModel):
     """
     def __init__(self, model_version=None, checkpoint=None, fit_mode="fit_with_cache",
                  keep_cache_on_device=True, passthrough_inf=False, categorical_features_indices=None,
-                 inference_precision=None, **kwargs):
+                 inference_precision=None, freeze_column_types=None, **kwargs):
         import config as C
         self.model_version = model_version or C.TABPFN_MODEL_VERSION
         self.inference_precision = inference_precision or C.TABPFN_INFERENCE_PRECISION
+        self.freeze_column_types = (C.TABPFN_FREEZE_COLUMN_TYPES if freeze_column_types is None
+                                    else bool(freeze_column_types))
         if self.inference_precision not in C.TABPFN_PRECISION_CHOICES:
             raise ValueError(f"unknown inference precision {self.inference_precision!r}; "
                              f"choose one of {C.TABPFN_PRECISION_CHOICES}")
@@ -78,9 +80,16 @@ class TabPFNContextModel(ContextModel):
         kw.setdefault("inference_precision", self._torch_precision())
         if self.categorical_features_indices:
             kw.setdefault("categorical_features_indices", list(self.categorical_features_indices))
+        cfg = dict(kw.pop("inference_config", None) or {})
         if self.passthrough_inf:
-            cfg = dict(kw.pop("inference_config", None) or {})
             cfg["PASSTHROUGH_INF"] = True
+        if self.freeze_column_types:
+            # No numeric column is re-typed from the context (inference needs more rows than
+            # any context has), and every declared column is taken as categorical whatever its
+            # number of values: the declared list is the whole typing.
+            cfg["MIN_NUMBER_SAMPLES_FOR_CATEGORICAL_INFERENCE"] = 10 ** 9
+            cfg["MAX_UNIQUE_FOR_CATEGORICAL_FEATURES"] = 10 ** 9
+        if cfg:
             kw["inference_config"] = cfg
         clf = TabPFNClassifier.create_default_for_version(ModelVersion(self.model_version), **kw)
         resolved = os.path.basename(str(clf.model_path))
@@ -114,7 +123,8 @@ class TabPFNContextModel(ContextModel):
                 "tabpfn_checkpoint": self.checkpoint, "fit_mode": self.fit_mode,
                 "passthrough_inf": self.passthrough_inf,
                 "categorical_features_indices": self.categorical_features_indices,
-                "inference_precision": self.inference_precision}
+                "inference_precision": self.inference_precision,
+                "freeze_column_types": self.freeze_column_types}
 
 
 class SklearnContextModel(ContextModel):
@@ -129,3 +139,12 @@ class SklearnContextModel(ContextModel):
         clf = self.factory()
         clf.fit(np.asarray(X_C), np.asarray(y_C))
         return clf
+
+
+def model_categorical(est):
+    """Indices of the columns the fitted TabPFN treats as categorical, or None when the estimator
+    does not expose its feature schema (any non-TabPFN stand-in)."""
+    schema = getattr(est, "inferred_feature_schema_", None)
+    if schema is None:
+        return None
+    return [i for i, f in enumerate(schema.features) if getattr(f.modality, "name", "") == "CATEGORICAL"]

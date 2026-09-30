@@ -96,3 +96,16 @@ def test_non_binary_target_is_refused():
     y = pd.Series(pd.Categorical(["a", "b", "c"] * 3))
     with pytest.raises(ValueError, match="binary target"):
         table_from_frame(X, y, [False])
+
+
+def test_frozen_categorical_adds_low_cardinality_columns_only():
+    from src.data import frozen_categorical
+    rng = np.random.default_rng(0)
+    X = np.column_stack([rng.normal(size=200),                      # continuous
+                         rng.integers(0, 3, 200),                   # 3 values: categorical
+                         rng.integers(0, 4, 200),                   # 4 values: numeric
+                         rng.integers(0, 2, 200),                   # 2 values: categorical
+                         rng.integers(0, 12, 200)])                 # declared, 12 values
+    assert frozen_categorical(X, [4], max_unique_numeric=3) == [1, 3, 4]
+    assert frozen_categorical(X, [], max_unique_numeric=3) == [1, 3]
+    assert frozen_categorical(X, [4], max_unique_numeric=4) == [1, 2, 3, 4]

@@ -37,6 +37,7 @@ import numpy as np
 
 from src.context import class_ratio_context, resample_context
 from src.exact_shapley import baseline_values, rows_with_baseline, shapley_from_game_values
+from src.models import model_categorical
 
 EFFICIENCY_TOL = 1e-8
 
@@ -123,7 +124,7 @@ def run_chunk(cond: Condition, X_pool, y_pool, queries, categorical, M: int, see
         ref = Condition(f"size-{cond.frac:.2f}", "size", cond.frac)
         X_c, y_c, idx = draw_contexts(X_pool, y_pool, ref, 1, condition_rng(seed, did, ref.name))[0]
         est = model.fit_estimator(X_c, y_c)
-        records.append(_context_record(0, X_c, y_c, idx, categorical, len(X_pool)))
+        records.append(_context_record(0, X_c, y_c, idx, categorical, len(X_pool), est=est))
         for k in range(M):
             for q, x in enumerate(queries):
                 expl = explainer_factory(explainer_seed(seed, cond.name, k, q), categorical)
@@ -137,7 +138,7 @@ def run_chunk(cond: Condition, X_pool, y_pool, queries, categorical, M: int, see
     for m, (X_c, y_c, idx) in enumerate(contexts):
         est = model.fit_estimator(X_c, y_c)
         base = baseline_values(X_c, categorical)
-        records.append(_context_record(m, X_c, y_c, idx, categorical, len(X_pool), base))
+        records.append(_context_record(m, X_c, y_c, idx, categorical, len(X_pool), base, est))
         if exact:
             phi, prob = _exact_phi(est, base, queries)
             if cross_terms and m == 0:
@@ -159,7 +160,7 @@ def run_chunk(cond: Condition, X_pool, y_pool, queries, categorical, M: int, see
     return records
 
 
-def _context_record(m, X_c, y_c, idx, categorical, pool_size, base=None) -> dict:
+def _context_record(m, X_c, y_c, idx, categorical, pool_size, base=None, est=None) -> dict:
     counts = np.bincount(np.asarray(idx), minlength=pool_size)
     rec = {"record": "context", "m": m, "size": int(len(idx)),
            "class_counts": [int((np.asarray(y_c) == 0).sum()), int((np.asarray(y_c) == 1).sum())],
@@ -167,6 +168,9 @@ def _context_record(m, X_c, y_c, idx, categorical, pool_size, base=None) -> dict
            "index_sha256": hashlib.sha256(np.asarray(idx, dtype=np.int64).tobytes()).hexdigest()}
     if base is not None:
         rec["baseline"] = np.asarray(base, dtype=float).tolist()
+    # The columns the fitted model actually treated as categorical: must equal the declared list
+    # in every context, which the analysis checks (None for a stand-in that has no schema).
+    rec["model_categorical"] = model_categorical(est) if est is not None else None
     return rec
 
 

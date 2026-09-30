@@ -201,3 +201,16 @@ def split_table(t: Table, seed: int, test_size: float = 0.3, standardize: bool =
     return Split(X_train=Xtr, X_test=Xte, y_train=t.y[idx_tr], y_test=t.y[idx_te],
                  categorical=list(t.categorical), fill=fill, mean=mean, scale=scale,
                  train_index=idx_tr, test_index=idx_te, n_imputed=n_imp)
+
+
+
+def frozen_categorical(X_pool, declared, max_unique_numeric: int | None = None) -> list:
+    """The categorical columns of a training pool, decided once: the declared ones, plus every
+    other column with at most max_unique_numeric distinct values in the pool (default:
+    config.CATEGORICAL_MAX_UNIQUE_NUMERIC). Every context drawn from the pool then uses this list."""
+    if max_unique_numeric is None:
+        import config as C
+        max_unique_numeric = C.CATEGORICAL_MAX_UNIQUE_NUMERIC
+    X_pool = np.asarray(X_pool, dtype=float)
+    low = {j for j in range(X_pool.shape[1]) if len(np.unique(X_pool[:, j])) <= max_unique_numeric}
+    return sorted(set(declared or ()) | low)

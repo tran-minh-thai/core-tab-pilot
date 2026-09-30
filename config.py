@@ -158,6 +158,17 @@ TABPFN_CHECKPOINT = "tabpfn-v3.5-20260909.safetensors"
 TABPFN_INFERENCE_PRECISION = "float32"
 TABPFN_PRECISION_CHOICES = ("float32", "autocast", "auto")
 
+# ---- Column types are decided once per training pool, never per context ----
+# Left alone, TabPFN re-infers which numeric columns are categorical from each context it is
+# fitted on (few distinct values in a large enough context). On credit-g, existing_credits has 4
+# values in the pool but only 3 in 37% of the quarter-size contexts, so it would be read as a
+# category in some contexts and as a number in others: a change of the model that comes from
+# the column typing, not from the context. The runner declares every categorical column itself
+# (OpenML nominal columns, and numeric columns with at most this many distinct values in the
+# training pool) and turns TabPFN's own inference off.
+TABPFN_FREEZE_COLUMN_TYPES = True
+CATEGORICAL_MAX_UNIQUE_NUMERIC = 3
+
 # ---- Shapley feature-removal paradigm, through the official tabpfn-extensions adapters ----
 #   "impute"          get_tabpfn_imputation_explainer: masked features take a fill value
 #                     from the background data (adapter default imputer "baseline"); one fit

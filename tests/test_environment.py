@@ -66,4 +66,4 @@ def test_inf_adapter_gets_passthrough_inf():
     pytest.importorskip("tabpfn")
     from src.models import TabPFNContextModel
     clf = TabPFNContextModel(passthrough_inf=True).build_classifier()
-    assert clf.inference_config == {"PASSTHROUGH_INF": True}
+    assert clf.inference_config["PASSTHROUGH_INF"] is True       # other keys: frozen column typing

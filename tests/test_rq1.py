@@ -77,6 +77,8 @@ def test_record_counts_exact_path(tmp_path):
     done = json.load(open(R.chunk_paths(str(tmp_path), 1, 5, "size-0.50")[1]))
     assert done["records"] == {"context": 4, "explanation": 20, "cross": 15}
     assert done["shapley"] == "exact" and done["cross_terms"] and "seconds" not in done
+    ctx = [r for r in _records(tmp_path, 1, 5, "size-0.50") if r["record"] == "context"]
+    assert all("model_categorical" in r and r["model_categorical"] is None for r in ctx)   # stand-in
     queries = {c.name: json.load(open(R.chunk_paths(str(tmp_path), 1, 5, c.name)[1]))["query_test_index"]
                for c in R.plan_conditions(exact=True, **LEVELS)}
     assert len({tuple(v) for v in queries.values()}) == 1 and len(queries["size-0.50"]) == 5   # paired
