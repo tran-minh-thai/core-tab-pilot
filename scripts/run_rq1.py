@@ -34,7 +34,8 @@ def build_plan(datasets: list[dict], seeds, only=None) -> list:
     plan = []
     for ds in datasets:
         conds = R.plan_conditions(C.RQ1_SIZE_LEVELS, C.RQ1_REFERENCE_SIZE, C.RQ1_CLASS_RATIO_LEVELS,
-                                  exact=ds["d"] <= C.RQ1_EXACT_MAX_D)
+                                  exact=ds["d"] <= C.RQ1_EXACT_MAX_D,
+                                  bootstrap=ds["id"] in C.RQ1_BOOTSTRAP_DATASETS)
         conds = [c for c in conds if not only or c.name in only]
         plan += [(ds["id"], seed, c) for seed in seeds for c in conds]
     return plan
@@ -104,7 +105,8 @@ def main(argv=None):
     ap.add_argument("--m", type=int, default=C.RQ1_M)
     ap.add_argument("--n-queries", type=int, default=C.RQ1_N_QUERIES)
     ap.add_argument("--max-minutes", type=float, default=0.0, help="stop before a new chunk after this")
-    ap.add_argument("--no-cross-terms", action="store_true", help="skip the baseline decomposition terms")
+    ap.add_argument("--cross-terms", choices=["all", "reference", "none"], default=C.RQ1_CROSS_TERMS,
+                    help="where the baseline decomposition terms are recorded (default: config)")
     ap.add_argument("--allow-mixed-code", action="store_true")
     ap.add_argument("--model", choices=["tabpfn", "sklearn"], default="tabpfn")
     ap.add_argument("--marker", default=None,
@@ -128,7 +130,8 @@ def main(argv=None):
             "model": args.model, "shap_removal": "impute", "shap_max_budget": C.SHAP_MAX_BUDGET}
     model_factory, explainer_factory = factories(args.model)
     result = R.run_plan(plan, make_loader(locked), model_factory, explainer_factory, root, args.m,
-                        args.n_queries, C.RQ1_EXACT_MAX_D, code, cross_terms=not args.no_cross_terms,
+                        args.n_queries, C.RQ1_EXACT_MAX_D, code, cross_terms=args.cross_terms,
+                        reference=R.reference_name(C.RQ1_REFERENCE_SIZE),
                         allow_mixed_code=args.allow_mixed_code, max_minutes=args.max_minutes,
                         record_seconds=(C.PRESET != "probe"))
     finished = result["already_done"] + result["ran"]

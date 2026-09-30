@@ -168,3 +168,35 @@ def test_efficiency_guard(tmp_path, monkeypatch):
     monkeypatch.setattr(R, "shapley_from_game_values", lambda v, d: real(v, d) * 1.01)
     with pytest.raises(RuntimeError, match="efficiency"):
         _run(tmp_path, _plan())
+
+
+def test_bootstrap_condition_draws_full_size_contexts_with_repeats(tmp_path):
+    conds = R.plan_conditions(exact=True, bootstrap=True, **LEVELS)
+    assert [c.name for c in conds][-1] == "bootstrap-1.00"
+    plan = [(1, 5, c) for c in conds]
+    _run(tmp_path, plan)
+    Xp, yp, _ = _data(seed=1)
+    ctx = [r for r in _records(tmp_path, 1, 5, "bootstrap-1.00") if r["record"] == "context"]
+    assert len(ctx) == 4 and all(r["size"] == len(yp) for r in ctx)
+    assert all(0.55 < r["distinct_fraction"] < 0.72 for r in ctx)            # about 1 - 1/e distinct
+    assert all(r["class_counts"] == [int((yp == 0).sum()), int((yp == 1).sum())] for r in ctx)   # stratified
+    queries = {c.name: json.load(open(R.chunk_paths(str(tmp_path), 1, 5, c.name)[1]))["query_test_index"] for c in conds}
+    assert len({tuple(v) for v in queries.values()}) == 1                     # paired with the size levels
+
+
+@pytest.mark.parametrize("mode, with_cross", [("all", {"size-0.25", "size-0.50", "ratio-0.50x", "bootstrap-1.00"}),
+                                              ("reference", {"size-0.50"}), ("none", set())])
+def test_cross_term_modes(tmp_path, mode, with_cross):
+    plan = [(1, 5, c) for c in R.plan_conditions(exact=True, bootstrap=True, **LEVELS)]
+    _run(tmp_path, plan, cross_terms=mode, reference=R.reference_name(0.5))
+    got = {c.name for _, _, c in plan
+           if any(r["record"] == "cross" for r in _records(tmp_path, 1, 5, c.name))}
+    assert got == with_cross
+    for _, _, c in plan:
+        done = json.load(open(R.chunk_paths(str(tmp_path), 1, 5, c.name)[1]))
+        assert done["cross_terms"] == (c.name in with_cross)
+
+
+def test_reference_mode_needs_the_reference_name():
+    with pytest.raises(ValueError, match="reference condition name"):
+        R.wants_cross_terms(R.Condition("size-0.50", "size", 0.5), "reference", None)

@@ -11,7 +11,7 @@ on d, and that shapiq time is linear in d past 20. The runner's chunk timings re
 these once a run has been made outside the probe preset.
 
     python -m scripts.rq1_cost
-    python -m scripts.rq1_cost --cross-terms reference --exact-max-d 10 --n-queries 20
+    python -m scripts.rq1_cost --cross-terms all --exact-max-d 13 --n-queries 20
 """
 from __future__ import annotations
 import argparse
@@ -20,7 +20,7 @@ import os
 import sys
 
 import config as C
-from src.rq1 import plan_conditions
+from src.rq1 import plan_conditions, reference_name, wants_cross_terms
 
 PROBES = {"d9": "timing_probe_impute_float32_n500_d9.json", "d20": "timing_probe_impute_float32_n700_d20.json"}
 
@@ -50,10 +50,11 @@ def project(datasets, u, seeds, M, n_queries, exact_max_d, cross_terms) -> list[
     rows = []
     for ds in datasets:
         exact = ds["d"] <= exact_max_d
-        conds = plan_conditions(C.RQ1_SIZE_LEVELS, C.RQ1_REFERENCE_SIZE, C.RQ1_CLASS_RATIO_LEVELS, exact)
-        ref = f"size-{C.RQ1_REFERENCE_SIZE:.2f}"
+        conds = plan_conditions(C.RQ1_SIZE_LEVELS, C.RQ1_REFERENCE_SIZE, C.RQ1_CLASS_RATIO_LEVELS, exact,
+                                bootstrap=ds["id"] in C.RQ1_BOOTSTRAP_DATASETS)
+        ref = reference_name(C.RQ1_REFERENCE_SIZE)
         sec = sum(chunk_seconds(u, c, ds["d"], M, n_queries, exact,
-                                cross=exact and (cross_terms == "all" or (cross_terms == "reference" and c.name == ref)))
+                                cross=exact and wants_cross_terms(c, cross_terms, ref))
                   for c in conds) * len(seeds)
         rows.append({"id": ds["id"], "name": ds["name"], "d": ds["d"], "shapley": "exact" if exact else "approximate",
                      "chunks": len(conds) * len(seeds), "hours": sec / 3600})
@@ -62,7 +63,7 @@ def project(datasets, u, seeds, M, n_queries, exact_max_d, cross_terms) -> list[
 
 def main(argv=None):
     ap = argparse.ArgumentParser()
-    ap.add_argument("--cross-terms", choices=["all", "reference", "none"], default="all")
+    ap.add_argument("--cross-terms", choices=["all", "reference", "none"], default=C.RQ1_CROSS_TERMS)
     ap.add_argument("--exact-max-d", type=int, default=C.RQ1_EXACT_MAX_D)
     ap.add_argument("--n-queries", type=int, default=C.RQ1_N_QUERIES)
     ap.add_argument("--m", type=int, default=C.RQ1_M)

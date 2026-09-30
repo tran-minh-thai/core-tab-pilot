@@ -13,6 +13,8 @@ context transformation:
                  pool's, drawn without replacement within each class
   explainer      (approximate-Shapley datasets only) the first context of the reference size,
                  explained K = M times with different explainer seeds: the explainer's own noise
+  bootstrap-1.00 (selected datasets) M stratified bootstrap contexts of the full pool size: the
+                 membership, the number of distinct rows and repeated rows change together
 
 One TabPFN fit per context explains every query. With d <= exact_max_d the Shapley values are
 exact (every coalition of every query scored in one predict call); otherwise the official
@@ -50,14 +52,35 @@ class Condition:
     scale: float = 1.0
 
 
-def plan_conditions(size_levels, reference_size, ratio_levels, exact: bool) -> list[Condition]:
+def plan_conditions(size_levels, reference_size, ratio_levels, exact: bool,
+                    bootstrap: bool = False) -> list[Condition]:
     if reference_size not in size_levels:
         raise ValueError(f"the reference size {reference_size} must be one of the size levels {size_levels}")
     conds = [Condition(f"size-{f:.2f}", "size", f) for f in size_levels]
     conds += [Condition(f"ratio-{k:.2f}x", "ratio", reference_size, k) for k in ratio_levels]
+    if bootstrap:
+        conds.append(Condition("bootstrap-1.00", "bootstrap", 1.0))
     if not exact:
         conds.append(Condition("explainer", "explainer", reference_size))
     return conds
+
+
+def reference_name(reference_size: float) -> str:
+    return f"size-{reference_size:.2f}"
+
+
+def wants_cross_terms(cond: Condition, mode: str, reference: str | None) -> bool:
+    """Whether a chunk records the decomposition terms: in every context-drawing condition
+    ("all"), at the reference size only ("reference"), or nowhere ("none")."""
+    if mode == "none" or cond.kind == "explainer":
+        return False
+    if mode == "all":
+        return True
+    if mode == "reference":
+        if reference is None:
+            raise ValueError("cross terms at the reference size need the reference condition name")
+        return cond.name == reference
+    raise ValueError(f"unknown cross-term mode {mode!r}")
 
 
 def decompose(phi_00, phi_mm, phi_m0, phi_0m):
@@ -82,7 +105,7 @@ def explainer_seed(seed: int, name: str, m: int, q: int) -> int:
 
 
 def draw_contexts(X_pool, y_pool, cond: Condition, M: int, rng) -> list:
-    """M contexts (X, y, row indices) for a size or ratio condition."""
+    """M contexts (X, y, row indices) for a size, ratio or bootstrap condition."""
     out = []
     for _ in range(M):
         if cond.kind == "size":
@@ -90,6 +113,9 @@ def draw_contexts(X_pool, y_pool, cond: Condition, M: int, rng) -> list:
                                         bootstrap=False, return_index=True))
         elif cond.kind == "ratio":
             out.append(class_ratio_context(X_pool, y_pool, cond.frac, cond.scale, rng, return_index=True))
+        elif cond.kind == "bootstrap":
+            out.append(resample_context(X_pool, y_pool, cond.frac, rng, stratified=True,
+                                        bootstrap=True, return_index=True))
         else:
             raise ValueError(f"no contexts are drawn for a condition of kind {cond.kind!r}")
     return out
@@ -229,7 +255,8 @@ def write_chunk(root, did, seed, cond, records: list[dict], meta: dict) -> str:
 
 
 def run_plan(plan, load, model_factory, explainer_factory, root: str, M: int, n_queries: int,
-             exact_max_d: int, code: dict, cross_terms: bool = True, allow_mixed_code: bool = False,
+             exact_max_d: int, code: dict, cross_terms: str = "all", allow_mixed_code: bool = False,
+             reference: str | None = None,
              max_minutes: float = 0.0, record_seconds: bool = False, log=print) -> dict:
     """Run every chunk of plan = [(did, seed, Condition)] that is not complete yet.
 
@@ -251,14 +278,15 @@ def run_plan(plan, load, model_factory, explainer_factory, root: str, M: int, n_
             break
         q_idx = np.random.default_rng(seed).choice(len(X_test), size=min(n_queries, len(X_test)), replace=False)
         exact = X_pool.shape[1] <= exact_max_d
+        cross = exact and wants_cross_terms(cond, cross_terms, reference)
         t0 = time.time()
         records = run_chunk(cond, X_pool, y_pool, X_test[q_idx], categorical, M, seed, did,
-                            model_factory, explainer_factory, exact, cross_terms and exact)
+                            model_factory, explainer_factory, exact, cross)
         meta = {"dataset_id": did, "seed": seed, "condition": cond.name, "kind": cond.kind,
                 "frac": cond.frac, "scale": cond.scale, "M": M, "n_queries": int(len(q_idx)),
                 "query_test_index": [int(v) for v in q_idx], "d": int(X_pool.shape[1]),
                 "pool": int(len(y_pool)), "categorical": list(categorical or []),
-                "shapley": "exact" if exact else "approximate", "cross_terms": bool(cross_terms and exact),
+                "shapley": "exact" if exact else "approximate", "cross_terms": bool(cross),
                 "table_sha256": table_sha, **code}
         if record_seconds:
             meta["seconds"] = round(time.time() - t0, 3)

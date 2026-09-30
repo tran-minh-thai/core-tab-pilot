@@ -180,10 +180,13 @@ the rounds. Rounds are defined in `scripts/run_round.py`:
 
 `python -m scripts.run_rq1` runs every chunk (dataset, seed, condition) of the plan set in
 `config.py` (`RQ1_*`): three size levels drawn without replacement (the reference level is also
-the resampling scenario), two class-ratio levels at the reference size, and, on datasets whose
-Shapley values are approximated, an explainer-noise condition (K = M runs at one fixed context).
-One TabPFN fit per context explains every query; with at most 13 features the Shapley values are
-exact, and the terms of the baseline decomposition (`src/rq1.py`, `decompose`) are recorded too.
+the resampling scenario), two class-ratio levels at the reference size, a stratified bootstrap of
+the full pool on the datasets in `RQ1_BOOTSTRAP_DATASETS`, and, on datasets whose Shapley values
+are approximated, an explainer-noise condition (K = M runs at one fixed context). All conditions of
+a seed explain the same queries. One TabPFN fit per context explains every query; with at most
+`RQ1_EXACT_MAX_D` features the Shapley values are exact, and at the reference size the terms of the
+baseline decomposition (`src/rq1.py`, `decompose`) are recorded too (`RQ1_CROSS_TERMS`).
+`python -m scripts.rq1_cost` projects the GPU hours of the plan from the timing probes.
 Each chunk is a JSONL file plus a `.done.json` holding the checksums of the file, the dataset table
 and the code. Repeating the command resumes; chunks from other data or other code are refused.
 

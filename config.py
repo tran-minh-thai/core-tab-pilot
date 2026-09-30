@@ -189,7 +189,14 @@ RQ1_CLASS_RATIO_LEVELS = (0.5, 0.25)     # minority share times this, at |C| = r
 RQ1_SEEDS = (11, 22, 33)                 # one train/test split, query set and context draw each
 RQ1_N_QUERIES = 30
 RQ1_M = 10                               # contexts per level, and explainer runs K = M
-RQ1_EXACT_MAX_D = 13                     # exact Shapley values up to 2^13 coalitions per query
+RQ1_EXACT_MAX_D = 10                     # exact Shapley values up to 2^10 coalitions per query
+# Cost option chosen by the supervisor on 2026-09-30 (projection: 38.7 GPU hours). The 13-feature
+# dataset is explained approximately, with the explainer-noise condition; the terms of the
+# baseline decomposition are recorded at the reference size only.
+RQ1_CROSS_TERMS = "reference"            # "all" | "reference" | "none"
+# Bootstrap at the full pool, drawn with the same queries as the size levels, on these datasets:
+# it changes the membership, the number of distinct rows and adds repeated rows all at once.
+RQ1_BOOTSTRAP_DATASETS = (37, 1464)
 
 # ---- W-Araucana weights: permutation importance from one batched predict call ----
 # Same values as sklearn.inspection.permutation_importance (src/batched_permutation.py and its
