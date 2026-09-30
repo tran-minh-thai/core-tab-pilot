@@ -68,9 +68,10 @@ ROUNDS = {
     # RQ1 on two datasets and one seed, to see the size of the effect before the full campaign;
     # its chunks are part of the full plan and are not run again there.
     "m2-rq1-signal": {
-        "commands": [["-m", "scripts.run_rq1", "--datasets", "37", "1464", "--seeds", str(_C.RQ1_SEEDS[0]),
+        "commands": [["-m", "scripts.typing_check"],
+                     ["-m", "scripts.run_rq1", "--datasets", "37", "1464", "--seeds", str(_C.RQ1_SEEDS[0]),
                       "--marker", "SIGNAL"]],
-        "stops": {},
+        "stops": {0: ["typing_frozen"]},
         "results": [_RESULTS],
         "done_file": f"{_RQ1_ROOT}/SIGNAL.json",
     },
@@ -112,7 +113,27 @@ def check_batch_independence(path: str = BATCH_FILE, tol: float = BATCH_TOL) -> 
     return f"batch check passed: max |diff| = {diff:.3e} <= {tol:.0e}"
 
 
-CHECKS = {"batch_independence": check_batch_independence}
+TYPING_FILE = f"{_RESULTS}/typing_check.json"
+
+
+def check_typing_frozen(path: str = TYPING_FILE) -> str:
+    """The fitted TabPFN must treat exactly the declared columns as categorical in every context."""
+    if not os.path.exists(path):
+        raise Stop(f"typing check: {path} was not written")
+    with open(path) as f:
+        r = json.load(f)
+    if not r.get("contexts"):
+        raise Stop(f"typing check: {path} holds no context, nothing was checked")
+    if not r.get("frozen"):
+        raise Stop(f"typing check: with the typing frozen, TabPFN still re-typed columns in some context "
+                   f"(declared {r.get('declared')}); see {path}")
+    if not r.get("discriminates"):
+        return (f"typing check passed on {len(r['contexts'])} contexts, but UNTESTED: TabPFN's own inference "
+                f"also kept the declared list, so this data could not show a difference")
+    return f"typing check passed: declared columns kept in {len(r['contexts'])}/{len(r['contexts'])} contexts"
+
+
+CHECKS = {"batch_independence": check_batch_independence, "typing_frozen": check_typing_frozen}
 
 
 def changed_paths(raw: str) -> list[str]:

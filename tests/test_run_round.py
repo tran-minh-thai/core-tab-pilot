@@ -93,7 +93,9 @@ def test_round_manifests_are_where_their_commands_write():
     for name, spec in ROUNDS.items():
         assert spec["results"] == [C.RESULTS_DIR], name
         if "done_file" in spec:                           # a round run in several goes (RQ1)
-            cmd = spec["commands"][0]
+            rq1 = [c for c in spec["commands"] if "scripts.run_rq1" in c]
+            assert len(rq1) == 1, name
+            cmd = rq1[0]
             marker = cmd[cmd.index("--marker") + 1] if "--marker" in cmd else "COMPLETE"
             assert spec["done_file"] == f"{root_dir(C.RQ1_M, C.RQ1_N_QUERIES, 'tabpfn')}/{marker}.json", name
             assert "--m" not in cmd and "--n-queries" not in cmd and "--model" not in cmd, name
