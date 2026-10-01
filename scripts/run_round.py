@@ -77,6 +77,15 @@ ROUNDS = {
         "results": [_RESULTS],
         "done_file": f"{_RQ1_PROBE_ROOT}/SIGNAL.json",
     },
+    # Whether TabPFN depends on its context only through the distribution of the context rows
+    # (reordering or repeating every row changes nothing): the premise of the first-order law of
+    # rank disagreement registered for RQ1. Not a stop rule: the campaign does not rest on it.
+    "m2-duplication-check": {
+        "commands": [["-m", "scripts.duplication_check"]],
+        "stops": {},
+        "results": [_RESULTS],
+        "manifest": f"{_RESULTS}/run_meta_duplication_check.json",
+    },
     # The full RQ1 plan, resumable: each run stops before a new chunk after 150 minutes, pushes
     # what it finished, and the same command continues; the round is done once COMPLETE.json is.
     "m2-rq1": {

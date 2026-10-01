@@ -108,6 +108,7 @@ def test_round_manifests_are_where_their_commands_write():
             assert spec["results"] == [C.RESULTS_DIR], name
             assert spec["manifest"].startswith(C.RESULTS_DIR + "/run_meta_"), name
     assert ROUNDS["m2-rq1"]["results"] == [C.RQ1_RESULTS_DIR]                  # the campaign is reportable
+    assert ROUNDS["m2-duplication-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_duplication_check.json"
     assert "--probe" in ROUNDS["m2-rq1-signal"]["commands"][1]                 # the signal round is not
     label = f"resampling_check_M{RC.M_CONTEXTS}_nq{RC.N_QUERIES}_s{len(RC.SEEDS)}"
     assert ROUNDS["m1-resampling-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_{label}.json"
