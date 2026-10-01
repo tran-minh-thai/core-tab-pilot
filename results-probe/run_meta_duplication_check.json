@@ -1,0 +1,90 @@
+{
+  "label": "duplication_check",
+  "utc": "2026-10-01T11:09:33+00:00",
+  "argv": [
+    "<repo>/scripts/duplication_check.py"
+  ],
+  "git": {
+    "commit": "9768ea9d7a4ad21886d19ce9d81e61c359a95530",
+    "branch": "m1-foundation",
+    "tree": "clean"
+  },
+  "code": {
+    "code_sha256": "b23f3bda94bf3f3a0ac0ef2558558213522ecd202b12408ee052cfbf4408bd7a",
+    "n_files": 40
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "~/.cache/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": null
+  },
+  "libraries": {
+    "python": "3.13.15",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "unknown",
+    "torch": "2.11.0+cu128"
+  },
+  "gpu": {
+    "cuda": true,
+    "device": "Tesla T4"
+  },
+  "machine": {
+    "node": "2b1eda810c11",
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "data": {},
+  "extra": {
+    "datasets": [
+      15,
+      37,
+      1480,
+      1464,
+      1510,
+      38,
+      29,
+      31,
+      46938
+    ],
+    "seed": 11,
+    "n_queries": 30,
+    "invariance_ratio": 0.01,
+    "discrimination_ratio": 0.1
+  },
+  "paths_redacted": 2
+}
