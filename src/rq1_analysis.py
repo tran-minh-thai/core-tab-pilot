@@ -14,6 +14,7 @@ Integrity, per chunk (a failure raises ChunkError; nothing is silently skipped):
 Per query of a context-drawing chunk (size, ratio, bootstrap):
   W, instability = 1 - W, rho_bar  Kendall's W and mean pairwise Spearman over the M rankings of |phi|
   jaccard_k, jaccard             top-k Jaccard with k = min(5, d - 1)
+  kendall_distance               mean fraction of feature pairs that two contexts order oppositely
   cosine_dispersion              spread of the M attribution vectors
   flip_rate, prob_std, confidence prediction control over the same M contexts
   n_same_label, rho_bar_same_label  mean pairwise Spearman over the contexts whose label is the
@@ -147,6 +148,7 @@ def chunk_rows(meta: dict, records: list[dict]) -> list[dict]:
         w = MT.kendalls_w(a)
         row = {**base, "query": q, "M_used": M, "W": w, "instability": 1 - w if np.isfinite(w) else np.nan,
                "rho_bar": MT.mean_pairwise_spearman(a), "jaccard_k": _k(d), "jaccard": MT.top_k_jaccard(a, _k(d)),
+               "kendall_distance": MT.kendall_distance(a),
                "cosine_dispersion": MT.cosine_dispersion(a), "flip_rate": pred["flip_rate"],
                "prob_std": pred["prob_std"], "confidence": pred["confidence"],
                "n_same_label": int(same.sum()),
@@ -177,7 +179,7 @@ def summarise(rows: list[dict]) -> list[dict]:
     for (did, cond), rs in sorted(groups.items()):
         s = {"dataset_id": did, "condition": cond, "kind": rs[0]["kind"], "shapley": rs[0]["shapley"],
              "n_rows": len(rs), "seeds": sorted({r["seed"] for r in rs})}
-        for key in ("instability", "rho_bar", "jaccard", "cosine_dispersion", "flip_rate", "prob_std",
+        for key in ("instability", "rho_bar", "jaccard", "kendall_distance", "cosine_dispersion", "flip_rate", "prob_std",
                     "rho_bar_same_label", "share_model", "W_explainer", "rho_bar_explainer"):
             vals = np.array([r[key] for r in rs if key in r], dtype=float)
             finite = vals[np.isfinite(vals)]

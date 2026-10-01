@@ -56,6 +56,7 @@ def test_measures_are_recomputed_from_the_records(tmp_path):
     assert len(rows) == 5 and all(r["M_used"] == 4 for r in rows)
     phi = np.array([r["phi"] for r in recs if r["record"] == "explanation" and r["query"] == 2])
     assert rows[2]["W"] == MT.kendalls_w(phi) and rows[2]["jaccard_k"] == 3          # k = min(5, d - 1)
+    assert rows[2]["kendall_distance"] == MT.kendall_distance(phi)
     assert all(0 <= r["share_model"] <= 1 for r in rows)                             # reference: decomposed
     other = chunk_rows(*read_chunk(str(tmp_path), 37, 5, "size-0.25"))
     assert all("share_model" not in r for r in other)                               # no terms off-reference
@@ -71,7 +72,7 @@ def test_analysis_writes_its_files_and_denominators(tmp_path):
     assert not (out / "stale.csv").exists()                                         # old output removed
     summary = list(csv.DictReader(open(out / "summary.csv")))
     assert {s["condition"] for s in summary} == {c.name for _, _, c in plan}
-    assert all(s["instability_n"] == "5" for s in summary)
+    assert all(s["instability_n"] == "5" and s["kendall_distance_n"] == "5" for s in summary)
 
 
 @pytest.mark.parametrize("cond, edit, message", [

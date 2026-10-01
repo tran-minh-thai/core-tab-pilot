@@ -81,3 +81,19 @@ def test_different_missing_rows_are_not_a_copy():
     assert duplicate_column_pairs(np.column_stack([a, b]))[1] == []
     assert duplicate_column_pairs(np.column_stack([b, a]))[1] == []                # either order
     assert duplicate_column_pairs(np.column_stack([a2, c]))[1] == [(0, 1)]
+
+
+@pytest.mark.parametrize("seed", range(4))
+def test_kendall_distance_matches_scipy_tau(seed):
+    from scipy.stats import kendalltau
+    a = np.random.default_rng(seed).normal(size=(6, 7))                  # no ties
+    taus = [kendalltau(np.abs(a[i]), np.abs(a[j])).statistic for i, j in itertools.combinations(range(6), 2)]
+    assert MT.kendall_distance(a) == pytest.approx((1 - np.mean(taus)) / 2, abs=1e-12)
+
+
+def test_kendall_distance_extremes():
+    a = np.tile(np.arange(1.0, 6.0), (4, 1))
+    assert MT.kendall_distance(a) == 0.0
+    assert MT.kendall_distance(np.vstack([a[0], a[0][::-1]])) == 1.0              # full reversal
+    with np.errstate(all="raise"):                                              # no 0/0 on the way
+        assert np.isnan(MT.kendall_distance(a[:1])) and np.isnan(MT.kendall_distance(a[:, :1]))

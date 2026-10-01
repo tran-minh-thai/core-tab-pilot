@@ -90,6 +90,20 @@ def discordance_by_pair(attrs: np.ndarray) -> np.ndarray:
     return np.triu(out, k=1).astype(int)
 
 
+def kendall_distance(attrs: np.ndarray) -> float:
+    """
+    Mean normalised Kendall distance between the M rankings of |phi|: over every pair of
+    contexts, the fraction of feature pairs ordered in opposite strict directions. 0 when all
+    rankings agree, 1/2 on average for independent random rankings; without ties it equals
+    (1 - mean Kendall tau) / 2. NaN for fewer than two contexts or features.
+    """
+    a = np.asarray(attrs, dtype=float)
+    M, d = a.shape
+    if M < 2 or d < 2:
+        return float("nan")
+    return float(discordance_by_pair(a).sum() / (M * (M - 1) / 2 * d * (d - 1) / 2))
+
+
 def cosine_dispersion(attrs: np.ndarray) -> float:
     """1 - mean cosine(phi_i, phi_bar). 0 means every vector points the same way."""
     attrs = np.asarray(attrs, dtype=float)
