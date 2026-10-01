@@ -34,6 +34,21 @@ def test_columns_dropped_with_reasons_and_categories_coded():
     assert t.positive_label == "pos" and np.array_equal(t.y, (y == "pos").to_numpy().astype(int))
 
 
+def test_a_copied_column_is_dropped_and_the_first_kept():
+    X, y, mask = _frame()
+    X.insert(1, "age_months", X["age"] * 12)                      # numeric copy, after its original
+    X["grade_again"] = X["grade"].cat.rename_categories(["L", "M", "H"])   # relabelled copy, at the end
+    X["lab2"] = X["lab"] * 3 - 1                                  # a copy of a copy target:
+    X["lab3"] = X["lab"] + 5                                      # both refer to lab, the first kept
+    t = table_from_frame(X, y, [False, False] + mask[1:] + [True, False, False], name="toy")
+    assert t.feature_names == ["age", "sex", "grade", "lab"] and t.categorical == [1, 2]
+    assert t.categories == {"sex": ["F", "M"], "grade": ["low", "mid", "high"]}
+    assert t.dropped == {"empty": "all values missing", "same": "constant", "age_months": "copy of age",
+                         "grade_again": "copy of grade", "lab2": "copy of lab", "lab3": "copy of lab"}
+    plain = table_from_frame(*_frame()[:2], mask)
+    assert np.array_equal(t.X, plain.X, equal_nan=True)            # the kept columns are untouched
+
+
 def test_imputation_uses_training_rows_only():
     X, y, mask = _frame()
     t = table_from_frame(X, y, mask)

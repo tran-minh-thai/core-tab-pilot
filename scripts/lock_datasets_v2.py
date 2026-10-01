@@ -35,7 +35,8 @@ DATASETS_V2 = [                       # (OpenML id, suite, domain)
 ]
 RULE = ("binary OpenML-CC18 and TabArena v0.1 datasets in the biomedical or credit domain; the CC18 "
         "copy of a content duplicate is kept (TabArena 46921 = diabetes, 46913 = blood-transfusion); "
-        "sick (38) added by the supervisor on 2026-09-25")
+        "sick (38) added by the supervisor on 2026-09-25; when a table is built, columns that are all "
+        "missing, constant, or an exact copy of an earlier column (added 2026-10-01) are dropped")
 EXACT_SHAPLEY_MAX_D = 13              # 2^13 coalitions per query is still one batched call
 
 

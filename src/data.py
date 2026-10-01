@@ -133,7 +133,21 @@ def table_from_frame(X, y, categorical_mask, did: int = 0, name: str = "") -> Ta
     if len(labels) != 2 or ys.isna().any():
         raise ValueError(f"{name}: expected a binary target without missing labels, got {labels}")
     y01 = (ys.cat.codes.to_numpy() == len(labels) - 1).astype(int)
-    return Table(did=did, name=name, X=np.column_stack(cols), y=y01, feature_names=list(X.columns),
+    Xa, names = np.column_stack(cols), list(X.columns)
+    # a column that copies an earlier one carries no information of its own, and its attribution
+    # would be split with the original at the model's whim; keep the first of each copy
+    _, pairs = duplicate_column_pairs(Xa, categorical)
+    copies = {}
+    for i, j in pairs:
+        if i not in copies and j not in copies:
+            copies[j] = i
+    if copies:
+        keep = [k for k in range(len(names)) if k not in copies]
+        dropped.update({names[j]: f"copy of {names[i]}" for j, i in sorted(copies.items())})
+        categories = {c: v for c, v in categories.items() if names.index(c) in keep}
+        categorical = [keep.index(k) for k in categorical if k in keep]
+        Xa, names = Xa[:, keep], [names[k] for k in keep]
+    return Table(did=did, name=name, X=Xa, y=y01, feature_names=names,
                  categorical=categorical, categories=categories, dropped=dropped,
                  positive_label=labels[-1])
 
