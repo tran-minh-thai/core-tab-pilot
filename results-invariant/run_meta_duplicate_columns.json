@@ -1,16 +1,16 @@
 {
   "label": "duplicate_columns",
-  "utc": "2026-10-01T09:18:49+00:00",
+  "utc": "2026-10-01T09:24:46+00:00",
   "argv": [
     "<repo>/scripts/check_duplicate_columns.py"
   ],
   "git": {
-    "commit": "e1cd74c3e5b966da2dd2c458ba27159dd40993ea",
+    "commit": "e769c749819ab17c54db11b7adc9b79f1b6aed2d",
     "branch": "m2-runners",
     "tree": "clean"
   },
   "code": {
-    "code_sha256": "2054f89919c2d978c5e48a7bb6518b7906ba9247659de4cf61ec034cb1f306c2",
+    "code_sha256": "5f62851a28a8009e44578a59a8a76b37e30824f032798559e7241c89f4bbe4d0",
     "n_files": 38
   },
   "preset": "probe",

@@ -27,25 +27,10 @@
     {
       "dataset_id": 1464,
       "name": "blood-transfusion-service-center",
-      "d": 4,
-      "pairs_checked": 6,
-      "duplicates": [
-        {
-          "columns": [
-            1,
-            2
-          ],
-          "names": [
-            "V2",
-            "V3"
-          ],
-          "categorical": [
-            false,
-            false
-          ]
-        }
-      ],
-      "table_sha256": "08c85283d779db852c3b0013a29e1b9e74187e48ba4f73c761d66e9e2ee45bd0"
+      "d": 3,
+      "pairs_checked": 3,
+      "duplicates": [],
+      "table_sha256": "6a2c9499de0a26c4ac784fb4c2cc623c556c77d6af4e69e129c2308ebdb9e5d1"
     },
     {
       "dataset_id": 1510,
@@ -66,25 +51,10 @@
     {
       "dataset_id": 29,
       "name": "credit-approval",
-      "d": 15,
-      "pairs_checked": 105,
-      "duplicates": [
-        {
-          "columns": [
-            3,
-            4
-          ],
-          "names": [
-            "A4",
-            "A5"
-          ],
-          "categorical": [
-            true,
-            true
-          ]
-        }
-      ],
-      "table_sha256": "2011c9c3357aadebfa1fb6dac6ba2bdaf4293277e4df4ecfc6765769d8919be8"
+      "d": 14,
+      "pairs_checked": 91,
+      "duplicates": [],
+      "table_sha256": "8fbfb2dc5ef425cfb4fea6c504049d7784660562b8d7dbb20f826387a6f2c417"
     },
     {
       "dataset_id": 31,
