@@ -14,7 +14,9 @@ procedure (sklearn/inspection/_permutation_importance.py):
   - one seed is drawn from random_state, and every column gets a fresh RandomState(seed);
   - per repeat, an index array is shuffled in place and the column is re-indexed by it, so
     the permutations compose across repeats;
-  - the default score is estimator.score, i.e. accuracy of estimator.predict;
+  - the default score is estimator.score, i.e. accuracy of estimator.predict; scoring="f1" is
+    sklearn's "f1" scorer, f1_score of estimator.predict for the positive label 1 (0 when no
+    row is predicted or labelled positive);
   - max_samples = 1.0 (all rows) and no sample weights, as W-Araucana uses it.
 tests/test_batched_permutation.py checks equality against sklearn itself.
 
@@ -24,7 +26,7 @@ the permutation_importance call replaced; that module is left unchanged.
 from __future__ import annotations
 
 import numpy as np
-from sklearn.metrics import accuracy_score
+from sklearn.metrics import accuracy_score, f1_score
 from sklearn.utils import Bunch, check_random_state
 
 
@@ -45,15 +47,21 @@ def permuted_copies(X: np.ndarray, n_repeats: int, random_state) -> list[np.ndar
     return copies
 
 
-def permutation_importance_batched(estimator, X, y, *, n_repeats: int = 5, random_state=None) -> Bunch:
+SCORERS = {"accuracy": accuracy_score, "f1": lambda y, p: f1_score(y, p, zero_division=0.0)}
+
+
+def permutation_importance_batched(estimator, X, y, *, n_repeats: int = 5, random_state=None,
+                                   scoring: str = "accuracy") -> Bunch:
     """Same result as sklearn.inspection.permutation_importance(estimator, X, y,
-    n_repeats=n_repeats, random_state=random_state) with default scoring, from one predict."""
+    n_repeats=n_repeats, random_state=random_state, scoring=...) with scoring None (accuracy)
+    or "f1", from one predict."""
+    score = SCORERS[scoring]
     X = np.asarray(X)
     y = np.asarray(y)
     n, d = X.shape
     blocks = [X] + permuted_copies(X, n_repeats, random_state)
     pred = np.asarray(estimator.predict(np.concatenate(blocks, axis=0)))
-    scores = np.array([accuracy_score(y, pred[b * n:(b + 1) * n]) for b in range(len(blocks))])
+    scores = np.array([score(y, pred[b * n:(b + 1) * n]) for b in range(len(blocks))])
     importances = scores[0] - scores[1:].reshape(d, n_repeats)
     return Bunch(importances_mean=np.mean(importances, axis=1),
                  importances_std=np.std(importances, axis=1),

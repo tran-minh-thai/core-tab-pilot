@@ -74,3 +74,29 @@ def test_local_weights_equal_the_original(data, k):
         got = compute_local_weights_batched(est, X, est.predict(X), X[i], k=k, perm_repeats=3,
                                             random_state=11)
         assert np.array_equal(got, ref)
+
+
+@pytest.mark.parametrize("model", sorted(MODELS))
+@pytest.mark.parametrize("n_repeats, random_state", [(1, 0), (5, 11)])
+def test_f1_equals_sklearn_f1_scorer_exactly(data, model, n_repeats, random_state):
+    X, y = data
+    est = MODELS[model]().fit(X, y)
+    ref = permutation_importance(est, X[:120], y[:120], n_repeats=n_repeats, random_state=random_state,
+                                 scoring="f1")
+    got = permutation_importance_batched(est, X[:120], y[:120], n_repeats=n_repeats,
+                                         random_state=random_state, scoring="f1")
+    assert np.array_equal(got.importances, ref.importances)
+    assert np.any(ref.importances != 0)
+    acc = permutation_importance_batched(est, X[:120], y[:120], n_repeats=n_repeats, random_state=random_state)
+    assert not np.array_equal(acc.importances, got.importances)              # the two scorings differ here
+
+
+def test_f1_without_any_positive_is_zero_everywhere(data):
+    X, y = data
+    est = LogisticRegression(max_iter=500).fit(X, y)
+    neg = X[est.predict(X) == 0][:40]
+    got = permutation_importance_batched(est, neg, np.zeros(len(neg), dtype=int), n_repeats=3,
+                                         random_state=0, scoring="f1")
+    ref = permutation_importance(est, neg, np.zeros(len(neg), dtype=int), n_repeats=3, random_state=0,
+                                 scoring="f1")
+    assert np.array_equal(got.importances, ref.importances)
