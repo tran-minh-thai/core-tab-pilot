@@ -128,6 +128,38 @@ def gpu_info():
         return {"cuda": None, "device": None}
 
 
+def redact_paths(obj, places):
+    """Replace every occurrence of the given directories in the strings of obj (nested dicts and
+    lists) by placeholders, the most specific first, e.g. the repository root by '<repo>' and the
+    home directory by '~'. A manifest that carries a machine's absolute paths names that machine's
+    user and layout in a published artifact. Returns the new object and the number of replacements."""
+    count = 0
+
+    def walk(o):
+        nonlocal count
+        if isinstance(o, dict):
+            return {k: walk(v) for k, v in o.items()}
+        if isinstance(o, (list, tuple)):
+            return [walk(v) for v in o]
+        if isinstance(o, str):
+            for path, placeholder in places:
+                for form in {path, posix_name(path)}:
+                    if form and form in o:
+                        count += o.count(form)
+                        o = o.replace(form, placeholder)
+        return o
+    return walk(obj), count
+
+
+def _path_placeholders():
+    root = _git("rev-parse", "--show-toplevel") or os.path.abspath(os.curdir)
+    home = os.path.expanduser("~")
+    places = [(os.path.abspath(root), "<repo>")]
+    if home and home not in (os.sep, "/"):
+        places.append((home, "~"))
+    return places
+
+
 def write_manifest(out_dir, label, data_files=(), extra=None, require_clean=False):
     """Write <out_dir>/run_meta_<label>.json and return its path."""
     git = git_state()
@@ -166,6 +198,8 @@ def write_manifest(out_dir, label, data_files=(), extra=None, require_clean=Fals
     }
     if extra:
         manifest["extra"] = extra
+    manifest, n = redact_paths(manifest, _path_placeholders())
+    manifest["paths_redacted"] = n
     os.makedirs(out_dir, exist_ok=True)
     fp = os.path.join(out_dir, f"run_meta_{label}.json")
     with open(fp, "w") as f:

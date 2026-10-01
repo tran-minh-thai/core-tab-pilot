@@ -39,3 +39,26 @@ def test_source_files_are_checked_out_with_lf():
                          cwd=ROOT, capture_output=True, text=True, check=True).stdout
     assert "src/models.py: eol: lf" in out
     assert "results-probe/pilot_a_11.json: text: unset" in out
+
+
+def test_manifest_names_no_absolute_path_of_this_machine(tmp_path, monkeypatch):
+    monkeypatch.chdir(ROOT)
+    home = os.path.dirname(ROOT)            # the repository inside the home directory, wherever it is
+    monkeypatch.setenv("HOME", home); monkeypatch.setenv("USERPROFILE", home)
+    monkeypatch.setattr("sys.argv", [os.path.join(ROOT, "scripts", "run_rq1.py"), "--probe"])
+    fp = RM.write_manifest(str(tmp_path), "redact", extra={"cache": os.path.join(home, ".cache", "x"),
+                                                           "nested": [{"root": ROOT}]})
+    text = open(fp).read()
+    import json
+    m = json.loads(text)
+    assert ROOT not in text and home not in text
+    assert m["argv"][0] == "<repo>/scripts/run_rq1.py" and m["extra"]["cache"] == "~/.cache/x"
+    assert m["extra"]["nested"][0]["root"] == "<repo>" and m["paths_redacted"] >= 3
+
+
+def test_redaction_counts_and_prefers_the_most_specific_path():
+    obj = {"a": "/h/u/repo/x", "b": ["/h/u/y", "/h/u/repo"], "c": 3}
+    got, n = RM.redact_paths(obj, [("/h/u/repo", "<repo>"), ("/h/u", "~")])
+    assert got == {"a": "<repo>/x", "b": ["~/y", "<repo>"], "c": 3} and n == 3
+    assert RM.redact_paths({"w": "C:\\Users\\me\\repo\\s.py"}, [("C:\\Users\\me\\repo", "<repo>")])[0]["w"] \
+        == "<repo>\\s.py"
