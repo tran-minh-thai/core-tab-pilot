@@ -6,8 +6,9 @@ machine, so they are written to the machine-independent tree, never back into re
     python -m scripts.analyze_rq1 --probe       # the probe root (the signal round)
     python -m scripts.analyze_rq1               # the campaign root in results/
 
-Writes results-invariant/rq1_analysis/<tree>_<root name>/: per_query.csv, summary.csv and
-integrity.json (every chunk read, every check with its count, and the code of the analysis).
+Writes results-invariant/rq1_analysis/<tree>_<root name>/: per_query.csv, summary.csv,
+discordance_by_pair.csv and integrity.json (every chunk read, every check with its count, and
+the code of the analysis).
 Exits non-zero, after writing integrity.json, if a chunk is missing, broken or inconsistent.
 """
 from __future__ import annotations
@@ -22,7 +23,7 @@ from pathlib import Path
 
 import config as C
 from src import rq1 as R
-from src.rq1_analysis import ChunkError, chunk_rows, read_chunk, summarise
+from src.rq1_analysis import ChunkError, chunk_discordance, chunk_rows, read_chunk, summarise
 
 FIRST = ["dataset_id", "seed", "condition", "kind", "shapley", "d", "query", "M_used"]
 
@@ -59,16 +60,19 @@ def analyse(root: str, out_dir: str) -> dict:
     if os.path.exists(out_dir):
         shutil.rmtree(out_dir)                     # never leave a previous analysis looking current
     os.makedirs(out_dir)
-    rows, chunk_errors, plan_errors, code_hashes, typing_checked, decomposition_checked = [], [], [], set(), 0, 0
+    rows, discordance, chunk_errors, plan_errors, code_hashes = [], [], [], [], set()
+    typing_checked = decomposition_checked = 0
     seen = {}
     for did, seed, cond in chunks:
         try:
             meta, records = read_chunk(root, did, seed, cond)
             got = chunk_rows(meta, records)
+            pairs = chunk_discordance(meta, records)
         except ChunkError as e:
             chunk_errors.append(str(e))
             continue
         rows += got
+        discordance += pairs
         seen.setdefault((did, seed), (meta["d"], set()))[1].add(cond)
         code_hashes.add(meta["code_sha256"])
         typing_checked += sum(1 for r in records if r["record"] == "context" and r.get("model_categorical") is not None)
@@ -89,6 +93,7 @@ def analyse(root: str, out_dir: str) -> dict:
     if not errors:
         write_csv(os.path.join(out_dir, "per_query.csv"), rows)
         write_csv(os.path.join(out_dir, "summary.csv"), summarise(rows))
+        write_csv(os.path.join(out_dir, "discordance_by_pair.csv"), discordance)
     return integrity
 
 

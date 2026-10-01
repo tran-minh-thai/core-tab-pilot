@@ -125,3 +125,21 @@ def test_explainer_chunk_rows(tmp_path):
     assert len(rows) == 5 and all(0 <= r["W_explainer"] <= 1 for r in rows)
     s = summarise(rows)[0]
     assert s["W_explainer_n"] == 5 and "instability_n" not in s
+
+
+def test_discordance_rows_split_the_chunk_total(tmp_path):
+    from src.rq1_analysis import chunk_discordance
+    _build(tmp_path)
+    meta, recs = read_chunk(str(tmp_path), 37, 5, "size-0.25")
+    rows = chunk_discordance(meta, recs)
+    assert len(rows) == 4 * 3 // 2
+    phi = np.zeros((4, 5, 4))
+    for r in recs:
+        if r["record"] == "explanation":
+            phi[r["m"], r["query"]] = r["phi"]
+    by_hand = sum(MT.discordance_by_pair(phi[:, q, :]) for q in range(5))
+    assert all(r["discordant"] == by_hand[r["feature_i"], r["feature_j"]] for r in rows)
+    assert all(r["total"] == by_hand.sum() for r in rows) and np.isclose(sum(r["share"] for r in rows), 1)
+    out = tmp_path / "out"
+    analyse(str(tmp_path), str(out))
+    assert len(list(csv.DictReader(open(out / "discordance_by_pair.csv")))) > 0

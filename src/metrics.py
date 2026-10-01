@@ -72,6 +72,24 @@ def top_k_jaccard(attrs: np.ndarray, k: int = 5) -> float:
     return float(np.mean(sims)) if sims else float("nan")
 
 
+def discordance_by_pair(attrs: np.ndarray) -> np.ndarray:
+    """
+    Rank disagreement between M attributions, split by feature pair. Entry (i, j), i < j, counts
+    the pairs of contexts that order |phi_i| and |phi_j| in opposite strict directions; a tie in
+    either context is not a disagreement. The total over all entries is the Kendall distance
+    summed over context pairs, so the share of one feature pair is exact. Returns (d, d), upper
+    triangle filled, zeros elsewhere.
+
+    For a feature pair, the disagreeing context pairs are those with one context in each
+    strict direction, so the count is (#contexts with |phi_i| > |phi_j|) x (#with <).
+    """
+    a = np.abs(np.asarray(attrs, dtype=float))
+    M, d = a.shape
+    sign = np.sign(a[:, :, None] - a[:, None, :])             # (M, d, d)
+    out = (sign > 0).sum(axis=0) * (sign < 0).sum(axis=0)
+    return np.triu(out, k=1).astype(int)
+
+
 def cosine_dispersion(attrs: np.ndarray) -> float:
     """1 - mean cosine(phi_i, phi_bar). 0 means every vector points the same way."""
     attrs = np.asarray(attrs, dtype=float)

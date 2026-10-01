@@ -21,6 +21,10 @@ Per query of a context-drawing chunk (size, ratio, bootstrap):
                                  norms of the model part and the baseline part of phi_m - phi_0, and
                                  model_sq / (model_sq + baseline_sq)
 Per query of an explainer chunk: W_explainer and rho_bar_explainer over the K explainer runs.
+Per context-drawing chunk, summed over its queries (chunk_discordance): the rank disagreement split
+by feature pair, i.e. how many pairs of contexts order the two features' |phi| in opposite strict
+directions, with the share of the chunk total. Two columns that carry the same information get
+near-equal attributions, so their order is decided by the model's asymmetry and shows up here.
 """
 from __future__ import annotations
 import hashlib
@@ -66,9 +70,45 @@ def _k(d: int) -> int:
     return max(1, min(5, d - 1))
 
 
+def _where(meta: dict) -> str:
+    return f"dataset {meta['dataset_id']} seed {meta['seed']} {meta['condition']}"
+
+
+def _context_explanations(meta: dict, records: list[dict], where: str) -> tuple[np.ndarray, np.ndarray]:
+    """phi (M, queries, d) and prob (M, queries) of a context-drawing chunk, all present."""
+    M, nq, d = meta["M"], meta["n_queries"], meta["d"]
+    n_contexts = sum(1 for r in records if r["record"] == "context")
+    if n_contexts != M:
+        raise ChunkError(f"{where}: {n_contexts} contexts, expected {M}")
+    phi = np.full((M, nq, d), np.nan)
+    prob = np.full((M, nq), np.nan)
+    for r in (r for r in records if r["record"] == "explanation"):
+        phi[r["m"], r["query"]] = r["phi"]
+        prob[r["m"], r["query"]] = r["prob"]
+    if np.isnan(phi).any() or np.isnan(prob).any():
+        raise ChunkError(f"{where}: some (context, query) pairs have no explanation")
+    return phi, prob
+
+
+def chunk_discordance(meta: dict, records: list[dict]) -> list[dict]:
+    """Rank disagreement of a context-drawing chunk split by feature pair, summed over its
+    queries: one row per pair (i, j) with its count, the chunk total and its share."""
+    if meta["kind"] == "explainer":
+        return []
+    phi, _ = _context_explanations(meta, records, _where(meta))
+    counts = sum(MT.discordance_by_pair(phi[:, q, :]) for q in range(meta["n_queries"]))
+    total = int(counts.sum())
+    d = meta["d"]
+    return [{"dataset_id": meta["dataset_id"], "seed": meta["seed"], "condition": meta["condition"],
+             "kind": meta["kind"], "d": d, "feature_i": i, "feature_j": j, "discordant": int(counts[i, j]),
+             "total": total, "share": counts[i, j] / total if total else np.nan,
+             "uniform_share": 2 / (d * (d - 1))}
+            for i in range(d) for j in range(i + 1, d)]
+
+
 def chunk_rows(meta: dict, records: list[dict]) -> list[dict]:
     """Per-query rows of one chunk, after its integrity checks."""
-    where = f"dataset {meta['dataset_id']} seed {meta['seed']} {meta['condition']}"
+    where = _where(meta)
     M, nq, d = meta["M"], meta["n_queries"], meta["d"]
     declared = list(meta.get("categorical") or [])
     contexts = [r for r in records if r["record"] == "context"]
@@ -89,16 +129,8 @@ def chunk_rows(meta: dict, records: list[dict]) -> list[dict]:
         return [{**base, "query": q, "M_used": M, "W_explainer": MT.kendalls_w(np.array(runs[q])),
                  "rho_bar_explainer": MT.mean_pairwise_spearman(np.array(runs[q]))} for q in range(nq)]
 
-    if len(contexts) != M:
-        raise ChunkError(f"{where}: {len(contexts)} contexts, expected {M}")
-    phi = np.full((M, nq, d), np.nan)
-    prob = np.full((M, nq), np.nan)
-    for r in (r for r in records if r["record"] == "explanation"):
-        phi[r["m"], r["query"]] = r["phi"]
-        prob[r["m"], r["query"]] = r["prob"]
-    if np.isnan(phi).any() or np.isnan(prob).any():
-        raise ChunkError(f"{where}: some (context, query) pairs have no explanation")
-    cross = {(r["m"], r["query"]): r for r in records if r["record"] == "cross"}
+    phi, prob = _context_explanations(meta, records, where)
+    cross ={(r["m"], r["query"]): r for r in records if r["record"] == "cross"}
     if meta.get("cross_terms") and len(cross) != (M - 1) * nq:
         raise ChunkError(f"{where}: {len(cross)} decomposition records, expected {(M - 1) * nq}")
 

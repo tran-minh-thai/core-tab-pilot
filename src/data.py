@@ -204,6 +204,38 @@ def split_table(t: Table, seed: int, test_size: float = 0.3, standardize: bool =
 
 
 
+def duplicate_column_pairs(X, categorical=()) -> tuple[int, list]:
+    """Pairs of columns that carry the same information: the same rows are missing, and on the
+    other rows one column is an exact copy of the other up to
+      - an affine map, when both columns are numeric (b = alpha * a + beta, e.g. a unit change);
+      - a relabelling of the values, when either column is categorical. A one-to-one
+        correspondence says something only if some value repeats: two columns whose values are
+        all distinct correspond one-to-one on any sample, so such a pair is not reported.
+    Constant columns are not pairs. Returns the number of pairs checked and the duplicated
+    pairs (i, j), i < j."""
+    X = np.asarray(X, dtype=float)
+    cat = set(categorical or ())
+    d = X.shape[1]
+    found = []
+    for i in range(d):
+        for j in range(i + 1, d):
+            missing = np.isnan(X[:, i])
+            if not np.array_equal(missing, np.isnan(X[:, j])):
+                continue
+            a, b = X[~missing, i], X[~missing, j]
+            n_a, n_b = len(np.unique(a)), len(np.unique(b))
+            if n_a < 2 or n_b < 2:
+                continue
+            if i in cat or j in cat:
+                copy = n_a == n_b == len(np.unique(np.column_stack([a, b]), axis=0)) < len(a)
+            else:
+                alpha, beta = np.polyfit(a, b, 1)
+                copy = bool(np.max(np.abs(b - (alpha * a + beta))) <= 1e-9 * max(1.0, np.max(np.abs(b))))
+            if copy:
+                found.append((i, j))
+    return d * (d - 1) // 2, found
+
+
 def frozen_categorical(X_pool, declared, max_unique_numeric: int | None = None) -> list:
     """The categorical columns of a training pool, decided once: the declared ones, plus every
     other column with at most max_unique_numeric distinct values in the pool (default:
