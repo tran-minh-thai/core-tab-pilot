@@ -1,0 +1,106 @@
+{
+  "datasets": [
+    {
+      "dataset_id": 15,
+      "name": "breast-w",
+      "d": 9,
+      "pairs_checked": 36,
+      "duplicates": [],
+      "table_sha256": "beaabec2c9a1a35bbbdd7cfc0788ab70858992c32f9b9ee3d517472963d50bb4"
+    },
+    {
+      "dataset_id": 37,
+      "name": "diabetes",
+      "d": 8,
+      "pairs_checked": 28,
+      "duplicates": [],
+      "table_sha256": "db02672c440824ebbff1d8274c743048bb454507d9e56bf929b108811482f93c"
+    },
+    {
+      "dataset_id": 1480,
+      "name": "ilpd",
+      "d": 10,
+      "pairs_checked": 45,
+      "duplicates": [],
+      "table_sha256": "0ad9582c454b85689cad5a382b22d92defa62aca20de54cb18fad15fac2216fc"
+    },
+    {
+      "dataset_id": 1464,
+      "name": "blood-transfusion-service-center",
+      "d": 4,
+      "pairs_checked": 6,
+      "duplicates": [
+        {
+          "columns": [
+            1,
+            2
+          ],
+          "names": [
+            "V2",
+            "V3"
+          ],
+          "categorical": [
+            false,
+            false
+          ]
+        }
+      ],
+      "table_sha256": "08c85283d779db852c3b0013a29e1b9e74187e48ba4f73c761d66e9e2ee45bd0"
+    },
+    {
+      "dataset_id": 1510,
+      "name": "wdbc",
+      "d": 30,
+      "pairs_checked": 435,
+      "duplicates": [],
+      "table_sha256": "5156c7ec78a5dec9ba762f155b3ffe93387d657c716f8ba5312c11729c2a1337"
+    },
+    {
+      "dataset_id": 38,
+      "name": "sick",
+      "d": 27,
+      "pairs_checked": 351,
+      "duplicates": [],
+      "table_sha256": "9ff1e621dc144eae644f37004ceab11dc83952e93da35cbc5e1437259047dcca"
+    },
+    {
+      "dataset_id": 29,
+      "name": "credit-approval",
+      "d": 15,
+      "pairs_checked": 105,
+      "duplicates": [
+        {
+          "columns": [
+            3,
+            4
+          ],
+          "names": [
+            "A4",
+            "A5"
+          ],
+          "categorical": [
+            true,
+            true
+          ]
+        }
+      ],
+      "table_sha256": "2011c9c3357aadebfa1fb6dac6ba2bdaf4293277e4df4ecfc6765769d8919be8"
+    },
+    {
+      "dataset_id": 31,
+      "name": "credit-g",
+      "d": 20,
+      "pairs_checked": 190,
+      "duplicates": [],
+      "table_sha256": "fbdabb3e069a813629954ac533997766a5af58d7587f70f37c532801d76e582c"
+    },
+    {
+      "dataset_id": 46938,
+      "name": "Is-this-a-good-customer",
+      "d": 13,
+      "pairs_checked": 78,
+      "duplicates": [],
+      "table_sha256": "4531f16fedb92d017a777e388f946ea7c5ed76aa82e3e8c49bc206a6c791be7c"
+    }
+  ]
+}

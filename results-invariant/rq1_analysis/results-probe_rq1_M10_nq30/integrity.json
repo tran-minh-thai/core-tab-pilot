@@ -1,0 +1,16 @@
+{
+  "root": "results-probe/rq1_M10_nq30",
+  "chunks_found": 12,
+  "chunks_used": 12,
+  "rows": 360,
+  "contexts_with_typing_checked": 120,
+  "decomposition_terms_checked": 540,
+  "chunk_code_sha256": [
+    "fed98b5b2e2177bf4b8efb8c3102353e7cd26021e718584c58db74a07c13e880"
+  ],
+  "errors": [],
+  "analysis": {
+    "code_sha256": "2054f89919c2d978c5e48a7bb6518b7906ba9247659de4cf61ec034cb1f306c2",
+    "commit": "e1cd74c3e5b966da2dd2c458ba27159dd40993ea"
+  }
+}

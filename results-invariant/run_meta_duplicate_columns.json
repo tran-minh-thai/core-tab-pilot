@@ -1,0 +1,87 @@
+{
+  "label": "duplicate_columns",
+  "utc": "2026-10-01T09:18:49+00:00",
+  "argv": [
+    "<repo>/scripts/check_duplicate_columns.py"
+  ],
+  "git": {
+    "commit": "e1cd74c3e5b966da2dd2c458ba27159dd40993ea",
+    "branch": "m2-runners",
+    "tree": "clean"
+  },
+  "code": {
+    "code_sha256": "2054f89919c2d978c5e48a7bb6518b7906ba9247659de4cf61ec034cb1f306c2",
+    "n_files": 38
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "~/Library/Caches/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": null
+  },
+  "libraries": {
+    "python": "3.14.6",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "unknown",
+    "torch": "2.14.0"
+  },
+  "gpu": {
+    "cuda": false,
+    "device": null
+  },
+  "machine": {
+    "node": "ThaiTMs-MacBook-Pro.local",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "data": {},
+  "extra": {
+    "lock": "results-invariant/locked_datasets_v2.json",
+    "datasets": [
+      15,
+      37,
+      1480,
+      1464,
+      1510,
+      38,
+      29,
+      31,
+      46938
+    ]
+  },
+  "paths_redacted": 2
+}
