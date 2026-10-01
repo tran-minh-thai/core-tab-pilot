@@ -103,7 +103,7 @@ def test_a_changed_file_and_a_missing_condition_are_reported(tmp_path):
     assert not (tmp_path / "out" / "summary.csv").exists()                          # no summary from a bad root
 
 
-def test_same_label_w_needs_two_contexts():
+def test_same_label_rho_needs_two_contexts():
     meta = {"dataset_id": 1, "seed": 1, "condition": "size-0.50", "kind": "size", "shapley": "exact",
             "M": 3, "n_queries": 1, "d": 3, "categorical": [], "cross_terms": False}
     probs = [0.9, 0.2, 0.1]                                                          # majority 0: two contexts
@@ -111,12 +111,21 @@ def test_same_label_w_needs_two_contexts():
     recs += [{"record": "explanation", "m": m, "query": 0, "phi": [0.3, -0.1 * m, 0.05 + m], "prob": p}
              for m, p in enumerate(probs)]
     row = chunk_rows(meta, recs)[0]
-    assert row["n_same_label"] == 2 and np.isfinite(row["W_same_label"]) and row["flip_rate"] == pytest.approx(1 / 3)
+    assert row["n_same_label"] == 2 and row["flip_rate"] == pytest.approx(1 / 3)
+    phi = np.array([[0.3, -0.1 * m, 0.05 + m] for m in range(3)])
+    assert row["rho_bar_same_label"] == MT.mean_pairwise_spearman(phi[[1, 2]])        # contexts with label 0
     recs[3]["prob"] = 0.1; recs[4]["prob"] = 0.9; recs[5]["prob"] = 0.9                # majority 1: two contexts
     assert chunk_rows(meta, recs)[0]["n_same_label"] == 2
     meta["M"] = 2; recs = [r for r in recs if r.get("m", 0) < 2]; recs[2]["prob"] = 0.9; recs[3]["prob"] = 0.1
     row = chunk_rows(meta, recs)[0]                                                  # 1 vs 1: majority rounds to 0
-    assert row["n_same_label"] == 1 and np.isnan(row["W_same_label"])
+    assert row["n_same_label"] == 1 and np.isnan(row["rho_bar_same_label"])
+
+
+def test_same_label_rho_equals_rho_when_no_label_changes(tmp_path):
+    _build(tmp_path)
+    rows = chunk_rows(*read_chunk(str(tmp_path), 37, 5, "size-0.80"))
+    unchanged = [r for r in rows if r["n_same_label"] == r["M_used"]]
+    assert unchanged and all(r["rho_bar_same_label"] == r["rho_bar"] for r in unchanged)
 
 
 def test_explainer_chunk_rows(tmp_path):

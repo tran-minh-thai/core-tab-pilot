@@ -16,7 +16,10 @@ Per query of a context-drawing chunk (size, ratio, bootstrap):
   jaccard_k, jaccard             top-k Jaccard with k = min(5, d - 1)
   cosine_dispersion              spread of the M attribution vectors
   flip_rate, prob_std, confidence prediction control over the same M contexts
-  n_same_label, W_same_label     W over the contexts whose label is the majority label (NaN if < 2)
+  n_same_label, rho_bar_same_label  mean pairwise Spearman over the contexts whose label is the
+                                 majority label (NaN if < 2). Not Kendall's W: W over fewer contexts
+                                 has a larger expected value (1/M under random rankings), so it would
+                                 not be comparable with W over all M; rho_bar does not depend on M
   model_sq, baseline_sq, share_model  (chunks with decomposition terms) sums over m >= 1 of the squared
                                  norms of the model part and the baseline part of phi_m - phi_0, and
                                  model_sq / (model_sq + baseline_sq)
@@ -147,7 +150,7 @@ def chunk_rows(meta: dict, records: list[dict]) -> list[dict]:
                "cosine_dispersion": MT.cosine_dispersion(a), "flip_rate": pred["flip_rate"],
                "prob_std": pred["prob_std"], "confidence": pred["confidence"],
                "n_same_label": int(same.sum()),
-               "W_same_label": MT.kendalls_w(a[same]) if same.sum() >= 2 else np.nan}
+               "rho_bar_same_label": MT.mean_pairwise_spearman(a[same]) if same.sum() >= 2 else np.nan}
         if cross:
             model_sq = base_sq = 0.0
             for m in range(1, M):
@@ -175,7 +178,7 @@ def summarise(rows: list[dict]) -> list[dict]:
         s = {"dataset_id": did, "condition": cond, "kind": rs[0]["kind"], "shapley": rs[0]["shapley"],
              "n_rows": len(rs), "seeds": sorted({r["seed"] for r in rs})}
         for key in ("instability", "rho_bar", "jaccard", "cosine_dispersion", "flip_rate", "prob_std",
-                    "W_same_label", "share_model", "W_explainer", "rho_bar_explainer"):
+                    "rho_bar_same_label", "share_model", "W_explainer", "rho_bar_explainer"):
             vals = np.array([r[key] for r in rs if key in r], dtype=float)
             finite = vals[np.isfinite(vals)]
             if vals.size:
