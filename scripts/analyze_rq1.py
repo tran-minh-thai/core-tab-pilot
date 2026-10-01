@@ -7,8 +7,8 @@ machine, so they are written to the machine-independent tree, never back into re
     python -m scripts.analyze_rq1               # the campaign root in results/
 
 Writes results-invariant/rq1_analysis/<tree>_<root name>/: per_query.csv, summary.csv,
-discordance_by_pair.csv and integrity.json (every chunk read, every check with its count, and
-the code of the analysis).
+discordance_by_pair.csv, hypotheses.json (the registered hypotheses, see src/rq1_hypotheses.py)
+and integrity.json (every chunk read, every check with its count, and the code of the analysis).
 Exits non-zero, after writing integrity.json, if a chunk is missing, broken or inconsistent.
 """
 from __future__ import annotations
@@ -24,6 +24,7 @@ from pathlib import Path
 import config as C
 from src import rq1 as R
 from src.rq1_analysis import ChunkError, chunk_discordance, chunk_rows, read_chunk, summarise
+from src.rq1_hypotheses import evaluate
 
 FIRST = ["dataset_id", "seed", "condition", "kind", "shapley", "d", "query", "M_used"]
 
@@ -49,6 +50,18 @@ def write_csv(path: str, rows: list[dict]) -> None:
         w.writeheader()
         for r in rows:
             w.writerow({k: (json.dumps(v) if isinstance(v, list) else v) for k, v in r.items()})
+
+
+def hypotheses(rows: list[dict]) -> dict:
+    """The registered hypotheses, with the condition names taken from the configured plan."""
+    conds = R.plan_conditions(C.RQ1_SIZE_LEVELS, C.RQ1_REFERENCE_SIZE, C.RQ1_CLASS_RATIO_LEVELS, exact=False,
+                              bootstrap=True)
+    sizes = sorted((c for c in conds if c.kind == "size"), key=lambda c: c.frac)
+    ratios = sorted((c for c in conds if c.kind == "ratio"), key=lambda c: -c.scale)
+    boot = next(c.name for c in conds if c.kind == "bootstrap")
+    expl = next(c.name for c in conds if c.kind == "explainer")
+    return evaluate(rows, [c.name for c in sizes], tuple(c.frac for c in sizes), [c.name for c in ratios],
+                    R.reference_name(C.RQ1_REFERENCE_SIZE), bootstrap=boot, explainer=expl)
 
 
 def analyse(root: str, out_dir: str) -> dict:
@@ -94,6 +107,8 @@ def analyse(root: str, out_dir: str) -> dict:
         write_csv(os.path.join(out_dir, "per_query.csv"), rows)
         write_csv(os.path.join(out_dir, "summary.csv"), summarise(rows))
         write_csv(os.path.join(out_dir, "discordance_by_pair.csv"), discordance)
+        with open(os.path.join(out_dir, "hypotheses.json"), "w") as f:
+            json.dump(hypotheses(rows), f, indent=2)
     return integrity
 
 
