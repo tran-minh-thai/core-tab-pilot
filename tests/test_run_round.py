@@ -92,12 +92,14 @@ def test_round_manifests_are_where_their_commands_write():
     from pathlib import Path
     from scripts.run_rq1 import root_dir
     for name, spec in ROUNDS.items():
-        if "done_file" in spec:                           # a round run in several goes (RQ1)
-            rq1 = [c for c in spec["commands"] if "scripts.run_rq1" in c]
-            assert len(rq1) == 1, name
-            cmd = rq1[0]
+        if "done_file" in spec:                           # a round run in several goes (RQ1, RQ2)
+            from scripts.run_rq2 import root_dir as rq2_root_dir
+            runs = [c for c in spec["commands"] if "scripts.run_rq1" in c or "scripts.run_rq2" in c]
+            assert len(runs) == 1, name
+            cmd = runs[0]
             marker = cmd[cmd.index("--marker") + 1] if "--marker" in cmd else "COMPLETE"
-            root = root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe="--probe" in cmd)
+            root = (root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe="--probe" in cmd) if "scripts.run_rq1" in cmd
+                    else rq2_root_dir(C.RQ2_N_QUERIES, "tabpfn", probe="--probe" in cmd))
             assert Path(spec["done_file"]) == Path(root) / f"{marker}.json", name
             assert "--m" not in cmd and "--n-queries" not in cmd and "--model" not in cmd, name
             # every directory the round writes into is committed: the RQ1 root, plus the probe
@@ -109,6 +111,7 @@ def test_round_manifests_are_where_their_commands_write():
             assert spec["results"] == [tree], name
             assert spec["manifest"].startswith(tree + "/run_meta_"), name
     assert ROUNDS["m2-rq1"]["results"] == [C.RQ1_RESULTS_DIR]                  # the campaign is reportable
+    assert ROUNDS["m3-rq2"]["results"] == [C.RQ2_RESULTS_DIR] and "--probe" in ROUNDS["m3-rq2-signal"]["commands"][0]
     assert ROUNDS["m2-duplication-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_duplication_check.json"
     assert "--probe" in ROUNDS["m2-rq1-signal"]["commands"][1]                 # the signal round is not
     assert "m1-resampling-check" not in ROUNDS                                # replaced, its results kept

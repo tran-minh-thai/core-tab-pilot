@@ -42,6 +42,8 @@ _RESULTS = _C.RESULTS_DIR
 _PROBE_TAG = f"{_C.SHAP_REMOVAL}_{_C.TABPFN_INFERENCE_PRECISION}_n500_d9"
 _RQ1_PROBE_ROOT = f"{_RESULTS}/rq1_M{_C.RQ1_M}_nq{_C.RQ1_N_QUERIES}"
 _RQ1_ROOT = f"{_C.RQ1_RESULTS_DIR}/rq1_M{_C.RQ1_M}_nq{_C.RQ1_N_QUERIES}"
+_RQ2_PROBE_ROOT = f"{_RESULTS}/rq2_nq{_C.RQ2_N_QUERIES}"
+_RQ2_ROOT = f"{_C.RQ2_RESULTS_DIR}/rq2_nq{_C.RQ2_N_QUERIES}"
 
 # One entry per round. "stops" maps the index of a command to the checks run after it.
 ROUNDS = {
@@ -93,6 +95,22 @@ ROUNDS = {
         "stops": {},
         "results": [_C.RQ1_RESULTS_DIR],
         "done_file": f"{_RQ1_ROOT}/COMPLETE.json",
+    },
+    # RQ2 on two datasets (one with categorical columns) and one seed, as a probe: checks the
+    # pipeline on TabPFN, measures its time, and the share of evaluation sets holding both labels.
+    "m3-rq2-signal": {
+        "commands": [["-m", "scripts.run_rq2", "--probe", "--datasets", "37", "31", "--seeds",
+                      str(_C.RQ2_SEEDS[0]), "--marker", "SIGNAL"]],
+        "stops": {},
+        "results": [_RESULTS],
+        "done_file": f"{_RQ2_PROBE_ROOT}/SIGNAL.json",
+    },
+    # The RQ2 campaign, resumable like the RQ1 one: 150 minutes per run, until COMPLETE.json.
+    "m3-rq2": {
+        "commands": [["-m", "scripts.run_rq2", "--max-minutes", "150"]],
+        "stops": {},
+        "results": [_C.RQ2_RESULTS_DIR],
+        "done_file": f"{_RQ2_ROOT}/COMPLETE.json",
     },
     # The bootstrap-versus-half-pool check of 2026-09-29 again, on the locked tables with the RQ1
     # loader, into the reportable tree on the measurement GPU (its first run, with the earlier

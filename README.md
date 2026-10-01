@@ -174,8 +174,25 @@ the rounds. Rounds are defined in `scripts/run_round.py`:
 | `m2-rq1-signal` | a probe: checks on credit-g that TabPFN keeps the declared column types, then RQ1 on diabetes and blood-transfusion for the first seed, to see the size of the effect before the campaign's hypotheses are registered | `results-probe/typing_check.json`, `results-probe/rq1_M<M>_nq<Nq>/` |
 | `m2-rq1` | the RQ1 campaign, run in several goes on the measurement GPU: each stops before a new chunk after 150 minutes and pushes its progress; the last line says `CONTINUE` until `COMPLETE.json` exists | `results/rq1_M<M>_nq<Nq>/` |
 | `m1-probes` | fit and explanation times of TabPFN; whether a batch of rows is scored exactly as the same rows one by one | `results-probe/timing_probe_*` |
+| `m3-rq2-signal` | a probe: RQ2 on diabetes and credit-g for the first seed (pipeline on TabPFN, time, share of evaluation sets holding both labels) | `results-probe/rq2_nq<Nq>/` |
+| `m3-rq2` | the RQ2 campaign, run in several goes on the measurement GPU like `m2-rq1` | `results/rq2_nq<Nq>/` |
 | `m2-duplication-check` | whether TabPFN depends on its context only through the distribution of the context rows: the first reference-size context of every locked dataset against its rows reordered, every row repeated, half the rows repeated, and another context (not a stop rule) | `results-probe/duplication_check.json` |
 | `m2-resampling-check` | whether stratified sampling without replacement at half the pool gives the same between-context variability of exact Shapley rankings as the stratified bootstrap at the full pool (blood-transfusion, diabetes; 20 seeds, 20 queries, M = 10), on the locked tables with the RQ1 loader, on the measurement GPU. Its first run (round `m1-resampling-check`, earlier loader and tables) stays in `results-probe/` | `results/resampling_check_*` |
+
+### RQ2
+
+`python -m scripts.run_rq2` explains every RQ1 query with W-Araucana without weights (V1), with
+local weights (V2, `src/waraucana.py`: the method as its manuscript describes it, categorical
+columns by mismatch, F1-scored weights, a one-label neighbourhood extended until the missing label
+has m rows) and LIME (`lime` defaults), under four contexts of each (dataset, seed): RQ1's first
+context of each size level and its second context of the reference size. Each explanation is
+scored on the same held-out rows, the test rows nearest the query. One chunk per (dataset, seed,
+context), resumable, into `results/rq2_nq<Nq>/` on the measurement GPU (`--probe` for the probe tree).
+`python -m scripts.analyze_rq2` recomputes fidelity on the held-out rows, at the query and on the
+fitting rows, the fidelity transfer between contexts (checking on every record that the change of
+fidelity equals delta (2a - 1) and that delta does not exceed the margin bound), the correlation of
+V2's weights with RQ1's |phi| on the same context, and the registered tests
+(`src/rq2_hypotheses.py`), into `results-invariant/rq2_analysis/`.
 
 ### RQ1
 

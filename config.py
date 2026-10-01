@@ -209,3 +209,16 @@ RQ1_MEASUREMENT_GPU = "Tesla T4"
 # tests); valid only while the model scores rows independently of the batch, which
 # scripts/timing_probe checks for TabPFN. Set to False to use the sklearn call instead.
 WA_BATCHED_PERMUTATION = True
+
+# ---- RQ2: local rule surrogates of TabPFN (design approved by the supervisor on 2026-10-01) ----
+# The contexts and queries are those of RQ1: the first context of each size level, plus the
+# second context of the reference size (for the fidelity transfer between contexts of one size).
+RQ2_SEEDS = RQ1_SEEDS
+RQ2_N_QUERIES = RQ1_N_QUERIES
+RQ2_SECOND_REFERENCE = True                # also explain under the second reference-size context
+RQ2_N_EVAL = 20                            # held-out points: the nearest test rows to the query
+RQ2_PERM_REPEATS = 5                       # permutation repeats of the W-Araucana weights
+RQ2_BROAD_K_MAX = 500                      # ceiling of the broad neighbourhood (25% of |C|, at least LOCAL_NBHD_MIN)
+RQ2_LIME_SAMPLES = 5000                    # lime's default
+RQ2_LIME_FEATURES = SURROGATE_TOP_K        # features of a LIME explanation, as W-Araucana's top-k
+RQ2_RESULTS_DIR = "results"                # reportable tree, measurement GPU only (as RQ1)
