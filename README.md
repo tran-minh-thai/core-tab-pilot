@@ -155,7 +155,7 @@ the same selection even if OpenML's contents change.
 A round (a fixed list of runs with pre-declared stop rules) is run end to end by
 
 ```bash
-python -m scripts.run_round m1-precision-check m1-probes m1-resampling-check   # --dry-run: plan only
+python -m scripts.run_round m2-duplication-check m2-resampling-check m2-rq1   # --dry-run: plan only
 ```
 
 It installs the pinned requirements, checks the GPU, runs the tests, then for each round runs
@@ -174,7 +174,8 @@ the rounds. Rounds are defined in `scripts/run_round.py`:
 | `m2-rq1-signal` | a probe: checks on credit-g that TabPFN keeps the declared column types, then RQ1 on diabetes and blood-transfusion for the first seed, to see the size of the effect before the campaign's hypotheses are registered | `results-probe/typing_check.json`, `results-probe/rq1_M<M>_nq<Nq>/` |
 | `m2-rq1` | the RQ1 campaign, run in several goes on the measurement GPU: each stops before a new chunk after 150 minutes and pushes its progress; the last line says `CONTINUE` until `COMPLETE.json` exists | `results/rq1_M<M>_nq<Nq>/` |
 | `m1-probes` | fit and explanation times of TabPFN; whether a batch of rows is scored exactly as the same rows one by one | `results-probe/timing_probe_*` |
-| `m1-resampling-check` | whether stratified sampling without replacement at half the pool gives the same between-context variability of exact Shapley rankings as the stratified bootstrap at the full pool (blood-transfusion, diabetes; 20 seeds, 20 queries, M = 10) | `results-probe/resampling_check_*` |
+| `m2-duplication-check` | whether TabPFN depends on its context only through the distribution of the context rows: the first reference-size context of every locked dataset against its rows reordered, every row repeated, half the rows repeated, and another context (not a stop rule) | `results-probe/duplication_check.json` |
+| `m2-resampling-check` | whether stratified sampling without replacement at half the pool gives the same between-context variability of exact Shapley rankings as the stratified bootstrap at the full pool (blood-transfusion, diabetes; 20 seeds, 20 queries, M = 10), on the locked tables with the RQ1 loader, on the measurement GPU. Its first run (round `m1-resampling-check`, earlier loader and tables) stays in `results-probe/` | `results/resampling_check_*` |
 
 ### RQ1
 

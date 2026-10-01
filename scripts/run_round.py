@@ -3,7 +3,7 @@ Run one round of experiments end to end and push the results, so that whoever ru
 a single command:
 
     python -m scripts.run_round m1-probes
-    python -m scripts.run_round m1-precision-check m1-probes m1-resampling-check   # in order
+    python -m scripts.run_round m2-duplication-check m2-resampling-check m2-rq1   # in order
     python -m scripts.run_round m1-probes --dry-run             # print the plan, run nothing
 
 Steps: check the Python version, install the pinned requirements, check the GPU, run the
@@ -94,11 +94,14 @@ ROUNDS = {
         "results": [_C.RQ1_RESULTS_DIR],
         "done_file": f"{_RQ1_ROOT}/COMPLETE.json",
     },
-    "m1-resampling-check": {
+    # The bootstrap-versus-half-pool check of 2026-09-29 again, on the locked tables with the RQ1
+    # loader, into the reportable tree on the measurement GPU (its first run, with the earlier
+    # loader and tables, stays in the probe tree).
+    "m2-resampling-check": {
         "commands": [["-m", "scripts.resampling_check"]],
         "stops": {},
-        "results": ["results-probe"],
-        "manifest": "results-probe/run_meta_resampling_check_M10_nq20_s20.json",
+        "results": [_C.RQ1_RESULTS_DIR],
+        "manifest": f"{_C.RQ1_RESULTS_DIR}/run_meta_resampling_check_M10_nq20_s20.json",
     },
 }
 

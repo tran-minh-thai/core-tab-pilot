@@ -81,10 +81,10 @@ def test_dry_run_prints_the_plan_and_runs_nothing():
 
 def test_dry_run_lists_several_rounds_in_order():
     out = subprocess.run([sys.executable, "-m", "scripts.run_round", "m1-probes",
-                          "m1-resampling-check", "--dry-run"],
+                          "m2-duplication-check", "--dry-run"],
                          capture_output=True, text=True, check=True).stdout
-    assert out.index("round m1-probes:") < out.index("round m1-resampling-check:")
-    assert "-m scripts.resampling_check" in out and out.count("then commit results-probe and push") == 2
+    assert out.index("round m1-probes:") < out.index("round m2-duplication-check:")
+    assert "-m scripts.duplication_check" in out and out.count("then commit results-probe and push") == 2
 
 
 def test_round_manifests_are_where_their_commands_write():
@@ -105,13 +105,14 @@ def test_round_manifests_are_where_their_commands_write():
             expected = {Path(root).parts[0]} | ({C.RESULTS_DIR} if len(spec["commands"]) > 1 else set())
             assert set(spec["results"]) == expected, name
         else:
-            assert spec["results"] == [C.RESULTS_DIR], name
-            assert spec["manifest"].startswith(C.RESULTS_DIR + "/run_meta_"), name
+            tree = C.RQ1_RESULTS_DIR if name == "m2-resampling-check" else C.RESULTS_DIR
+            assert spec["results"] == [tree], name
+            assert spec["manifest"].startswith(tree + "/run_meta_"), name
     assert ROUNDS["m2-rq1"]["results"] == [C.RQ1_RESULTS_DIR]                  # the campaign is reportable
     assert ROUNDS["m2-duplication-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_duplication_check.json"
     assert "--probe" in ROUNDS["m2-rq1-signal"]["commands"][1]                 # the signal round is not
-    label = f"resampling_check_M{RC.M_CONTEXTS}_nq{RC.N_QUERIES}_s{len(RC.SEEDS)}"
-    assert ROUNDS["m1-resampling-check"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_{label}.json"
+    assert "m1-resampling-check" not in ROUNDS                                # replaced, its results kept
+    assert ROUNDS["m2-resampling-check"]["manifest"] == f"{C.RQ1_RESULTS_DIR}/run_meta_{RC.out_label()}.json"
     from scripts.run_round import BATCH_FILE
     from scripts.timing_probe import probe_tag
     first = ROUNDS["m1-probes"]["commands"][0]
@@ -164,7 +165,7 @@ def test_main_skips_pushed_rounds_unless_rerun(tmp_path, monkeypatch, capsys):
     assert "DONE: m1-probes SKIPPED (already pushed in" in capsys.readouterr().out
     assert RR.main(["m1-probes", "--rerun"]) == 2
     assert "STOP: reached setup" in capsys.readouterr().out
-    assert RR.main(["m1-probes", "m1-resampling-check"]) == 2      # the second is not pushed yet
+    assert RR.main(["m1-probes", "m2-duplication-check"]) == 2     # the second is not pushed yet
     out = capsys.readouterr().out
     assert "Finished before the stop: m1-probes SKIPPED" in out and "STOP: reached setup" in out
 

@@ -22,7 +22,12 @@ arms, so seeds are. Per seed the paired difference D = mean over queries of (W_b
 computed; the decision uses the t interval of D across seeds, with the pre-registered rule in
 verdict() below, fixed before any TabPFN result existed.
 
-Outputs, in the results directory of the current preset:
+Data: the locked tables (results-invariant/locked_datasets_v2.json), loaded, split and prepared
+exactly as the RQ1 runner does (train-only imputation and standardisation, column types decided
+once on the training pool), so the check runs on the same rows the campaign explains.
+
+Outputs, in the reportable tree on the measurement GPU (results/), or in the probe tree with
+--probe or a stand-in model:
   <label>_queries.jsonl   one line per (dataset, seed, arm, query): W, mean pairwise Spearman,
                           prediction mean and variance, and the raw M Shapley vectors
   <label>_contexts.jsonl  one line per (dataset, seed, arm, context): size, distinct-row
@@ -32,11 +37,11 @@ Outputs, in the results directory of the current preset:
 where <label> = resampling_check_M<M>_nq<queries>_s<seeds>.
 
     python -m scripts.resampling_check                    # the pre-registered configuration
+    python -m scripts.resampling_check --probe            # the same, into the probe tree
     python -m scripts.resampling_check --model sklearn    # pipeline check without TabPFN
 """
 from __future__ import annotations
 import argparse
-import hashlib
 import json
 import os
 import sys
@@ -47,7 +52,6 @@ from scipy import stats
 import config as C
 from scripts.run_round import BATCH_TOL
 from src.context import resample_context
-from src.data import load_dataset, split_and_scale
 from src.exact_shapley import coalition_rows, shapley_from_game_values
 from src.metrics import kendalls_w, mean_pairwise_spearman
 
@@ -91,7 +95,7 @@ def interval(values) -> tuple[float, float, float, int]:
     return float(v.mean()), float(v.mean() - half), float(v.mean() + half), int(v.size)
 
 
-def explain_contexts(model, X_pool, y_pool, queries, frac, bootstrap, M, rng, batch_check):
+def explain_contexts(model, X_pool, y_pool, queries, frac, bootstrap, M, rng, batch_check, categorical=None):
     """Fit one model per context and explain every query on it with exact Shapley values.
 
     Returns phi (M, n_queries, d), prob (M, n_queries), and one statistics row per context."""
@@ -102,7 +106,7 @@ def explain_contexts(model, X_pool, y_pool, queries, frac, bootstrap, M, rng, ba
                                          bootstrap=bootstrap, return_index=True)
         est = model.fit_estimator(X_C, y_C)
         pos = lambda Z: np.asarray(est.predict_proba(np.asarray(Z))[:, 1], dtype=float)
-        rows = coalition_rows(X_C, queries)
+        rows = coalition_rows(X_C, queries, categorical)
         if batch_check is not None and "maxdiff" not in batch_check:
             probe = rows[:20]
             one_by_one = np.array([pos(r[None])[0] for r in probe])
@@ -124,9 +128,11 @@ def explain_contexts(model, X_pool, y_pool, queries, frac, bootstrap, M, rng, ba
     return np.stack(phis), np.stack(probs), ctx
 
 
-def run_check(data: dict, model, seeds, n_queries: int, M: int, out_dir: str, label: str,
+def run_check(datasets: dict, load, model_factory, seeds, n_queries: int, M: int, out_dir: str, label: str,
               overwrite: bool = False) -> dict:
-    """data: {dataset_id: (name, X, y)}. Writes the three output files and returns the summary."""
+    """datasets: {dataset_id: name}; load(did, seed) -> (table_sha256, X_pool, y_pool, X_test,
+    categorical) as for the RQ1 runner; model_factory(categorical) -> context model. Writes the
+    three output files and returns the summary."""
     paths = {k: os.path.join(out_dir, f"{label}_{k}") for k in
              ("queries.jsonl", "contexts.jsonl", "summary.json")}
     # The summary is written last, so it marks a finished run: that is never overwritten by
@@ -146,13 +152,15 @@ def run_check(data: dict, model, seeds, n_queries: int, M: int, out_dir: str, la
                         "interval": "two-sided 95% t interval of per-seed mean(W_boot - W_sub)"},
                "datasets": {}}
     with open(paths["queries.jsonl"], "w") as fq, open(paths["contexts.jsonl"], "w") as fc:
-        for did, (name, X, y) in data.items():
-            d = X.shape[1]
-            if d > MAX_EXACT_D:
-                raise SystemExit(f"{name}: d = {d} > {MAX_EXACT_D}, exact Shapley values infeasible")
-            per_seed = []
+        for did, name in datasets.items():
+            per_seed, tables = [], set()
             for seed in seeds:
-                Xtr, Xte, ytr, yte = split_and_scale(X, y, test_size=0.3, seed=seed, standardize=True)
+                sha, Xtr, ytr, Xte, categorical = load(did, seed)
+                tables.add(sha)
+                d = Xtr.shape[1]
+                if d > MAX_EXACT_D:
+                    raise SystemExit(f"{name}: d = {d} > {MAX_EXACT_D}, exact Shapley values infeasible")
+                model = model_factory(categorical)
                 q_idx = np.random.default_rng(seed).choice(len(Xte), size=min(n_queries, len(Xte)),
                                                            replace=False)      # as pick_queries
                 queries = Xte[q_idx]
@@ -161,7 +169,7 @@ def run_check(data: dict, model, seeds, n_queries: int, M: int, out_dir: str, la
                 for arm_i, (arm, (frac, boot)) in enumerate(ARMS.items()):
                     rng = np.random.default_rng([seed, did, arm_i])
                     phi, prob, ctx = explain_contexts(model, Xtr, ytr, queries, frac, boot, M, rng,
-                                                      batch_check)
+                                                      batch_check, categorical)
                     for m, row in enumerate(ctx):
                         fc.write(json.dumps({"dataset_id": did, "seed": seed, "arm": arm,
                                              "context": m, **row}) + "\n")
@@ -195,9 +203,7 @@ def run_check(data: dict, model, seeds, n_queries: int, M: int, out_dir: str, la
             i_sub = float(np.nanmean([s["instability_sub"] for s in per_seed]))
             lr, lr_lo, lr_hi, lr_n = interval([s["log_pred_var_ratio"] for s in per_seed])
             summary["datasets"][str(did)] = {
-                "name": name, "d": int(d), "n_rows": int(len(y)),
-                "data_sha256": hashlib.sha256(np.ascontiguousarray(X).tobytes()
-                                              + np.ascontiguousarray(y).tobytes()).hexdigest(),
+                "name": name, "d": int(d), "table_sha256": sorted(tables),
                 "seeds_used": n_used, "seeds_total": len(per_seed),
                 "mean_D": mean_d, "D_ci95": [lo, hi],
                 "seeds_with_D_negative": int(sum(s["D"] < 0 for s in per_seed if np.isfinite(s["D"]))),
@@ -222,27 +228,29 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--model", choices=["tabpfn", "sklearn"], default="tabpfn",
                     help="sklearn: logistic regression stand-in, for checking the pipeline only")
+    ap.add_argument("--probe", action="store_true",
+                    help=f"write to {C.RESULTS_DIR}/ instead of the reportable {C.RQ1_RESULTS_DIR}/")
     ap.add_argument("--overwrite", action="store_true")
     args = ap.parse_args(argv)
+    from scripts.run_rq1 import LOCK, check_measurement_gpu, current_gpu, factories, make_loader
     from tools.run_manifest import write_manifest
-    from src.models import SklearnContextModel, TabPFNContextModel
-    if args.model == "tabpfn":
-        model = TabPFNContextModel()
-    else:
-        from sklearn.linear_model import LogisticRegression
-        model = SklearnContextModel(lambda: LogisticRegression(max_iter=1000))
-    label = f"resampling_check_M{M_CONTEXTS}_nq{N_QUERIES}_s{len(SEEDS)}"
-    if args.model != "tabpfn":
-        label += f"_{args.model}"
-    out_dir = C.RESULTS_DIR
+    reportable = args.model == "tabpfn" and not args.probe
+    if reportable:
+        check_measurement_gpu(current_gpu())
+    out_dir = C.RQ1_RESULTS_DIR if reportable else C.RESULTS_DIR
+    label = out_label(args.model)
+    locked = {d["id"]: d for d in json.load(open(LOCK))["datasets"]}
+    model_factory = factories(args.model)[0]
     write_manifest(out_dir, label, extra={"datasets": DATASETS, "seeds": SEEDS, "n_queries": N_QUERIES,
-                                          "M": M_CONTEXTS, "arms": ARMS, "model": model.describe()})
-    data = {}
-    for did, name in DATASETS.items():
-        X, y = load_dataset(did)
-        data[did] = (name, X, y)
-    run_check(data, model, SEEDS, N_QUERIES, M_CONTEXTS, out_dir, label, overwrite=args.overwrite)
+                                          "M": M_CONTEXTS, "arms": ARMS, "model": model_factory([]).describe(),
+                                          "lock": LOCK, "reportable": reportable})
+    run_check(DATASETS, make_loader(locked), model_factory, SEEDS, N_QUERIES, M_CONTEXTS, out_dir, label,
+              overwrite=args.overwrite)
     return 0
+
+
+def out_label(model: str = "tabpfn") -> str:
+    return f"resampling_check_M{M_CONTEXTS}_nq{N_QUERIES}_s{len(SEEDS)}" + ("" if model == "tabpfn" else f"_{model}")
 
 
 if __name__ == "__main__":
