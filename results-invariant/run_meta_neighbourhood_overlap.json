@@ -1,0 +1,77 @@
+{
+  "label": "neighbourhood_overlap",
+  "utc": "2026-10-01T10:17:27+00:00",
+  "argv": [
+    "<repo>/scripts/neighbourhood_overlap.py"
+  ],
+  "git": {
+    "commit": "b8310e2f6444148799c5813db322d090e0fc5db7",
+    "branch": "m2-runners",
+    "tree": "clean"
+  },
+  "code": {
+    "code_sha256": "5461398dae3c2eb0b3c7b5ae66074344eab4125abd3aa22df89e3f5154c66090",
+    "n_files": 42
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "~/Library/Caches/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": null
+  },
+  "libraries": {
+    "python": "3.14.6",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "unknown",
+    "torch": "2.14.0"
+  },
+  "gpu": {
+    "cuda": false,
+    "device": null
+  },
+  "machine": {
+    "node": "ThaiTMs-MacBook-Pro.local",
+    "platform": "macOS-27.0.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "data": {},
+  "extra": {
+    "seed": 11,
+    "lock": "results-invariant/locked_datasets_v2.json"
+  },
+  "paths_redacted": 2
+}
