@@ -190,7 +190,7 @@ RQ1_SEEDS = (11, 22, 33)                 # one train/test split, query set and c
 RQ1_N_QUERIES = 30
 RQ1_M = 10                               # contexts per level, and explainer runs K = M
 RQ1_EXACT_MAX_D = 10                     # exact Shapley values up to 2^10 coalitions per query
-# Cost option chosen by the supervisor on 2026-09-30 (projection: 38.7 GPU hours). The 13-feature
+# Cost option chosen by the supervisor on 2026-09-30 (python -m scripts.rq1_cost projects it). The 13-feature
 # dataset is explained approximately, with the explainer-noise condition; the terms of the
 # baseline decomposition are recorded at the reference size only.
 RQ1_CROSS_TERMS = "reference"            # "all" | "reference" | "none"
