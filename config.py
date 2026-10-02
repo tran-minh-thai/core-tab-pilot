@@ -167,6 +167,10 @@ TABPFN_PRECISION_CHOICES = ("float32", "autocast", "auto")
 # (OpenML nominal columns, and numeric columns with at most this many distinct values in the
 # training pool) and turns TabPFN's own inference off.
 TABPFN_FREEZE_COLUMN_TYPES = True
+# TabPFN adds a fingerprint column to its input: a hash of each row, salted with the number of
+# cells of the fitted data and counted up for duplicate rows. It is on in TabPFN by default; a
+# run with --no-fingerprint turns it off and writes to a separate result root.
+TABPFN_FINGERPRINT = True
 CATEGORICAL_MAX_UNIQUE_NUMERIC = 3
 
 # ---- Shapley feature-removal paradigm, through the official tabpfn-extensions adapters ----

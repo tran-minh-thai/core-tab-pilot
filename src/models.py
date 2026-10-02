@@ -45,12 +45,13 @@ class TabPFNContextModel(ContextModel):
     """
     def __init__(self, model_version=None, checkpoint=None, fit_mode="fit_with_cache",
                  keep_cache_on_device=True, passthrough_inf=False, categorical_features_indices=None,
-                 inference_precision=None, freeze_column_types=None, **kwargs):
+                 inference_precision=None, freeze_column_types=None, fingerprint=None, **kwargs):
         import config as C
         self.model_version = model_version or C.TABPFN_MODEL_VERSION
         self.inference_precision = inference_precision or C.TABPFN_INFERENCE_PRECISION
         self.freeze_column_types = (C.TABPFN_FREEZE_COLUMN_TYPES if freeze_column_types is None
                                     else bool(freeze_column_types))
+        self.fingerprint = C.TABPFN_FINGERPRINT if fingerprint is None else bool(fingerprint)
         if self.inference_precision not in C.TABPFN_PRECISION_CHOICES:
             raise ValueError(f"unknown inference precision {self.inference_precision!r}; "
                              f"choose one of {C.TABPFN_PRECISION_CHOICES}")
@@ -89,6 +90,8 @@ class TabPFNContextModel(ContextModel):
             # number of values: the declared list is the whole typing.
             cfg["MIN_NUMBER_SAMPLES_FOR_CATEGORICAL_INFERENCE"] = 10 ** 9
             cfg["MAX_UNIQUE_FOR_CATEGORICAL_FEATURES"] = 10 ** 9
+        if not self.fingerprint:
+            cfg["FINGERPRINT_FEATURE"] = False             # TabPFN's row-hash column, on by default
         if cfg:
             kw["inference_config"] = cfg
         clf = TabPFNClassifier.create_default_for_version(ModelVersion(self.model_version), **kw)
@@ -124,7 +127,14 @@ class TabPFNContextModel(ContextModel):
                 "passthrough_inf": self.passthrough_inf,
                 "categorical_features_indices": self.categorical_features_indices,
                 "inference_precision": self.inference_precision,
-                "freeze_column_types": self.freeze_column_types}
+                "freeze_column_types": self.freeze_column_types, "fingerprint": self.fingerprint}
+
+
+def resolved_fingerprint(est):
+    """Whether a fitted TabPFN estimator adds the fingerprint column, as TabPFN resolved its config
+    (None for a stand-in model)."""
+    cfg = getattr(est, "inference_config_", None)
+    return None if cfg is None else bool(cfg.FINGERPRINT_FEATURE)
 
 
 class SklearnContextModel(ContextModel):

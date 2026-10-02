@@ -25,7 +25,9 @@ otherwise on the probabilities):
   discriminates  half_doubled differs by at least DISCRIMINATION_RATIO times that median, so the
                  check can see a change of the distribution; otherwise the dataset is UNTESTED
 
-Writes <results dir>/duplication_check.json and its manifest; no timings.
+Writes <results dir>/duplication_check.json (duplication_check_nofp.json with --no-fingerprint,
+TabPFN's row-hash column turned off) and its manifest; no timings. Each dataset records the
+fingerprint setting TabPFN resolved for its fits.
 
     python -m scripts.duplication_check
     python -m scripts.duplication_check --datasets 37 1464 --n-queries 10
@@ -82,18 +84,20 @@ def verdict(stats: dict) -> dict:
     return {"status": status, "ratios": ratios}
 
 
-def fit_and_explain(fits: dict, X_queries, categorical, model_factory, exact: bool) -> tuple[dict, dict]:
+def fit_and_explain(fits: dict, X_queries, categorical, model_factory, exact: bool) -> tuple[dict, dict, dict]:
     """Probabilities and, if exact, Shapley vectors of the queries for every fitted context, each
     context with its own baseline, as the RQ1 runner computes them."""
     from src import rq1 as R
     from src.exact_shapley import baseline_values
-    prob, phi = {}, {}
+    from src.models import resolved_fingerprint
+    prob, phi, resolved = {}, {}, {}
     for name, (X, y) in fits.items():
         est = model_factory(categorical).fit_estimator(X, y)
+        resolved[name] = resolved_fingerprint(est)
         prob[name] = R.positive_proba(est, X_queries)
         if exact:
             phi[name] = R._exact_phi(est, baseline_values(X, categorical), X_queries)[0]
-    return prob, phi
+    return prob, phi, resolved
 
 
 def check_dataset(X_pool, y_pool, X_queries, categorical, seed: int, did: int, model_factory,
@@ -102,8 +106,9 @@ def check_dataset(X_pool, y_pool, X_queries, categorical, seed: int, did: int, m
     ref = R.Condition(R.reference_name(C.RQ1_REFERENCE_SIZE), "size", C.RQ1_REFERENCE_SIZE)
     (X_c, y_c, _), (X_o, y_o, _) = R.draw_contexts(X_pool, y_pool, ref, 2, R.condition_rng(seed, did, ref.name))
     fits = {"C": (X_c, y_c), **variants(X_c, y_c, X_o, y_o, np.random.default_rng([seed, did, 7]))}
-    prob, phi = fit_and_explain(fits, X_queries, categorical, model_factory, exact)
-    out = {"context_rows": int(len(y_c)), "exact": exact, "n_queries": int(len(X_queries))}
+    prob, phi, resolved = fit_and_explain(fits, X_queries, categorical, model_factory, exact)
+    out = {"context_rows": int(len(y_c)), "exact": exact, "n_queries": int(len(X_queries)),
+           "resolved_fingerprint": sorted({str(v) for v in resolved.values()})}
     for quantity, values in (("prob", prob), ("phi", phi)):
         if not values:
             continue
@@ -124,16 +129,20 @@ def main(argv=None):
     ap.add_argument("--datasets", type=int, nargs="*", help="OpenML ids (default: every locked one)")
     ap.add_argument("--seed", type=int, default=C.RQ1_SEEDS[0])
     ap.add_argument("--n-queries", type=int, default=C.RQ1_N_QUERIES)
+    ap.add_argument("--no-fingerprint", action="store_true",
+                    help="turn off TabPFN's fingerprint column; writes duplication_check_nofp.json")
     args = ap.parse_args(argv)
+    fingerprint = not args.no_fingerprint
+    label = "duplication_check" + ("" if fingerprint else "_nofp")
     from scripts.run_rq1 import LOCK, factories, make_loader
     from tools.run_manifest import write_manifest
     locked = {d["id"]: d for d in json.load(open(LOCK))["datasets"]}
     ids = args.datasets or list(locked)
-    write_manifest(C.RESULTS_DIR, "duplication_check",
-                   extra={"datasets": ids, "seed": args.seed, "n_queries": args.n_queries,
+    write_manifest(C.RESULTS_DIR, label,
+                   extra={"datasets": ids, "seed": args.seed, "n_queries": args.n_queries, "fingerprint": fingerprint,
                           "invariance_ratio": INVARIANCE_RATIO, "discrimination_ratio": DISCRIMINATION_RATIO})
-    load, (model_factory, _) = make_loader(locked), factories("tabpfn")
-    result = {"seed": args.seed, "n_queries": args.n_queries, "invariance_ratio": INVARIANCE_RATIO,
+    load, (model_factory, _) = make_loader(locked), factories("tabpfn", fingerprint)
+    result = {"seed": args.seed, "n_queries": args.n_queries, "fingerprint": fingerprint, "invariance_ratio": INVARIANCE_RATIO,
               "discrimination_ratio": DISCRIMINATION_RATIO, "datasets": {}}
     for did in ids:
         sha, X_pool, y_pool, X_test, categorical = load(did, args.seed)
@@ -149,7 +158,7 @@ def main(argv=None):
     result["summary"] = {s: statuses.count(s) for s in ("invariant", "NOT invariant", "UNTESTED")}
     print(f"invariant {result['summary']['invariant']}/{len(statuses)}, NOT invariant "
           f"{result['summary']['NOT invariant']}, UNTESTED {result['summary']['UNTESTED']}")
-    path = os.path.join(C.RESULTS_DIR, "duplication_check.json")
+    path = os.path.join(C.RESULTS_DIR, f"{label}.json")
     with open(path, "w") as f:
         json.dump(result, f, indent=2)
     print(f"-> {path}")

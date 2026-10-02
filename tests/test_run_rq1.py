@@ -86,3 +86,10 @@ def test_main_checks_the_gpu_before_writing_to_the_reportable_tree(tmp_path, mon
         RQ.main(args)
         assert seen["record_seconds"] == reportable
         assert (tmp_path / ("results" if reportable else "results-probe")).exists()
+
+
+def test_a_run_without_the_fingerprint_has_its_own_root():
+    from scripts.run_rq1 import root_dir
+    assert root_dir(10, 30, "tabpfn").endswith("rq1_M10_nq30")
+    assert root_dir(10, 30, "tabpfn", fingerprint=False).endswith("rq1_M10_nq30_nofp")
+    assert root_dir(10, 30, "tabpfn", probe=True, fingerprint=False).endswith("rq1_M10_nq30_nofp")

@@ -76,9 +76,46 @@ def test_each_context_is_explained_with_its_own_baseline():
     X_pool, y_pool, Xq = _data()
     model = lambda cat: SklearnContextModel(lambda: LogisticRegression(max_iter=1000))
     fits = {"a": (X_pool[:150], y_pool[:150]), "b": (X_pool[150:], y_pool[150:])}
-    prob, phi = fit_and_explain(fits, Xq, [], model, exact=True)
+    prob, phi, resolved = fit_and_explain(fits, Xq, [], model, exact=True)
+    assert resolved == {"a": None, "b": None}                 # a stand-in has no TabPFN config
     for name, (X, y) in fits.items():
         est = LogisticRegression(max_iter=1000).fit(X, y)
         base = X.mean(axis=0)                                   # numeric columns: the context mean
         assert np.allclose(phi[name], R._exact_phi(est, base, Xq)[0], atol=1e-12)
         assert np.allclose(prob[name], est.predict_proba(Xq)[:, 1], atol=1e-12)
+
+
+def test_resolved_config_is_json_safe_and_complete():
+    import dataclasses
+    from types import SimpleNamespace
+    from scripts.tabpfn_config import resolved_config
+
+    @dataclasses.dataclass
+    class Cfg:
+        FINGERPRINT_FEATURE: bool = False
+        ENABLE_GPU_PREPROCESSING: bool = True
+        PREPROCESS_TRANSFORMS: tuple = (object(),)
+    got = resolved_config(SimpleNamespace(inference_config_=Cfg()))
+    assert got["FINGERPRINT_FEATURE"] is False and got["ENABLE_GPU_PREPROCESSING"] is True
+    assert isinstance(got["PREPROCESS_TRANSFORMS"][0], str)                    # non-JSON values as text
+
+
+def test_no_fingerprint_writes_its_own_file(tmp_path, monkeypatch):
+    import json
+    import config as C
+    import scripts.run_rq1 as RQ
+    from scripts import duplication_check as D
+    seen = {}
+    def factories(model, fingerprint=True):
+        seen["fingerprint"] = fingerprint
+        return (lambda cat: SklearnContextModel(GaussianNB), None)
+    def make_loader(locked):
+        X_pool, y_pool, Xq = _data()
+        return lambda did, seed: ("sha", X_pool, y_pool, np.vstack([Xq, Xq]), [])
+    monkeypatch.setattr(RQ, "factories", factories); monkeypatch.setattr(RQ, "make_loader", make_loader)
+    monkeypatch.setattr(C, "RESULTS_DIR", str(tmp_path))
+    D.main(["--no-fingerprint", "--datasets", "37", "--n-queries", "5"])
+    assert seen["fingerprint"] is False
+    r = json.load(open(tmp_path / "duplication_check_nofp.json"))
+    assert r["fingerprint"] is False and (tmp_path / "run_meta_duplication_check_nofp.json").exists()
+    assert not (tmp_path / "duplication_check.json").exists()

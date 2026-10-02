@@ -31,6 +31,7 @@ import json
 import os
 import subprocess
 import sys
+import time
 import urllib.request
 
 PY = sys.executable
@@ -88,10 +89,20 @@ ROUNDS = {
         "results": [_RESULTS],
         "manifest": f"{_RESULTS}/run_meta_duplication_check.json",
     },
-    # The full RQ1 plan, resumable: each run stops before a new chunk after 150 minutes, pushes
-    # what it finished, and the same command continues; the round is done once COMPLETE.json is.
+    # The duplication check again with TabPFN's fingerprint column turned off, after recording the
+    # configuration TabPFN resolves (for v3.5 it is stored in the checkpoint).
+    "m2-duplication-check-nofp": {
+        "commands": [["-m", "scripts.tabpfn_config"], ["-m", "scripts.duplication_check", "--no-fingerprint"]],
+        "stops": {},
+        "results": [_RESULTS],
+        "manifest": f"{_RESULTS}/run_meta_duplication_check_nofp.json",
+    },
+    # The full RQ1 plan, resumable: within one session it runs in goes of 30 minutes and pushes after
+    # each, for up to 10 hours, so a lost session costs at most one go; the same command continues
+    # in the next session, and the round is done once COMPLETE.json is.
     "m2-rq1": {
-        "commands": [["-m", "scripts.run_rq1", "--max-minutes", "150"]],
+        "commands": [["-m", "scripts.run_rq1", "--max-minutes", "30"]],
+        "repeat_minutes": 600,
         "stops": {},
         "results": [_C.RQ1_RESULTS_DIR],
         "done_file": f"{_RQ1_ROOT}/COMPLETE.json",
@@ -105,9 +116,10 @@ ROUNDS = {
         "results": [_RESULTS],
         "done_file": f"{_RQ2_PROBE_ROOT}/SIGNAL.json",
     },
-    # The RQ2 campaign, resumable like the RQ1 one: 150 minutes per run, until COMPLETE.json.
+    # The RQ2 campaign, resumable like the RQ1 one: goes of 30 minutes, pushed after each.
     "m3-rq2": {
-        "commands": [["-m", "scripts.run_rq2", "--max-minutes", "150"]],
+        "commands": [["-m", "scripts.run_rq2", "--max-minutes", "30"]],
+        "repeat_minutes": 600,
         "stops": {},
         "results": [_C.RQ2_RESULTS_DIR],
         "done_file": f"{_RQ2_ROOT}/COMPLETE.json",
@@ -185,6 +197,11 @@ def changed_paths(raw: str) -> list[str]:
                 paths.append(tokens[i])
         i += 1
     return paths
+
+
+def changes_under(paths: list[str], dirs: list[str]) -> list[str]:
+    """The changed paths inside the given result directories."""
+    return [p for p in paths if any(p == d or p.startswith(d.rstrip("/") + "/") for d in dirs)]
 
 
 def unexpected_changes(paths: list[str], allowed: list[str]) -> list[str]:
@@ -361,36 +378,49 @@ def main(argv=None):
             git("config", "user.email", f"{login}@users.noreply.github.com")
         for name in todo:
             spec = ROUNDS[name]
-            # A push that had to rebase may have brought in code pushed by someone else. The
-            # tests above ran on the code at start_head, so a later round must not run on
-            # anything else: stop, and let the repeated command test the new code and skip the
-            # rounds already pushed.
-            moved = unexpected_changes(git("diff", "--name-only", start_head, "HEAD").split(), allowed)
-            if moved:
-                raise Stop(f"code on the branch changed during this run ({', '.join(moved)}); round "
-                           f"{name} was not started on untested code. Run the same command again: "
-                           f"the rounds already pushed are skipped")
-            print(f"===== round {name} =====", flush=True)
-            running = name
-            for i, cmd in enumerate(spec["commands"]):
-                run([PY, *cmd])
-                for check in spec["stops"].get(i, []):
-                    print(CHECKS[check](), flush=True)
-            if "manifest" in spec:
-                with open(spec["manifest"]) as f:
-                    print("code_sha256 =", json.load(f)["code"]["code_sha256"], flush=True)
-            running = None
-            unfinished = not os.path.exists(done_file(spec))
+            round_start, go, sha = time.time(), 0, None
+            while True:                            # one go, or several for a round with repeat_minutes
+                go += 1
+                # A push that had to rebase may have brought in code pushed by someone else. The
+                # tests above ran on the code at start_head, so a later round (or go) must not run
+                # on anything else: stop, and let the repeated command test the new code and skip
+                # the rounds already pushed.
+                moved = unexpected_changes(git("diff", "--name-only", start_head, "HEAD").split(), allowed)
+                if moved:
+                    raise Stop(f"code on the branch changed during this run ({', '.join(moved)}); round "
+                               f"{name} was not started on untested code. Run the same command again: "
+                               f"the rounds already pushed are skipped")
+                print(f"===== round {name} =====" + (f" (go {go})" if spec.get("repeat_minutes") else ""),
+                      flush=True)
+                running = name
+                for i, cmd in enumerate(spec["commands"]):
+                    run([PY, *cmd])
+                    for check in spec["stops"].get(i, []):
+                        print(CHECKS[check](), flush=True)
+                if "manifest" in spec:
+                    with open(spec["manifest"]) as f:
+                        print("code_sha256 =", json.load(f)["code"]["code_sha256"], flush=True)
+                running = None
+                unfinished = not os.path.exists(done_file(spec))
+                if args.no_push:
+                    break
+                dirty = unexpected_changes(status_paths(), spec["results"])
+                if dirty:
+                    raise Stop(f"round {name} changed files outside its result directories: "
+                               + ", ".join(dirty))
+                if not changes_under(status_paths(every_file=True), spec["results"]):
+                    if unfinished:
+                        raise Stop(f"round {name} added no result in go {go} and is not finished")
+                    break
+                sha = commit_and_push(spec["results"], f"Add results of round {name} on {gpu or 'CPU'}"
+                                      + (" (partial)" if unfinished else ""))
+                print(f"PUSHED {name} {sha}", flush=True)
+                if (not unfinished or not spec.get("repeat_minutes")
+                        or (time.time() - round_start) / 60 >= spec["repeat_minutes"]):
+                    break
             if args.no_push:
                 done.append(f"{name} not pushed")
                 continue
-            dirty = unexpected_changes(status_paths(), spec["results"])
-            if dirty:
-                raise Stop(f"round {name} changed files outside its result directories: "
-                           + ", ".join(dirty))
-            sha = commit_and_push(spec["results"], f"Add results of round {name} on {gpu or 'CPU'}"
-                                  + (" (partial)" if unfinished else ""))
-            print(f"PUSHED {name} {sha}", flush=True)
             done.append(f"{name} PUSHED {sha}" + (" (NOT FINISHED: run the same command again)"
                                                   if unfinished else ""))
         unfinished_rounds = [d for d in done if "NOT FINISHED" in d]

@@ -26,11 +26,12 @@ from src import rq1 as R
 LOCK = os.path.join(C.INVARIANT_DIR, "locked_datasets_v2.json")
 
 
-def root_dir(M: int, n_queries: int, model: str, probe: bool = False) -> str:
+def root_dir(M: int, n_queries: int, model: str, probe: bool = False, fingerprint: bool = True) -> str:
     """The campaign writes into the reportable tree; a probe run, or any stand-in model, into the
-    probe tree, whatever it is asked."""
+    probe tree, whatever it is asked. A run without TabPFN's fingerprint column has its own root."""
     base = C.RQ1_RESULTS_DIR if (model == "tabpfn" and not probe) else C.RESULTS_DIR
-    return os.path.join(base, f"rq1_M{M}_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}"))
+    return os.path.join(base, f"rq1_M{M}_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}")
+                        + ("" if fingerprint else "_nofp"))
 
 
 def check_measurement_gpu(gpu: str) -> None:
@@ -78,11 +79,12 @@ def make_loader(locked: dict):
     return load
 
 
-def factories(model: str):
+def factories(model: str, fingerprint: bool = True):
     from src.explainers import ShapiqTabPFNExplainer
     if model == "tabpfn":
         from src.models import TabPFNContextModel
-        model_factory = lambda cat: TabPFNContextModel(categorical_features_indices=cat or None)
+        model_factory = lambda cat: TabPFNContextModel(categorical_features_indices=cat or None,
+                                                       fingerprint=fingerprint)
     else:
         from sklearn.linear_model import LogisticRegression
         from src.models import SklearnContextModel
@@ -133,7 +135,10 @@ def main(argv=None):
                     help=f"write to {C.RESULTS_DIR}/ instead of the reportable {C.RQ1_RESULTS_DIR}/")
     ap.add_argument("--marker", default=None,
                     help="name of the completion file for a filtered plan (default: COMPLETE, full plan only)")
+    ap.add_argument("--no-fingerprint", action="store_true",
+                    help="turn off TabPFN's fingerprint column (a separate result root, suffix _nofp)")
     args = ap.parse_args(argv)
+    fingerprint = not args.no_fingerprint
 
     from tools.run_manifest import code_hash, git_state, write_manifest
     locked = {d["id"]: d for d in json.load(open(LOCK))["datasets"]}
@@ -142,7 +147,7 @@ def main(argv=None):
     if unknown:
         raise SystemExit(f"datasets {unknown} are not in {LOCK}")
     plan = build_plan([locked[i] for i in ids], args.seeds, args.conditions)
-    root = root_dir(args.m, args.n_queries, args.model, args.probe)
+    root = root_dir(args.m, args.n_queries, args.model, args.probe, fingerprint)
     reportable = args.model == "tabpfn" and not args.probe          # the same rule as root_dir
     if reportable:
         check_measurement_gpu(current_gpu())
@@ -153,8 +158,9 @@ def main(argv=None):
                                                 "rq1_root": root, "reportable": reportable})
     code = {"code_sha256": code_hash()["code_sha256"], "commit": git_state()["commit"],
             "inference_precision": C.TABPFN_INFERENCE_PRECISION, "tabpfn_model_version": C.TABPFN_MODEL_VERSION,
-            "model": args.model, "shap_removal": "impute", "shap_max_budget": C.SHAP_MAX_BUDGET}
-    model_factory, explainer_factory = factories(args.model)
+            "model": args.model, "shap_removal": "impute", "shap_max_budget": C.SHAP_MAX_BUDGET,
+            "fingerprint": fingerprint}
+    model_factory, explainer_factory = factories(args.model, fingerprint)
     result = R.run_plan(plan, make_loader(locked), model_factory, explainer_factory, root, args.m,
                         args.n_queries, C.RQ1_EXACT_MAX_D, code, cross_terms=args.cross_terms,
                         reference=R.reference_name(C.RQ1_REFERENCE_SIZE),

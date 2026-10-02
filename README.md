@@ -172,10 +172,11 @@ the rounds. Rounds are defined in `scripts/run_round.py`:
 |---|---|---|
 | `m1-precision-check` | whether TabPFN scores a row the same whatever else shares the predict call, under fp16 autocast and float32 (repeat, call size, companions) and what that does to exact Shapley rankings | `results-probe/batch_invariance.json` |
 | `m2-rq1-signal` | a probe: checks on credit-g that TabPFN keeps the declared column types, then RQ1 on diabetes and blood-transfusion for the first seed, to see the size of the effect before the campaign's hypotheses are registered | `results-probe/typing_check.json`, `results-probe/rq1_M<M>_nq<Nq>/` |
-| `m2-rq1` | the RQ1 campaign, run in several goes on the measurement GPU: each stops before a new chunk after 150 minutes and pushes its progress; the last line says `CONTINUE` until `COMPLETE.json` exists | `results/rq1_M<M>_nq<Nq>/` |
+| `m2-rq1` | the RQ1 campaign on the measurement GPU, in goes of 30 minutes pushed after each, for up to 10 hours per session; the last line says `CONTINUE` until `COMPLETE.json` exists, and the same command continues | `results/rq1_M<M>_nq<Nq>/` |
 | `m1-probes` | fit and explanation times of TabPFN; whether a batch of rows is scored exactly as the same rows one by one | `results-probe/timing_probe_*` |
 | `m3-rq2-signal` | a probe: RQ2 on diabetes and credit-g for the first seed (pipeline on TabPFN, time, share of evaluation sets holding both labels) | `results-probe/rq2_nq<Nq>/` |
-| `m3-rq2` | the RQ2 campaign, run in several goes on the measurement GPU like `m2-rq1` | `results/rq2_nq<Nq>/` |
+| `m3-rq2` | the RQ2 campaign on the measurement GPU, in goes of 30 minutes like `m2-rq1` | `results/rq2_nq<Nq>/` |
+| `m2-duplication-check-nofp` | the duplication check with TabPFN's fingerprint column turned off, after recording the inference configuration TabPFN resolves for v3.5 | `results-probe/duplication_check_nofp.json`, `results-probe/tabpfn_resolved_config.json` |
 | `m2-duplication-check` | whether TabPFN depends on its context only through the distribution of the context rows: the first reference-size context of every locked dataset against its rows reordered, every row repeated, half the rows repeated, and another context (not a stop rule) | `results-probe/duplication_check.json` |
 | `m2-resampling-check` | whether stratified sampling without replacement at half the pool gives the same between-context variability of exact Shapley rankings as the stratified bootstrap at the full pool (blood-transfusion, diabetes; 20 seeds, 20 queries, M = 10), on the locked tables with the RQ1 loader, on the measurement GPU. Its first run (round `m1-resampling-check`, earlier loader and tables) stays in `results-probe/` | `results/resampling_check_*` |
 

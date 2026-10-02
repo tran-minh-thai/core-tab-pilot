@@ -340,3 +340,52 @@ def test_a_stopped_round_run_in_several_goes_keeps_its_pieces_in_place(tmp_path,
     assert not any(p.endswith(".partial") for p in upstream)               # unfinished file dropped
     assert any(p.endswith("/STOP.txt") and "/stopped/rr-" in p for p in upstream)
     assert RR.pushed_in("results-probe/rq/DONE.json") is None              # the round is not done
+
+
+def _upstream_commits(runner, text):
+    log = subprocess.run(["git", "log", "--format=%s", "@{u}"], cwd=runner, capture_output=True, text=True).stdout
+    return [l for l in log.splitlines() if text in l]
+
+
+def test_a_repeating_round_pushes_every_go_until_done(tmp_path, monkeypatch, capsys):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    _resumable_round(monkeypatch, RR, finish_after=3)
+    RR.ROUNDS["rr"]["repeat_minutes"] = 60
+    monkeypatch.chdir(runner)
+    assert RR.main(["rr"]) == 0
+    out = capsys.readouterr().out
+    assert out.strip().splitlines()[-1].startswith("DONE: rr PUSHED") and "(go 3)" in out and "(go 4)" not in out
+    pushes = _upstream_commits(runner, "Add results of round rr")
+    assert len(pushes) == 3 and sum("(partial)" in p for p in pushes) == 2        # each go pushed
+
+
+def test_a_repeating_round_stops_at_its_time_budget(tmp_path, monkeypatch, capsys):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    _resumable_round(monkeypatch, RR, finish_after=3)
+    RR.ROUNDS["rr"]["repeat_minutes"] = 1e-9               # positive (0 would mean "no repeat"), spent at once
+    monkeypatch.chdir(runner)
+    assert RR.main(["rr"]) == 0
+    out = capsys.readouterr().out.strip().splitlines()[-1]
+    assert out.startswith("CONTINUE: rr PUSHED") and "NOT FINISHED" in out
+    assert len(_upstream_commits(runner, "Add results of round rr")) == 1
+
+
+def test_a_go_without_any_new_result_stops(tmp_path, monkeypatch, capsys):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    _resumable_round(monkeypatch, RR, finish_after=3)
+    RR.ROUNDS["rr"]["commands"] = [["-c", "pass"]]
+    RR.ROUNDS["rr"]["repeat_minutes"] = 60
+    monkeypatch.chdir(runner)
+    assert RR.main(["rr"]) == 2
+    assert "added no result in go 1" in capsys.readouterr().out
+
+
+def test_the_campaign_rounds_push_every_thirty_minutes():
+    for name in ("m2-rq1", "m3-rq2"):
+        cmd = ROUNDS[name]["commands"][0]
+        assert cmd[cmd.index("--max-minutes") + 1] == "30" and ROUNDS[name]["repeat_minutes"] == 600, name
+    assert ROUNDS["m2-duplication-check-nofp"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_duplication_check_nofp.json"
+    assert ROUNDS["m2-duplication-check-nofp"]["commands"][1][-1] == "--no-fingerprint"
