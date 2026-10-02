@@ -98,7 +98,8 @@ def test_round_manifests_are_where_their_commands_write():
             assert len(runs) == 1, name
             cmd = runs[0]
             marker = cmd[cmd.index("--marker") + 1] if "--marker" in cmd else "COMPLETE"
-            root = (root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe="--probe" in cmd) if "scripts.run_rq1" in cmd
+            root = (root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe="--probe" in cmd,
+                             fingerprint="--no-fingerprint" not in cmd) if "scripts.run_rq1" in cmd
                     else rq2_root_dir(C.RQ2_N_QUERIES, "tabpfn", probe="--probe" in cmd))
             assert Path(spec["done_file"]) == Path(root) / f"{marker}.json", name
             assert "--m" not in cmd and "--n-queries" not in cmd and "--model" not in cmd, name
@@ -107,7 +108,9 @@ def test_round_manifests_are_where_their_commands_write():
             expected = {Path(root).parts[0]} | ({C.RESULTS_DIR} if len(spec["commands"]) > 1 else set())
             assert set(spec["results"]) == expected, name
         else:
-            tree = C.RQ1_RESULTS_DIR if name == "m2-resampling-check" else C.RESULTS_DIR
+            reportable = any("--reportable" in c or ("scripts.resampling_check" in c and "--probe" not in c)
+                             for c in spec["commands"])
+            tree = C.RQ1_RESULTS_DIR if reportable else C.RESULTS_DIR
             assert spec["results"] == [tree], name
             assert spec["manifest"].startswith(tree + "/run_meta_"), name
     assert ROUNDS["m2-rq1"]["results"] == [C.RQ1_RESULTS_DIR]                  # the campaign is reportable
@@ -389,3 +392,15 @@ def test_the_campaign_rounds_push_every_thirty_minutes():
         assert cmd[cmd.index("--max-minutes") + 1] == "30" and ROUNDS[name]["repeat_minutes"] == 600, name
     assert ROUNDS["m2-duplication-check-nofp"]["manifest"] == f"{C.RESULTS_DIR}/run_meta_duplication_check_nofp.json"
     assert ROUNDS["m2-duplication-check-nofp"]["commands"][1][-1] == "--no-fingerprint"
+
+
+def test_the_ablation_and_evidence_rounds():
+    from scripts.duplication_check import out_label
+    import scripts.resampling_check as RC2
+    ev = ROUNDS["m2-evidence"]
+    assert [c[c.index("--seed") + 1] for c in ev["commands"]] == [str(s) for s in C.RQ1_SEEDS]
+    assert ev["manifest"] == f"{C.RQ1_RESULTS_DIR}/run_meta_{out_label(C.RQ1_SEEDS[-1], reportable=True)}.json"
+    ab = ROUNDS["m2-rq1-nofp"]["commands"][0]
+    assert "--no-fingerprint" in ab and ab[ab.index("--marker") + 1] == "ABLATION"
+    assert ROUNDS["m2-resampling-check-nofp"]["manifest"] == \
+        f"{C.RQ1_RESULTS_DIR}/run_meta_{RC2.out_label(fingerprint=False)}.json"

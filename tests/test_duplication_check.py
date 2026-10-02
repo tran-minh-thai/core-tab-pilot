@@ -119,3 +119,18 @@ def test_no_fingerprint_writes_its_own_file(tmp_path, monkeypatch):
     r = json.load(open(tmp_path / "duplication_check_nofp.json"))
     assert r["fingerprint"] is False and (tmp_path / "run_meta_duplication_check_nofp.json").exists()
     assert not (tmp_path / "duplication_check.json").exists()
+
+
+def test_output_labels():
+    from scripts.duplication_check import out_label
+    assert out_label(11) == "duplication_check" and out_label(11, fingerprint=False) == "duplication_check_nofp"
+    assert out_label(22, reportable=True) == "duplication_check_s22"
+    assert out_label(33, fingerprint=False, reportable=True) == "duplication_check_s33_nofp"
+
+
+def test_reportable_check_needs_the_measurement_gpu(monkeypatch):
+    import scripts.run_rq1 as RQ
+    from scripts import duplication_check as D
+    monkeypatch.setattr(RQ, "current_gpu", lambda: "")
+    with pytest.raises(SystemExit, match="measurement GPU"):
+        D.main(["--reportable", "--seed", "22"])

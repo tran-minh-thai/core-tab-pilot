@@ -231,26 +231,30 @@ def main(argv=None):
     ap.add_argument("--probe", action="store_true",
                     help=f"write to {C.RESULTS_DIR}/ instead of the reportable {C.RQ1_RESULTS_DIR}/")
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--no-fingerprint", action="store_true",
+                    help="turn off TabPFN's fingerprint column (output label suffix _nofp)")
     args = ap.parse_args(argv)
+    fingerprint = not args.no_fingerprint
     from scripts.run_rq1 import LOCK, check_measurement_gpu, current_gpu, factories, make_loader
     from tools.run_manifest import write_manifest
     reportable = args.model == "tabpfn" and not args.probe
     if reportable:
         check_measurement_gpu(current_gpu())
     out_dir = C.RQ1_RESULTS_DIR if reportable else C.RESULTS_DIR
-    label = out_label(args.model)
+    label = out_label(args.model, fingerprint)
     locked = {d["id"]: d for d in json.load(open(LOCK))["datasets"]}
-    model_factory = factories(args.model)[0]
+    model_factory = factories(args.model, fingerprint)[0]
     write_manifest(out_dir, label, extra={"datasets": DATASETS, "seeds": SEEDS, "n_queries": N_QUERIES,
                                           "M": M_CONTEXTS, "arms": ARMS, "model": model_factory([]).describe(),
-                                          "lock": LOCK, "reportable": reportable})
+                                          "lock": LOCK, "reportable": reportable, "fingerprint": fingerprint})
     run_check(DATASETS, make_loader(locked), model_factory, SEEDS, N_QUERIES, M_CONTEXTS, out_dir, label,
               overwrite=args.overwrite)
     return 0
 
 
-def out_label(model: str = "tabpfn") -> str:
-    return f"resampling_check_M{M_CONTEXTS}_nq{N_QUERIES}_s{len(SEEDS)}" + ("" if model == "tabpfn" else f"_{model}")
+def out_label(model: str = "tabpfn", fingerprint: bool = True) -> str:
+    return (f"resampling_check_M{M_CONTEXTS}_nq{N_QUERIES}_s{len(SEEDS)}" + ("" if model == "tabpfn" else f"_{model}")
+            + ("" if fingerprint else "_nofp"))
 
 
 if __name__ == "__main__":

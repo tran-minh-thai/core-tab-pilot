@@ -97,6 +97,30 @@ ROUNDS = {
         "results": [_RESULTS],
         "manifest": f"{_RESULTS}/run_meta_duplication_check_nofp.json",
     },
+    # Evidence: the duplication check with TabPFN's default configuration on every RQ1 seed, into
+    # the reportable tree (registered 2026-10-02 as a descriptive RQ1 analysis).
+    "m2-evidence": {
+        "commands": [["-m", "scripts.duplication_check", "--reportable", "--seed", str(s)] for s in _C.RQ1_SEEDS],
+        "stops": {},
+        "results": [_C.RQ1_RESULTS_DIR],
+        "manifest": f"{_C.RQ1_RESULTS_DIR}/run_meta_duplication_check_s{_C.RQ1_SEEDS[-1]}.json",
+    },
+    # The ablation without TabPFN's fingerprint column where it acts (rows repeated with different
+    # labels): the whole RQ1 plan of the two bootstrap datasets, and the bootstrap check.
+    "m2-rq1-nofp": {
+        "commands": [["-m", "scripts.run_rq1", "--no-fingerprint", "--datasets",
+                      *[str(d) for d in _C.RQ1_BOOTSTRAP_DATASETS], "--marker", "ABLATION", "--max-minutes", "30"]],
+        "repeat_minutes": 600,
+        "stops": {},
+        "results": [_C.RQ1_RESULTS_DIR],
+        "done_file": f"{_RQ1_ROOT}_nofp/ABLATION.json",
+    },
+    "m2-resampling-check-nofp": {
+        "commands": [["-m", "scripts.resampling_check", "--no-fingerprint"]],
+        "stops": {},
+        "results": [_C.RQ1_RESULTS_DIR],
+        "manifest": f"{_C.RQ1_RESULTS_DIR}/run_meta_resampling_check_M10_nq20_s20_nofp.json",
+    },
     # The full RQ1 plan, resumable: within one session it runs in goes of 30 minutes and pushes after
     # each, for up to 10 hours, so a lost session costs at most one go; the same command continues
     # in the next session, and the round is done once COMPLETE.json is.

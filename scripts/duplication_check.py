@@ -31,6 +31,7 @@ fingerprint setting TabPFN resolved for its fits.
 
     python -m scripts.duplication_check
     python -m scripts.duplication_check --datasets 37 1464 --n-queries 10
+    python -m scripts.duplication_check --reportable --seed 22     # results/duplication_check_s22.json, T4 only
 """
 from __future__ import annotations
 import argparse
@@ -124,6 +125,12 @@ def check_dataset(X_pool, y_pool, X_queries, categorical, seed: int, did: int, m
     return out
 
 
+def out_label(seed: int, fingerprint: bool = True, reportable: bool = False) -> str:
+    """duplication_check[_nofp] in the probe tree (the first seed, as the earlier rounds wrote it);
+    duplication_check_s<seed>[_nofp] in the reportable tree."""
+    return "duplication_check" + (f"_s{seed}" if reportable else "") + ("" if fingerprint else "_nofp")
+
+
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--datasets", type=int, nargs="*", help="OpenML ids (default: every locked one)")
@@ -131,14 +138,19 @@ def main(argv=None):
     ap.add_argument("--n-queries", type=int, default=C.RQ1_N_QUERIES)
     ap.add_argument("--no-fingerprint", action="store_true",
                     help="turn off TabPFN's fingerprint column; writes duplication_check_nofp.json")
+    ap.add_argument("--reportable", action="store_true",
+                    help=f"write duplication_check_s<seed>.json to {C.RQ1_RESULTS_DIR}/, on the measurement GPU only")
     args = ap.parse_args(argv)
     fingerprint = not args.no_fingerprint
-    label = "duplication_check" + ("" if fingerprint else "_nofp")
-    from scripts.run_rq1 import LOCK, factories, make_loader
+    label = out_label(args.seed, fingerprint, args.reportable)
+    out_dir = C.RQ1_RESULTS_DIR if args.reportable else C.RESULTS_DIR
+    from scripts.run_rq1 import LOCK, check_measurement_gpu, current_gpu, factories, make_loader
+    if args.reportable:
+        check_measurement_gpu(current_gpu())
     from tools.run_manifest import write_manifest
     locked = {d["id"]: d for d in json.load(open(LOCK))["datasets"]}
     ids = args.datasets or list(locked)
-    write_manifest(C.RESULTS_DIR, label,
+    write_manifest(out_dir, label,
                    extra={"datasets": ids, "seed": args.seed, "n_queries": args.n_queries, "fingerprint": fingerprint,
                           "invariance_ratio": INVARIANCE_RATIO, "discrimination_ratio": DISCRIMINATION_RATIO})
     load, (model_factory, _) = make_loader(locked), factories("tabpfn", fingerprint)
@@ -158,7 +170,7 @@ def main(argv=None):
     result["summary"] = {s: statuses.count(s) for s in ("invariant", "NOT invariant", "UNTESTED")}
     print(f"invariant {result['summary']['invariant']}/{len(statuses)}, NOT invariant "
           f"{result['summary']['NOT invariant']}, UNTESTED {result['summary']['UNTESTED']}")
-    path = os.path.join(C.RESULTS_DIR, f"{label}.json")
+    path = os.path.join(out_dir, f"{label}.json")
     with open(path, "w") as f:
         json.dump(result, f, indent=2)
     print(f"-> {path}")
