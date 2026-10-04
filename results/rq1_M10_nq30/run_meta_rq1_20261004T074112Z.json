@@ -1,0 +1,101 @@
+{
+  "label": "rq1_20261004T074112Z",
+  "utc": "2026-10-04T07:41:12+00:00",
+  "argv": [
+    "<repo>/scripts/run_rq1.py",
+    "--max-minutes",
+    "30"
+  ],
+  "git": {
+    "commit": "46c99839f60808a568f67f722229746dd010c32f",
+    "branch": "m1-foundation",
+    "tree": "clean"
+  },
+  "code": {
+    "code_sha256": "07032a250c5edbab9e68523cd5ec580f450a494750fc9e17891cb93c00db2a5f",
+    "n_files": 50
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "~/.cache/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
+  },
+  "libraries": {
+    "python": "3.13.15",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "unknown",
+    "torch": "2.11.0+cu130"
+  },
+  "gpu": {
+    "cuda": true,
+    "device": "Tesla T4"
+  },
+  "machine": {
+    "node": "ff04e1f406b6",
+    "platform": "Linux-6.6.122+-x86_64-with-glibc2.39",
+    "machine": "x86_64",
+    "processor": "x86_64"
+  },
+  "data": {},
+  "extra": {
+    "argv": [
+      "<repo>/scripts/run_rq1.py",
+      "--max-minutes",
+      "30"
+    ],
+    "planned_chunks": 156,
+    "datasets": [
+      15,
+      37,
+      1480,
+      1464,
+      1510,
+      38,
+      29,
+      31,
+      46938
+    ],
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "rq1_root": "results/rq1_M10_nq30",
+    "reportable": true
+  },
+  "paths_redacted": 3
+}
