@@ -1,0 +1,339 @@
+{
+  "thresholds": {
+    "alpha": 0.05,
+    "share_min": 0.5,
+    "q_min": 0.8,
+    "e_max": 0.5
+  },
+  "H1": {
+    "conditions": [
+      "size-0.80",
+      "size-0.50",
+      "size-0.25"
+    ],
+    "metric": "instability",
+    "n_blocks": 2,
+    "datasets": [
+      37,
+      1464
+    ],
+    "L": 28.0,
+    "p": 0.027777777777777776,
+    "method": "exact",
+    "datasets_in_order": "2/2",
+    "seeds_in_order": {
+      "37": "3/3",
+      "1464": "3/3"
+    },
+    "p_holm": 0.05555555555555555,
+    "supported": false
+  },
+  "H2": {
+    "conditions": [
+      "size-0.50",
+      "ratio-0.50x",
+      "ratio-0.25x"
+    ],
+    "metric": "instability",
+    "n_blocks": 2,
+    "datasets": [
+      37,
+      1464
+    ],
+    "L": 28.0,
+    "p": 0.027777777777777776,
+    "method": "exact",
+    "datasets_in_order": "2/2",
+    "seeds_in_order": {
+      "37": "2/3",
+      "1464": "2/3"
+    },
+    "p_holm": 0.05555555555555555,
+    "supported": false
+  },
+  "H3": {
+    "cells": {
+      "37/11": 0.9289619375516119,
+      "37/22": 0.975102205556885,
+      "37/33": 0.9750512217543208,
+      "1464/11": 0.891334635312219,
+      "1464/22": 0.82728384676733,
+      "1464/33": 0.9366786420300047
+    },
+    "n_cells": 6,
+    "min": 0.82728384676733,
+    "supported": true
+  },
+  "H4": {
+    "datasets": {
+      "37": {
+        "Q": 1.0080372718965471,
+        "rows": 90,
+        "flip_rate": 0.06666666666666668
+      },
+      "1464": {
+        "Q": 1.0123743232791957,
+        "rows": 90,
+        "flip_rate": 0.037777777777777785
+      }
+    },
+    "supported": true
+  },
+  "H5": {
+    "datasets": {},
+    "separable": []
+  },
+  "robustness": {
+    "H1_one_minus_rho": {
+      "conditions": [
+        "size-0.80",
+        "size-0.50",
+        "size-0.25"
+      ],
+      "metric": "one_minus_rho",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "3/3",
+        "1464": "3/3"
+      }
+    },
+    "H2_one_minus_rho": {
+      "conditions": [
+        "size-0.50",
+        "ratio-0.50x",
+        "ratio-0.25x"
+      ],
+      "metric": "one_minus_rho",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "2/3",
+        "1464": "2/3"
+      }
+    },
+    "H1_kendall_distance": {
+      "conditions": [
+        "size-0.80",
+        "size-0.50",
+        "size-0.25"
+      ],
+      "metric": "kendall_distance",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "3/3",
+        "1464": "3/3"
+      }
+    },
+    "H2_kendall_distance": {
+      "conditions": [
+        "size-0.50",
+        "ratio-0.50x",
+        "ratio-0.25x"
+      ],
+      "metric": "kendall_distance",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "2/3",
+        "1464": "2/3"
+      }
+    },
+    "H1_exact_only": {
+      "conditions": [
+        "size-0.80",
+        "size-0.50",
+        "size-0.25"
+      ],
+      "metric": "instability",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "3/3",
+        "1464": "3/3"
+      }
+    },
+    "H2_exact_only": {
+      "conditions": [
+        "size-0.50",
+        "ratio-0.50x",
+        "ratio-0.25x"
+      ],
+      "metric": "instability",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "2/3",
+        "1464": "2/3"
+      }
+    },
+    "H1_without_inseparable": {
+      "conditions": [
+        "size-0.80",
+        "size-0.50",
+        "size-0.25"
+      ],
+      "metric": "instability",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "3/3",
+        "1464": "3/3"
+      }
+    },
+    "H2_without_inseparable": {
+      "conditions": [
+        "size-0.50",
+        "ratio-0.50x",
+        "ratio-0.25x"
+      ],
+      "metric": "instability",
+      "n_blocks": 2,
+      "datasets": [
+        37,
+        1464
+      ],
+      "L": 28.0,
+      "p": 0.027777777777777776,
+      "method": "exact",
+      "datasets_in_order": "2/2",
+      "seeds_in_order": {
+        "37": "2/3",
+        "1464": "2/3"
+      }
+    }
+  },
+  "H6": {
+    "cells": {
+      "37/11": {
+        "W_reference": 0.7279206349206347,
+        "W_bootstrap": 0.7708730158730159,
+        "W_largest": 0.8573174603174604,
+        "between": true
+      },
+      "37/22": {
+        "W_reference": 0.734063492063492,
+        "W_bootstrap": 0.7645238095238097,
+        "W_largest": 0.8469523809523809,
+        "between": true
+      },
+      "37/33": {
+        "W_reference": 0.7191269841269841,
+        "W_bootstrap": 0.7373174603174603,
+        "W_largest": 0.8540634920634921,
+        "between": true
+      },
+      "1464/11": {
+        "W_reference": 0.722,
+        "W_bootstrap": 0.7406666666666667,
+        "W_largest": 0.908,
+        "between": true
+      },
+      "1464/22": {
+        "W_reference": 0.6356666666666667,
+        "W_bootstrap": 0.6803333333333333,
+        "W_largest": 0.8023333333333333,
+        "between": true
+      },
+      "1464/33": {
+        "W_reference": 0.7803333333333333,
+        "W_bootstrap": 0.764,
+        "W_largest": 0.8593333333333334,
+        "between": false
+      }
+    },
+    "between": "5/6"
+  },
+  "L1": {
+    "R_sqrt_law": 1.4641016151377544,
+    "R_variance_law": 2.6666666666666665,
+    "cut": 2.0653841409022107,
+    "eligible": 2,
+    "nearer_sqrt_law": 2,
+    "p": 0.25,
+    "supported": false,
+    "alpha_median": 0.07310467585385175,
+    "alpha_range": [
+      0.06808168907650156,
+      0.07812766263120195
+    ],
+    "datasets": {
+      "37": {
+        "D": [
+          0.2757848324514991,
+          0.21149911816578484,
+          0.13694885361552028
+        ],
+        "eligible": true,
+        "R": 0.8623136976579129,
+        "alpha": 0.06808168907650156,
+        "nearer_sqrt_law": true
+      },
+      "1464": {
+        "D": [
+          0.25983539094650204,
+          0.18395061728395062,
+          0.09703703703703703
+        ],
+        "eligible": true,
+        "R": 0.8731060606060602,
+        "alpha": 0.07812766263120195,
+        "nearer_sqrt_law": true
+      }
+    },
+    "bootstrap_over_reference": {
+      "37": 0.9268262174783185,
+      "1464": 0.9373601789709173
+    }
+  }
+}
