@@ -204,9 +204,12 @@ RQ1_BOOTSTRAP_DATASETS = (37, 1464)
 # Where the RQ1 campaign writes: the reportable tree (supervisor, 2026-09-30). A probe run of the
 # same plan (run_rq1 --probe) and any stand-in model write to the probe tree instead.
 RQ1_RESULTS_DIR = "results"
-# The measurement machine of this project: the GPU of its first experimental runs (Colab). A run
-# into the reportable tree on another GPU is refused, since its chunk timings would not compare.
-RQ1_MEASUREMENT_GPU = "Tesla T4"
+# The measurement machine of this project: the supervisor's Windows PC (decided 2026-10-07). Its
+# GPU name, exactly as torch.cuda.get_device_name(0) reports it on that machine, goes here; until
+# it does, every run into the reportable tree is refused. The Colab Tesla T4 runs before that date
+# are preliminary and live in results-probe/colab-t4/. A run on any other GPU is refused, so one
+# campaign never mixes machines.
+RQ1_MEASUREMENT_GPU = ""
 
 # ---- W-Araucana weights: permutation importance from one batched predict call ----
 # Same values as sklearn.inspection.permutation_importance (src/batched_permutation.py and its

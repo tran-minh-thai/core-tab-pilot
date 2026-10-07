@@ -155,7 +155,7 @@ def _path_placeholders():
     root = _git("rev-parse", "--show-toplevel") or os.path.abspath(os.curdir)
     home = os.path.expanduser("~")
     places = [(os.path.abspath(root), "<repo>")]
-    if home and home not in (os.sep, "/"):
+    if home and os.path.dirname(home) != home:                  # not a filesystem root
         places.append((home, "~"))
     return places
 

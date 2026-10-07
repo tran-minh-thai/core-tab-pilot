@@ -1,9 +1,11 @@
 # results/ - reportable numbers
 
 Numbers that may appear in the thesis and its article, produced on the project's measurement
-machine: a Colab GPU `Tesla T4` (`config.RQ1_MEASUREMENT_GPU`), the GPU of the project's first
-experimental runs. `scripts/run_rq1.py` refuses to write here from any other GPU, and a stand-in
-model or a `--probe` run always writes to `results-probe/` instead.
+machine: the supervisor's Windows PC, whose GPU name is declared in `config.RQ1_MEASUREMENT_GPU`
+(decided 2026-10-07). Until that name is declared every run into this tree is refused.
+`scripts/run_rq1.py` and the other reportable runners refuse to write here from any other GPU, and
+a stand-in model or a `--probe` run always writes to `results-probe/` instead. The earlier Colab
+Tesla T4 runs are preliminary and live in `results-probe/colab-t4/`.
 
 - `rq1_M<M>_nq<queries>/` - the RQ1 campaign: one JSONL file and one `.done.json` per chunk
   (dataset, seed, condition). Each `.done.json` records the checksums of its file, of the dataset

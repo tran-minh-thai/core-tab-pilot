@@ -36,6 +36,11 @@ def root_dir(M: int, n_queries: int, model: str, probe: bool = False, fingerprin
 
 def check_measurement_gpu(gpu: str) -> None:
     """A run into the reportable tree must be on the project's measurement GPU."""
+    if not C.RQ1_MEASUREMENT_GPU:
+        raise SystemExit("no measurement GPU is declared yet (config.RQ1_MEASUREMENT_GPU is empty), so "
+                         f"nothing may be written to the reportable tree; this machine has "
+                         f"{repr(gpu) if gpu else 'no CUDA GPU'}. Pass --probe for a run that does not "
+                         f"count (it writes to {C.RESULTS_DIR}/)")
     if gpu != C.RQ1_MEASUREMENT_GPU:
         found = repr(gpu) if gpu else "no CUDA GPU"
         raise SystemExit(f"the reportable RQ1 campaign runs on the measurement GPU {C.RQ1_MEASUREMENT_GPU!r}; "

@@ -167,6 +167,37 @@ class Stop(Exception):
     """A pre-declared stop rule fired: report the message and push nothing."""
 
 
+ES_CONTINUOUS, ES_SYSTEM_REQUIRED = 0x80000000, 0x00000001
+WINDOWS_CHECKLIST = ("This Windows machine is kept awake while the rounds run. Before a long run, also: "
+                     "pause Windows Update for the whole campaign (a restart loses the current go "
+                     "without any message), choose a high-performance power plan, and keep the machine "
+                     "plugged in.")
+
+
+class keep_awake:
+    """On Windows, keep the system from sleeping while the rounds run, and let it sleep again
+    afterwards (SetThreadExecutionState); elsewhere, do nothing. A sleep halfway through a go
+    loses that go silently, so this lives in the runner, not in the instructions."""
+
+    def __init__(self, kernel=None):
+        if kernel is None and sys.platform == "win32":
+            import ctypes
+            kernel = ctypes.windll.kernel32
+        self.kernel = kernel
+
+    def __enter__(self) -> bool:
+        if self.kernel is None:
+            return False
+        if not self.kernel.SetThreadExecutionState(ES_CONTINUOUS | ES_SYSTEM_REQUIRED):
+            raise Stop("could not keep this Windows machine awake (SetThreadExecutionState returned 0)")
+        return True
+
+    def __exit__(self, *exc) -> bool:
+        if self.kernel is not None:
+            self.kernel.SetThreadExecutionState(ES_CONTINUOUS)
+        return False
+
+
 def check_batch_independence(path: str = BATCH_FILE, tol: float = BATCH_TOL) -> str:
     """Exact batched SHAP is valid only if TabPFN scores each row independently of the batch."""
     if not os.path.exists(path):
@@ -374,7 +405,10 @@ def main(argv=None):
 
     done = []
     running = None                                           # the round whose commands have started
+    awake = keep_awake()
     try:
+        if awake.__enter__():
+            print(WINDOWS_CHECKLIST, flush=True)
         if not (3, 12) <= sys.version_info[:2] <= (3, 14):
             raise Stop(f"Python {sys.version.split()[0]} is not supported (need 3.12 to 3.14)")
         allowed = sorted({d for name in args.rounds for d in ROUNDS[name]["results"]})
@@ -461,6 +495,8 @@ def main(argv=None):
         print(f"{_before_stop(done)}STOP: {reason}\nNo further round was run. Send the output "
               f"above to the supervisor.", flush=True)
         return 3
+    finally:
+        awake.__exit__(None, None, None)
 
 
 def _save_quietly(running: str | None, reason: str, args) -> None:

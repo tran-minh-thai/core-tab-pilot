@@ -262,7 +262,7 @@ def test_a_stopped_round_saves_its_files_and_keeps_published_ones(tmp_path, monk
     assert "SAVED the files of the stopped round" in out
     saved = [p for p in (runner / "results-probe" / "stopped").iterdir()]
     assert len(saved) == 1 and saved[0].name.startswith("r1-")
-    names = sorted(str(p.relative_to(saved[0])) for p in saved[0].rglob("*") if p.is_file())
+    names = sorted(p.relative_to(saved[0]).as_posix() for p in saved[0].rglob("*") if p.is_file())
     assert names == ["STOP.txt", "new.json", "old.json", "run_meta_r1.json", "sub/deep.json"]
     assert (saved[0] / "old.json").read_text() == "overwritten"
     assert "rule fired" in (saved[0] / "STOP.txt").read_text()
@@ -404,3 +404,55 @@ def test_the_ablation_and_evidence_rounds():
     assert "--no-fingerprint" in ab and ab[ab.index("--marker") + 1] == "ABLATION"
     assert ROUNDS["m2-resampling-check-nofp"]["manifest"] == \
         f"{C.RQ1_RESULTS_DIR}/run_meta_{RC2.out_label(fingerprint=False)}.json"
+
+
+class _FakeKernel:
+    """Stands in for ctypes.windll.kernel32: records each SetThreadExecutionState call."""
+
+    def __init__(self, result=1):
+        self.calls, self.result = [], result
+
+    def SetThreadExecutionState(self, flags):
+        self.calls.append(flags)
+        return self.result
+
+
+def test_keep_awake_holds_the_system_and_releases_it():
+    import scripts.run_round as RR
+    k = _FakeKernel()
+    with RR.keep_awake(k) as awake:
+        assert awake and k.calls == [RR.ES_CONTINUOUS | RR.ES_SYSTEM_REQUIRED]
+    assert k.calls == [RR.ES_CONTINUOUS | RR.ES_SYSTEM_REQUIRED, RR.ES_CONTINUOUS]
+    assert (RR.ES_CONTINUOUS, RR.ES_SYSTEM_REQUIRED) == (0x80000000, 0x00000001)   # the documented values
+
+
+def test_keep_awake_stops_when_windows_refuses():
+    import scripts.run_round as RR
+    with pytest.raises(Stop, match="could not keep this Windows machine awake"):
+        with RR.keep_awake(_FakeKernel(result=0)):
+            pass
+
+
+def test_keep_awake_does_nothing_off_windows(monkeypatch):
+    import scripts.run_round as RR
+    monkeypatch.setattr(RR.sys, "platform", "darwin")
+    with RR.keep_awake() as awake:
+        assert awake is False
+
+
+@pytest.mark.parametrize("result", [1, 0])
+def test_main_releases_the_machine_on_every_way_out(tmp_path, monkeypatch, capsys, result):
+    import scripts.run_round as RR
+    run, runner, dev = _two_clones(tmp_path)
+    _fake_rounds(monkeypatch, RR)
+    monkeypatch.setattr(RR, "gpu_name", lambda: "")                  # stops before any round
+    k = _FakeKernel(result)
+    real = RR.keep_awake
+    monkeypatch.setattr(RR, "keep_awake", lambda: real(k))
+    monkeypatch.chdir(runner)
+    assert RR.main(["r1"]) == 2
+    out = capsys.readouterr().out
+    assert k.calls[0] == RR.ES_CONTINUOUS | RR.ES_SYSTEM_REQUIRED
+    assert k.calls[-1] == RR.ES_CONTINUOUS and len(k.calls) == 2     # released once, after the stop
+    assert (RR.WINDOWS_CHECKLIST in out) == bool(result)
+    assert ("could not keep this Windows machine awake" in out) == (not result)

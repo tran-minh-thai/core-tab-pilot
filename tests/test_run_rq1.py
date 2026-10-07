@@ -50,23 +50,38 @@ def test_only_the_tabpfn_campaign_writes_to_the_reportable_tree(model, probe, ba
     assert Path(root).parts[0] == base and root.endswith("rq1_M10_nq30" + ("" if model == "tabpfn" else "_sklearn"))
 
 
-@pytest.mark.parametrize("gpu, ok", [("Tesla T4", True), ("NVIDIA A100-SXM4-40GB", False), ("NVIDIA L4", False), ("", False)])
-def test_measurement_gpu_check(gpu, ok):
+PC_GPU = "NVIDIA GeForce RTX 5060 Ti"                   # a declared name, for the tests only
+
+
+@pytest.mark.parametrize("gpu, ok", [(PC_GPU, True), ("Tesla T4", False), ("NVIDIA A100-SXM4-40GB", False),
+                                     ("NVIDIA L4", False), ("", False)])
+def test_measurement_gpu_check(gpu, ok, monkeypatch):
     from scripts.run_rq1 import check_measurement_gpu
+    monkeypatch.setattr(C, "RQ1_MEASUREMENT_GPU", PC_GPU)
     if ok:
         check_measurement_gpu(gpu)
     else:
-        with pytest.raises(SystemExit, match="measurement GPU 'Tesla T4'"):
+        with pytest.raises(SystemExit, match=f"measurement GPU '{PC_GPU}'"):
             check_measurement_gpu(gpu)
 
 
+@pytest.mark.parametrize("gpu", [PC_GPU, "Tesla T4", ""])
+def test_no_gpu_passes_while_none_is_declared(gpu, monkeypatch):
+    from scripts.run_rq1 import check_measurement_gpu
+    monkeypatch.setattr(C, "RQ1_MEASUREMENT_GPU", "")
+    with pytest.raises(SystemExit, match="no measurement GPU is declared yet"):
+        check_measurement_gpu(gpu)
 
-@pytest.mark.parametrize("argv, gpu, expect_stop, reportable", [
-    ([], "", True, True), ([], "NVIDIA L4", True, True), ([], "Tesla T4", False, True),
-    (["--probe"], "", False, False), (["--model", "sklearn"], "", False, False)])
-def test_main_checks_the_gpu_before_writing_to_the_reportable_tree(tmp_path, monkeypatch, argv, gpu,
+
+
+@pytest.mark.parametrize("argv, declared, gpu, expect_stop, reportable", [
+    ([], PC_GPU, "", True, True), ([], PC_GPU, "NVIDIA L4", True, True), ([], PC_GPU, "Tesla T4", True, True),
+    ([], PC_GPU, PC_GPU, False, True), ([], "", PC_GPU, True, True),
+    (["--probe"], "", "", False, False), (["--model", "sklearn"], "", "", False, False)])
+def test_main_checks_the_gpu_before_writing_to_the_reportable_tree(tmp_path, monkeypatch, argv, declared, gpu,
                                                                      expect_stop, reportable):
     import scripts.run_rq1 as RQ
+    monkeypatch.setattr(C, "RQ1_MEASUREMENT_GPU", declared)
     monkeypatch.setattr(C, "RQ1_RESULTS_DIR", str(tmp_path / "results"))
     monkeypatch.setattr(C, "RESULTS_DIR", str(tmp_path / "results-probe"))
     monkeypatch.setattr(RQ, "current_gpu", lambda: gpu)
