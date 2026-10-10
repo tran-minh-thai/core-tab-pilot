@@ -205,11 +205,12 @@ RQ1_BOOTSTRAP_DATASETS = (37, 1464)
 # same plan (run_rq1 --probe) and any stand-in model write to the probe tree instead.
 RQ1_RESULTS_DIR = "results"
 # The measurement machine of this project: the supervisor's Windows PC (decided 2026-10-07). Its
-# GPU name, exactly as torch.cuda.get_device_name(0) reports it on that machine, goes here; until
-# it does, every run into the reportable tree is refused. The Colab Tesla T4 runs before that date
-# are preliminary and live in results-probe/colab-t4/. A run on any other GPU is refused, so one
-# campaign never mixes machines.
-RQ1_MEASUREMENT_GPU = ""
+# environment is copied here from the MEASUREMENT_MACHINE.json that `python -m tools.machine_info
+# --write` writes on it (fields: gpu, torch, cuda, python, nvidia_driver). Until then the dict is
+# empty and every run into the reportable tree is refused; afterwards a run on a machine that
+# differs in any field is refused, so one campaign never mixes machines or environments. The
+# Colab Tesla T4 runs before 2026-10-07 are preliminary and live in results-probe/colab-t4/.
+MEASUREMENT_ENV: dict = {}
 
 # ---- W-Araucana weights: permutation importance from one batched predict call ----
 # Same values as sklearn.inspection.permutation_importance (src/batched_permutation.py and its

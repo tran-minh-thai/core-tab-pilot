@@ -1,5 +1,7 @@
 """The RQ1 command reserves COMPLETE for the full plan (the round runner skips a completed round)."""
 from __future__ import annotations
+import re
+
 import pytest
 
 import config as C
@@ -57,7 +59,7 @@ PC_GPU = "NVIDIA GeForce RTX 5060 Ti"                   # a declared name, for t
                                      ("NVIDIA L4", False), ("", False)])
 def test_measurement_gpu_check(gpu, ok, monkeypatch):
     from scripts.run_rq1 import check_measurement_gpu
-    monkeypatch.setattr(C, "RQ1_MEASUREMENT_GPU", PC_GPU)
+    monkeypatch.setattr(C, "MEASUREMENT_ENV", {"gpu": PC_GPU})
     if ok:
         check_measurement_gpu(gpu)
     else:
@@ -68,10 +70,33 @@ def test_measurement_gpu_check(gpu, ok, monkeypatch):
 @pytest.mark.parametrize("gpu", [PC_GPU, "Tesla T4", ""])
 def test_no_gpu_passes_while_none_is_declared(gpu, monkeypatch):
     from scripts.run_rq1 import check_measurement_gpu
-    monkeypatch.setattr(C, "RQ1_MEASUREMENT_GPU", "")
-    with pytest.raises(SystemExit, match="no measurement GPU is declared yet"):
+    monkeypatch.setattr(C, "MEASUREMENT_ENV", {})
+    with pytest.raises(SystemExit, match="no measurement machine is declared yet"):
         check_measurement_gpu(gpu)
 
+
+
+LOCKED = {"gpu": PC_GPU, "torch": "2.14.0+cu130", "cuda": "13.0", "python": "3.13.7", "nvidia_driver": "581.15"}
+
+
+def test_the_locked_environment_passes_only_when_every_field_matches(monkeypatch):
+    from scripts.run_rq1 import check_measurement_gpu
+    monkeypatch.setattr(C, "MEASUREMENT_ENV", dict(LOCKED))
+    here = {k: v for k, v in LOCKED.items() if k != "gpu"}
+    check_measurement_gpu(PC_GPU, env=here)
+    for key, other in [("torch", "2.11.0+cu130"), ("cuda", "12.8"), ("python", "3.13.8"), ("nvidia_driver", "590.1"),
+                       ("torch", None)]:
+        with pytest.raises(SystemExit, match=re.escape(f"{key} is {other!r} here, locked {LOCKED[key]!r}")):
+            check_measurement_gpu(PC_GPU, env={**here, key: other})
+
+
+def test_the_environment_is_read_from_the_machine_when_not_given(monkeypatch):
+    import tools.machine_info as MI
+    from scripts.run_rq1 import check_measurement_gpu
+    monkeypatch.setattr(C, "MEASUREMENT_ENV", dict(LOCKED))
+    monkeypatch.setattr(MI, "current_env", lambda errors=None: {**LOCKED, "torch": "2.11.0+cu130"})
+    with pytest.raises(SystemExit, match="torch is '2.11.0\\+cu130' here"):
+        check_measurement_gpu(PC_GPU)
 
 
 @pytest.mark.parametrize("argv, declared, gpu, expect_stop, reportable", [
@@ -81,7 +106,7 @@ def test_no_gpu_passes_while_none_is_declared(gpu, monkeypatch):
 def test_main_checks_the_gpu_before_writing_to_the_reportable_tree(tmp_path, monkeypatch, argv, declared, gpu,
                                                                      expect_stop, reportable):
     import scripts.run_rq1 as RQ
-    monkeypatch.setattr(C, "RQ1_MEASUREMENT_GPU", declared)
+    monkeypatch.setattr(C, "MEASUREMENT_ENV", {"gpu": declared} if declared else {})
     monkeypatch.setattr(C, "RQ1_RESULTS_DIR", str(tmp_path / "results"))
     monkeypatch.setattr(C, "RESULTS_DIR", str(tmp_path / "results-probe"))
     monkeypatch.setattr(RQ, "current_gpu", lambda: gpu)

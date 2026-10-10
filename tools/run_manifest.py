@@ -128,6 +128,14 @@ def gpu_info():
         return {"cuda": None, "device": None}
 
 
+def _environment():
+    """The fields the measurement environment locks, as this machine has them."""
+    from tools.machine_info import current_env
+    errors = []
+    env = current_env(errors)
+    return {**env, "unreadable": errors}
+
+
 def redact_paths(obj, places):
     """Replace every occurrence of the given directories in the strings of obj (nested dicts and
     lists) by placeholders, the most specific first, e.g. the repository root by '<repo>' and the
@@ -192,6 +200,7 @@ def write_manifest(out_dir, label, data_files=(), extra=None, require_clean=Fals
         "tabpfn_weights": tabpfn_weights(),
         "libraries": library_versions(),
         "gpu": gpu_info(),
+        "environment": _environment(),
         "machine": {"node": platform.node(), "platform": platform.platform(),
                     "machine": platform.machine(), "processor": platform.processor()},
         "data": {fp: (sha256(fp) if os.path.exists(fp) else None) for fp in data_files},

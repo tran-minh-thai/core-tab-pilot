@@ -34,18 +34,29 @@ def root_dir(M: int, n_queries: int, model: str, probe: bool = False, fingerprin
                         + ("" if fingerprint else "_nofp"))
 
 
-def check_measurement_gpu(gpu: str) -> None:
-    """A run into the reportable tree must be on the project's measurement GPU."""
-    if not C.RQ1_MEASUREMENT_GPU:
-        raise SystemExit("no measurement GPU is declared yet (config.RQ1_MEASUREMENT_GPU is empty), so "
-                         f"nothing may be written to the reportable tree; this machine has "
-                         f"{repr(gpu) if gpu else 'no CUDA GPU'}. Pass --probe for a run that does not "
-                         f"count (it writes to {C.RESULTS_DIR}/)")
-    if gpu != C.RQ1_MEASUREMENT_GPU:
-        found = repr(gpu) if gpu else "no CUDA GPU"
-        raise SystemExit(f"the reportable RQ1 campaign runs on the measurement GPU {C.RQ1_MEASUREMENT_GPU!r}; "
+def check_measurement_gpu(gpu: str, env: dict | None = None) -> None:
+    """A run into the reportable tree must be on the project's measurement machine, in its locked
+    environment (config.MEASUREMENT_ENV, copied from the MEASUREMENT_MACHINE.json it wrote)."""
+    locked = C.MEASUREMENT_ENV
+    found = repr(gpu) if gpu else "no CUDA GPU"
+    if not locked.get("gpu"):
+        raise SystemExit("no measurement machine is declared yet (config.MEASUREMENT_ENV is empty: no "
+                         "measurement GPU, no locked versions), so "
+                         f"nothing may be written to the reportable tree; this machine has {found}. "
+                         f"Pass --probe for a run that does not count (it writes to {C.RESULTS_DIR}/)")
+    if gpu != locked["gpu"]:
+        raise SystemExit(f"the reportable campaign runs on the measurement GPU {locked['gpu']!r}; "
                          f"this machine has {found}. Pass --probe for a run that does not count "
                          f"(it writes to {C.RESULTS_DIR}/)")
+    if env is None:
+        from tools.machine_info import current_env
+        env = current_env()
+    diffs = [f"{k} is {env.get(k)!r} here, locked {v!r}" for k, v in locked.items()
+             if k != "gpu" and env.get(k) != v]
+    if diffs:
+        raise SystemExit("this machine differs from the locked measurement environment "
+                         "(config.MEASUREMENT_ENV): " + "; ".join(diffs) + ". Install the locked "
+                         "versions; a deliberate change of environment is recorded before any run")
 
 
 def current_gpu() -> str:

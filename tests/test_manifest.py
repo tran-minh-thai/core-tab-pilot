@@ -62,3 +62,12 @@ def test_redaction_counts_and_prefers_the_most_specific_path():
     assert got == {"a": "<repo>/x", "b": ["~/y", "<repo>"], "c": 3} and n == 3
     assert RM.redact_paths({"w": "C:\\Users\\me\\repo\\s.py"}, [("C:\\Users\\me\\repo", "<repo>")])[0]["w"] \
         == "<repo>\\s.py"
+
+
+def test_every_manifest_records_the_locked_environment_fields(tmp_path):
+    import json
+    import tools.machine_info as MI
+    fp = RM.write_manifest(str(tmp_path), "env")
+    env = json.load(open(fp))["environment"]
+    assert set(MI.LOCKED) <= set(env) and isinstance(env["unreadable"], list)
+    assert env["python"] and (env["nvidia_driver"] is not None or any("nvidia-smi" in e for e in env["unreadable"]))

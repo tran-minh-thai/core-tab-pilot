@@ -202,8 +202,8 @@ def test_main_writes_the_reportable_tree_on_the_measurement_gpu(tmp_path, monkey
     fake = {37: ("diabetes", *_data()[1][1:]), 1464: ("blood", *_data()[2][1:])}
     monkeypatch.setattr(RQ, "make_loader", lambda locked: _loader(fake)[1])
     monkeypatch.setattr(RQ, "factories", lambda model, fingerprint=True: (_model(), None))      # no TabPFN fit here
-    monkeypatch.setattr(C, "RQ1_MEASUREMENT_GPU", "NVIDIA GeForce RTX 5060 Ti")       # a declared name, for the test
-    monkeypatch.setattr(RQ, "current_gpu", lambda: C.RQ1_MEASUREMENT_GPU)
+    monkeypatch.setattr(C, "MEASUREMENT_ENV", {"gpu": "NVIDIA GeForce RTX 5060 Ti"})   # declared, for the test
+    monkeypatch.setattr(RQ, "current_gpu", lambda: C.MEASUREMENT_ENV["gpu"])
     monkeypatch.setattr(RC, "SEEDS", [11]); monkeypatch.setattr(RC, "N_QUERIES", 3); monkeypatch.setattr(RC, "M_CONTEXTS", 2)
     monkeypatch.setattr(C, "RESULTS_DIR", str(tmp_path / "probe")); monkeypatch.setattr(C, "RQ1_RESULTS_DIR", str(tmp_path / "rep"))
     RC.main([])

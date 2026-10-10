@@ -76,4 +76,4 @@ def test_the_scans_catch_each_form_and_spare_the_portable_ones() -> None:
     assert not offending_lines("names = sorted(p.relative_to(root).as_posix() for p in files)")
     assert not offending_lines("@pytest.mark.parametrize('p', FILES, ids=lambda p: str(p.relative_to(ROOT)))")
     assert not offending_lines("# str(p.relative_to(root)) is what broke on Windows")
-    assert non_ascii("Đ".encode()) == 2 and non_ascii("—".encode()) == 3 and non_ascii(b"plain") == 0
+    assert non_ascii("\u0110".encode()) == 2 and non_ascii("\u2014".encode()) == 3 and non_ascii(b"plain") == 0
