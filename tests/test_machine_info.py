@@ -54,3 +54,13 @@ def test_write_refuses_to_replace_another_machine(tmp_path):
             MI.write(other, p)
     MI.write(_desc(host="colab"), p, replace=True)
     assert json.loads(p.read_text())["hostname"] == "colab"
+
+
+def test_config_lock_matches_the_recorded_measurement_machine():
+    """config.MEASUREMENT_ENV must be exactly the 'locked' block of MEASUREMENT_MACHINE.json."""
+    import json
+    import config
+    from tools import machine_info
+    recorded = json.loads(machine_info.OUT.read_text())
+    assert set(config.MEASUREMENT_ENV) == set(machine_info.LOCKED)
+    assert config.MEASUREMENT_ENV == {k: recorded["locked"][k] for k in machine_info.LOCKED}

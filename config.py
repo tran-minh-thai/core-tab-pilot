@@ -210,7 +210,15 @@ RQ1_RESULTS_DIR = "results"
 # empty and every run into the reportable tree is refused; afterwards a run on a machine that
 # differs in any field is refused, so one campaign never mixes machines or environments. The
 # Colab Tesla T4 runs before 2026-10-07 are preliminary and live in results-probe/colab-t4/.
-MEASUREMENT_ENV: dict = {}
+# Copied on 2026-11-17 from MEASUREMENT_MACHINE.json (host PC-THAI, written 2026-11-16T23:33 UTC);
+# tests/test_machine_info.py checks that the two agree.
+MEASUREMENT_ENV: dict = {
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "python": "3.14.7",
+    "nvidia_driver": "616.92",
+}
 
 # ---- W-Araucana weights: permutation importance from one batched predict call ----
 # Same values as sklearn.inspection.permutation_importance (src/batched_permutation.py and its
