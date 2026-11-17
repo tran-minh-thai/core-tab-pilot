@@ -30,8 +30,10 @@ def root_dir(M: int, n_queries: int, model: str, probe: bool = False, fingerprin
     """The campaign writes into the reportable tree; a probe run, or any stand-in model, into the
     probe tree, whatever it is asked. A run without TabPFN's fingerprint column has its own root."""
     base = C.RQ1_RESULTS_DIR if (model == "tabpfn" and not probe) else C.RESULTS_DIR
-    return os.path.join(base, f"rq1_M{M}_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}")
-                        + ("" if fingerprint else "_nofp"))
+    # '/' on every operating system: the root is compared with the round's result directories
+    # and written into the completion file, so it must not depend on os.sep.
+    return (f"{base}/rq1_M{M}_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}")
+            + ("" if fingerprint else "_nofp"))
 
 
 def check_measurement_gpu(gpu: str, env: dict | None = None) -> None:

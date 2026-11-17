@@ -29,7 +29,9 @@ from scripts.run_rq1 import LOCK, check_measurement_gpu, current_gpu, factories,
 
 def root_dir(n_queries: int, model: str, probe: bool = False) -> str:
     base = C.RQ2_RESULTS_DIR if (model == "tabpfn" and not probe) else C.RESULTS_DIR
-    return os.path.join(base, f"rq2_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}"))
+    # '/' on every operating system: the root is compared with the round's result directories
+    # and written into the completion file, so it must not depend on os.sep.
+    return f"{base}/rq2_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}")
 
 
 def settings(n_context: int) -> dict:

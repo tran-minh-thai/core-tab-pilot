@@ -61,7 +61,7 @@ def test_redaction_counts_and_prefers_the_most_specific_path():
     got, n = RM.redact_paths(obj, [("/h/u/repo", "<repo>"), ("/h/u", "~")])
     assert got == {"a": "<repo>/x", "b": ["~/y", "<repo>"], "c": 3} and n == 3
     assert RM.redact_paths({"w": "C:\\Users\\me\\repo\\s.py"}, [("C:\\Users\\me\\repo", "<repo>")])[0]["w"] \
-        == "<repo>\\s.py"
+        == "<repo>/s.py"                                  # was '<repo>\\s.py' until 2026-11-17
 
 
 def test_every_manifest_records_the_locked_environment_fields(tmp_path):
@@ -71,3 +71,22 @@ def test_every_manifest_records_the_locked_environment_fields(tmp_path):
     env = json.load(open(fp))["environment"]
     assert set(MI.LOCKED) <= set(env) and isinstance(env["unreadable"], list)
     assert env["python"] and (env["nvidia_driver"] is not None or any("nvidia-smi" in e for e in env["unreadable"]))
+
+
+def test_a_redacted_windows_path_keeps_no_backslash():
+    """On Windows the repository root is 'D:\\work\\repo': once replaced, the rest of the path
+    must use '/' too, or a manifest written there differs from one written on macOS."""
+    out, n = RM.redact_paths({"argv": ["D:\\work\\repo\\scripts\\run_rq1.py", "--probe"],
+                              "other": "a\\b"}, [("D:\\work\\repo", "<repo>")])
+    assert n == 1 and out["argv"] == ["<repo>/scripts/run_rq1.py", "--probe"]
+    assert out["other"] == "a\\b"                       # a string without a machine path is left alone
+
+
+def test_result_roots_use_slashes_on_every_system(monkeypatch):
+    import scripts.run_rq1 as R1
+    import scripts.run_rq2 as R2
+    import ntpath
+    monkeypatch.setattr(os.path, "join", ntpath.join)   # what os.path.join does on Windows
+    for root in (R1.root_dir(10, 20, "tabpfn"), R1.root_dir(10, 20, "sklearn", fingerprint=False),
+                 R2.root_dir(30, "tabpfn"), R2.root_dir(30, "sklearn")):
+        assert "\\" not in root and "/" in root

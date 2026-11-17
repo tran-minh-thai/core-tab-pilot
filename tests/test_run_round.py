@@ -188,7 +188,7 @@ def _two_clones(tmp_path):
             run("config", k, v, cwd=c)
         clones.append(c)
     runner, dev = clones
-    (runner / "src").mkdir(); (runner / "src" / "code.py").write_text("A = 1\n")
+    (runner / "src").mkdir(); (runner / "src" / "code.py").write_bytes(b"A = 1\n")   # bytes: no CRLF on Windows
     run("add", ".", cwd=runner); run("commit", "-q", "-m", "code", cwd=runner)
     run("push", "-q", "-u", "origin", "main", cwd=runner)
     run("pull", "-q", "origin", "main", cwd=dev)

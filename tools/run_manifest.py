@@ -150,11 +150,15 @@ def redact_paths(obj, places):
         if isinstance(o, (list, tuple)):
             return [walk(v) for v in o]
         if isinstance(o, str):
+            hit = False
             for path, placeholder in places:
                 for form in {path, posix_name(path)}:
                     if form and form in o:
                         count += o.count(form)
                         o = o.replace(form, placeholder)
+                        hit = True
+            if hit:                      # the rest of a redacted Windows path: '\\' becomes '/'
+                o = posix_name(o)
         return o
     return walk(obj), count
 
