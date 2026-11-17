@@ -1,0 +1,107 @@
+{
+  "label": "rq1_20261117T105516Z",
+  "utc": "2026-11-17T10:55:16+00:00",
+  "argv": [
+    "<repo>/scripts/run_rq1.py",
+    "--max-minutes",
+    "30"
+  ],
+  "git": {
+    "commit": "544be0c6222a48053881532cc861f40f9ddf91ad",
+    "branch": "m1-foundation",
+    "tree": "clean"
+  },
+  "code": {
+    "code_sha256": "c55aa7796dcad4cda70064c07ee9766559c372c7801abe3bdf2897574dc924fc",
+    "n_files": 51
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "~/AppData/Roaming/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": "ece4d67eadfea42eb0e610df5189bea60cb7f31073d81e9c7a019b76eacf0be3"
+  },
+  "libraries": {
+    "python": "3.14.7",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "unknown",
+    "torch": "2.14.0+cu130"
+  },
+  "gpu": {
+    "cuda": true,
+    "device": "NVIDIA GeForce RTX 5060 Ti"
+  },
+  "environment": {
+    "gpu": "NVIDIA GeForce RTX 5060 Ti",
+    "torch": "2.14.0+cu130",
+    "cuda": "13.0",
+    "python": "3.14.7",
+    "nvidia_driver": "616.92",
+    "unreadable": []
+  },
+  "machine": {
+    "node": "PC-THAI",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "machine": "AMD64",
+    "processor": "AMD64 Family 26 Model 68 Stepping 0, AuthenticAMD"
+  },
+  "data": {},
+  "extra": {
+    "argv": [
+      "<repo>/scripts/run_rq1.py",
+      "--max-minutes",
+      "30"
+    ],
+    "planned_chunks": 120,
+    "datasets": [
+      15,
+      37,
+      1480,
+      1464,
+      29,
+      31,
+      46938
+    ],
+    "seeds": [
+      11,
+      22,
+      33
+    ],
+    "rq1_root": "results/rq1_M10_nq30",
+    "reportable": true
+  },
+  "paths_redacted": 3
+}
