@@ -1,0 +1,34 @@
+{
+  "chunks": 120,
+  "code_sha256": [
+    "c55aa7796dcad4cda70064c07ee9766559c372c7801abe3bdf2897574dc924fc"
+  ],
+  "commits": [
+    "33b329dba67c90dd81377f837d9a94a8885abc39",
+    "3e48073f2005c3a27101cc98e3e57d831699a2c6",
+    "411e1af3ee8973bfb649e6affe6c2d5b85060fb7",
+    "4b8a1bca6c0c0dc7a1a512577e04ed53440cd702",
+    "530cdf48afd09fce03810894dd8e0ded122fc4f8",
+    "54170018184bbbd923c9b7435f4fbfb60ccad9ba",
+    "544be0c6222a48053881532cc861f40f9ddf91ad",
+    "7bd26493fddcd1328be7ab338bc80d4a82f3300c",
+    "819f467c77d32e613e6bc8452d67691fa3674cf9",
+    "938c2a2213d9bed03622fed169687559a59a3249",
+    "a58bec0b7bc5d115a1963e9454dd55cc610b62bb",
+    "bc96dffb09e4af46b568b37a6f2c235b805a2e98",
+    "d499c023a459f24f68323712578fe1d2fee92b61",
+    "f72a2e47ef78493cb5ea6d3d9bf6a38436702e24"
+  ],
+  "levels": {
+    "size": [
+      0.25,
+      0.5,
+      0.8
+    ],
+    "reference": 0.5,
+    "ratio": [
+      0.5,
+      0.25
+    ]
+  }
+}
