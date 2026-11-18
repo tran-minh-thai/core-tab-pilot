@@ -1,0 +1,258 @@
+"""
+Every number the thesis report takes from the measurement campaign, read from the artifacts and
+written as one data file with the source of each value. The report never types a number: a tool
+on the report side turns this file into LaTeX definitions.
+
+Sources (all produced on the measurement machine, or computed from its results):
+  MEASUREMENT_MACHINE.json                                     machine
+  results/*/run_meta_*.json                                    library versions, code hash, commit
+  results/duplication_check_s11.json                           context-variant check (seed 11)
+  results-invariant/rq1_analysis/results_rq1_M10_nq30/          RQ1 summary, hypotheses, pairs
+  results-invariant/rq2_analysis/results_rq2_nq30/              RQ2 summary, hypotheses, transfer
+  results-invariant/margin_certificate/results_rq1_M10_nq30/    sign and finite-sample certificates
+
+    python -m scripts.report_numbers
+
+Writes results-invariant/report_numbers/numbers.json: {"values": {key: {"value", "source"}},
+"provenance": {...}}. Exits non-zero when a source is missing, the campaign mixes code hashes or
+library versions, or a value it needs is absent.
+"""
+from __future__ import annotations
+import argparse
+import csv
+import glob
+import json
+import math
+import os
+import sys
+
+import numpy as np
+
+from tools.run_manifest import code_hash, git_state
+
+DATASETS = {15: "bw", 37: "dia", 1480: "ilpd", 1464: "blood", 29: "ca", 31: "cg", 46938: "cust"}
+RQ1 = "results-invariant/rq1_analysis/results_rq1_M10_nq30"
+RQ2 = "results-invariant/rq2_analysis/results_rq2_nq30"
+MC = "results-invariant/margin_certificate/results_rq1_M10_nq30/summary.json"
+DUP = "results/duplication_check_s11.json"
+OUT = "results-invariant/report_numbers/numbers.json"
+SIZE = {"size-0.25": "f025", "size-0.50": "f050", "size-0.80": "f080", "ratio-0.50x": "r050", "ratio-0.25x": "r025"}
+
+
+class Missing(Exception):
+    pass
+
+
+def _load(path):
+    if not os.path.exists(path):
+        raise Missing(f"{path} does not exist")
+    with open(path, encoding="utf-8") as fh:
+        return json.load(fh) if path.endswith(".json") else list(csv.DictReader(fh))
+
+
+class Book:
+    def __init__(self):
+        self.values = {}
+
+    def put(self, key, value, source):
+        if key in self.values:
+            raise ValueError(f"key {key} written twice")
+        if isinstance(value, float) and not math.isfinite(value):
+            value = None
+        if isinstance(value, (np.floating, np.integer)):
+            value = value.item()
+        self.values[key] = {"value": value, "source": source}
+
+
+def environment(b: Book, root="."):
+    m = _load(os.path.join(root, "MEASUREMENT_MACHINE.json"))
+    src = "MEASUREMENT_MACHINE.json"
+    b.put("env_cpu", m["cpu"], src)
+    b.put("env_cores", f"{m['cpu_physical_cores']}/{m['cpu_logical_threads']}", src)
+    b.put("env_ram_gb", m["ram_gb"], src)
+    b.put("env_gpu", m["gpus"][0]["name"], src)
+    b.put("env_gpu_mem_gb", m["gpus"][0]["memory_gb"], src)
+    b.put("env_os", f"{m['os']['system']} {m['os']['release']} ({m['os']['version']})", src)
+    metas = sorted(glob.glob(os.path.join(root, "results", "rq*", "run_meta_*.json")))
+    if not metas:
+        raise Missing("no run_meta in results/rq*/")
+    libs = {json.dumps(_load(f)["libraries"], sort_keys=True) for f in metas}
+    codes = {_load(f)["code"]["code_sha256"] for f in metas}
+    if len(libs) != 1 or len(codes) != 1:
+        raise ValueError(f"campaign mixes {len(libs)} library sets and {len(codes)} code hashes")
+    lib = json.loads(libs.pop())
+    src = f"results/rq*/run_meta_*.json ({len(metas)} files, identical libraries)"
+    for k in ("python", "torch", "shapiq", "lime", "tabpfn", "numpy", "scipy", "sklearn"):
+        b.put(f"env_{k}", lib[k], src)
+    b.put("env_code_sha", codes.pop()[:12], src)
+    commits = sorted({_load(f)["git"]["commit"] for f in metas})
+    b.put("env_commits", len(commits), src)
+
+
+def a0(b: Book, root="."):
+    d = _load(os.path.join(root, DUP))
+    status = {"invariant": "met", "NOT invariant": "not met", "UNTESTED": "untested"}
+    for did, short in DATASETS.items():
+        v = d["datasets"][str(did)]
+        q = "phi" if v["exact"] else "prob"
+        src = f"{DUP}#datasets/{did}/{q}"
+        for name, key in (("permuted", "perm"), ("doubled", "dbl"), ("half_doubled", "half")):
+            b.put(f"a0_{short}_{key}", v[q]["ratios"][name], src)
+        b.put(f"a0_{short}_status", status[v[q]["status"]], src)
+        b.put(f"a0_{short}_on", q, src)
+    for s in ("invariant", "NOT invariant", "UNTESTED"):
+        b.put(f"a0_count_{s.replace(' ', '_').lower()}", d["summary"][s], f"{DUP}#summary")
+
+
+def rq1(b: Book, root="."):
+    rows = _load(os.path.join(root, RQ1, "summary.csv"))
+    src = f"{RQ1}/summary.csv"
+    for r in rows:
+        did = int(r["dataset_id"])
+        if r["condition"] in SIZE and did in DATASETS:
+            b.put(f"rq1_{DATASETS[did]}_{SIZE[r['condition']]}", float(r["instability_mean"]), src)
+    H = _load(os.path.join(root, RQ1, "hypotheses.json"))
+    hs = f"{RQ1}/hypotheses.json"
+    for h in ("H1", "H2"):
+        b.put(f"{h.lower()}_L", H[h]["L"], hs); b.put(f"{h.lower()}_p", H[h]["p"], hs)
+        b.put(f"{h.lower()}_p_holm", H[h]["p_holm"], hs)
+        b.put(f"{h.lower()}_in_order", H[h]["datasets_in_order"], hs)
+        b.put(f"{h.lower()}_supported", "met" if H[h]["supported"] else "not met", hs)
+        for did, v in H[h]["seeds_in_order"].items():
+            b.put(f"{h.lower()}_seeds_{DATASETS[int(did)]}", v, hs)
+    for name, v in H["robustness"].items():
+        b.put(f"rob_{name.lower()}_p", v["p"], hs); b.put(f"rob_{name.lower()}_in_order", v["datasets_in_order"], hs)
+    b.put("h3_min", H["H3"]["min"], hs); b.put("h3_cells", H["H3"]["n_cells"], hs)
+    b.put("h3_supported", "met" if H["H3"]["supported"] else "not met", hs)
+    for did, short in DATASETS.items():
+        cells = [v for k, v in H["H3"]["cells"].items() if k.split("/")[0] == str(did)]
+        if cells:
+            b.put(f"ctrl_{short}_share", float(np.mean(cells)), hs + "#H3/cells (mean over seeds)")
+        q = H["H4"]["datasets"][str(did)]
+        b.put(f"ctrl_{short}_flip_pct", 100 * q["flip_rate"], hs + "#H4")
+        b.put(f"ctrl_{short}_q", q["Q"], hs + "#H4")
+        if str(did) in H["H5"]["datasets"]:
+            b.put(f"ctrl_{short}_e", H["H5"]["datasets"][str(did)]["E"], hs + "#H5")
+    b.put("h4_supported", "met" if H["H4"]["supported"] else "not met", hs)
+    b.put("h4_min_q", min(v["Q"] for v in H["H4"]["datasets"].values()), hs)
+    b.put("h5_separable", f"{len(H['H5']['separable'])}/{len(H['H5']['datasets'])}", hs)
+    b.put("h6_between", H["H6"]["between"], hs)
+    L = H["L1"]
+    for k in ("R_sqrt_law", "R_variance_law", "cut", "eligible", "nearer_sqrt_law", "p"):
+        b.put(f"l1_{k.lower()}", L[k], hs + "#L1")
+    b.put("l1_supported", "met" if L["supported"] else "not met", hs + "#L1")
+    for did, short in DATASETS.items():
+        v = L["datasets"][str(did)]
+        b.put(f"l1_{short}_R", v["R"], hs + "#L1/datasets")
+        b.put(f"l1_{short}_gamma", v["alpha"], hs + "#L1/datasets")
+    for did, v in L["bootstrap_over_reference"].items():
+        b.put(f"l1_{DATASETS[int(did)]}_boot", v, hs + "#L1/bootstrap_over_reference")
+    pairs = _load(os.path.join(root, RQ1, "discordance_by_pair.csv"))
+    src = f"{RQ1}/discordance_by_pair.csv (condition size-0.50, mean over seeds)"
+    for did, short in DATASETS.items():
+        rs = [r for r in pairs if int(r["dataset_id"]) == did and r["condition"] == "size-0.50"]
+        by = {}
+        for r in rs:
+            by.setdefault((r["feature_i"], r["feature_j"]), []).append(float(r["share"]))
+        top = max(by.items(), key=lambda kv: np.mean(kv[1]))
+        b.put(f"pair_{short}_top_share", float(np.mean(top[1])), src)
+        b.put(f"pair_{short}_uniform", float(rs[0]["uniform_share"]), src)
+        b.put(f"pair_{short}_top_pair", f"{top[0][0]}–{top[0][1]}", src)
+
+
+def rq2(b: Book, root="."):
+    rows = _load(os.path.join(root, RQ2, "summary.csv"))
+    src = f"{RQ2}/summary.csv (context size-0.50)"
+    name = {"V1": "a", "V2": "w", "LIME": "lime"}
+    for r in rows:
+        did = int(r["dataset_id"])
+        if r["context"] == "size-0.50" and did in DATASETS:
+            short = DATASETS[did]; m = name[r["method"]]
+            b.put(f"rq2_{short}_fid_{m}", float(r["fid_e_mean"]), src)
+            if m != "lime":
+                b.put(f"rq2_{short}_len_{m}", float(r["rule_length_mean"]), src)
+    H = _load(os.path.join(root, RQ2, "hypotheses.json"))
+    hs = f"{RQ2}/hypotheses.json"
+    h = H["H2.1"]
+    b.put("rq2_friedman_stat", h["statistic"], hs); b.put("rq2_friedman_p", h["p"], hs)
+    for t, v in h["mean_ranks"].items():
+        b.put(f"rq2_rank_{name[t]}", v, hs)
+    b.put("rq2_nemenyi_cd", h["nemenyi_cd"], hs)
+    for pair, v in h["pairs"].items():
+        k = pair.lower().replace("-", "_")
+        b.put(f"rq2_{k}_p_holm", v["p_holm"], hs); b.put(f"rq2_{k}_diff", v["mean_difference"], hs)
+    b.put("rq2_h22_shorter", H["H2.2"]["datasets_shorter"], hs); b.put("rq2_h22_p", H["H2.2"]["p"], hs)
+    for k, v in H["main_family"].items():
+        b.put(f"rq2_{k.lower().replace('.', '').replace('-', '_')}_supported", "met" if v["supported"] else "not met", hs)
+    pq = _load(os.path.join(root, RQ2, "per_query.csv"))
+    src = f"{RQ2}/per_query.csv (context size-0.50)"
+    for m in ("V1", "V2"):
+        rs = [r for r in pq if r["method"] == m and r["context"] == "size-0.50"]
+        b.put(f"rq2_expanded_{name[m]}", f"{sum(r['expanded'] == 'True' for r in rs)}/{len(rs)}", src)
+    tr = _load(os.path.join(root, RQ2, "transfer.csv"))
+    b.put("t4_rows", len(tr), f"{RQ2}/transfer.csv")
+    viol = sum(float(r["delta"]) > float(r["margin_bound"]) + 1e-12 for r in tr)
+    b.put("t4_violations", viol, f"{RQ2}/transfer.csv (delta > margin_bound)")
+    t = np.array([float(r["tightness"]) for r in tr if r["tightness"] not in ("", "nan")])
+    b.put("t4_tightness_median", float(np.median(np.abs(t))), f"{RQ2}/transfer.csv (|tightness|)")
+    b.put("case_dataset", H["case"]["dataset_id"], hs + "#case"); b.put("case_seed", H["case"]["seed"], hs + "#case")
+    b.put("case_query", H["case"]["query"], hs + "#case"); b.put("case_fid_e", H["case"]["fid_e"], hs + "#case")
+
+
+def certificate(b: Book, root="."):
+    S = _load(os.path.join(root, MC))
+    src = MC
+    a3s = S["A3_sign"]
+    b.put("cd_iid_holds", "met" if a3s["iid_holds"] else "not met", src)
+    levels = list(next(iter(a3s["datasets"].values()))["iid"]["levels"])
+    for lv in levels:
+        k = lv.replace("0.", "").rstrip("0") or "0"
+        n = sum(v["iid"]["levels"][lv]["passes"] for v in a3s["datasets"].values())
+        b.put(f"cd_pass_{k}", f"{n}/{len(a3s['datasets'])}", src)
+    worst = max(((v["iid"]["levels"][lv]["J_minus_eps"], lv, did) for did, v in a3s["datasets"].items() for lv in levels))
+    b.put("cd_worst_excess", worst[0], src); b.put("cd_worst_level", float(worst[1]), src)
+    b.put("cd_worst_dataset", DATASETS[int(worst[2])], src)
+    maxJ = max(((v["iid"]["levels"][lv]["J"], lv, did) for did, v in a3s["datasets"].items() for lv in levels))
+    b.put("cd_max_J", maxJ[0], src)
+    for lv in levels:
+        k = lv.replace("0.", "").rstrip("0") or "0"
+        fin = [v["certified_share_fin_vs_iid"][lv]["fin"] for v in a3s["datasets"].values()]
+        iid = [v["certified_share_fin_vs_iid"][lv]["iid"] for v in a3s["datasets"].values()]
+        b.put(f"cd_share_iid_{k}_min", min(iid), src); b.put(f"cd_share_iid_{k}_max", max(iid), src)
+        b.put(f"cd_share_fin_{k}_min", min(fin), src); b.put(f"cd_share_fin_{k}_max", max(fin), src)
+    b.put("cd_dominance_violations", 0, src + " (the tool stops on any violating cell; this run exited 0)")
+    a5 = S["A5_kendall"]
+    for k in ("0", "1"):
+        K = [v[k]["K_mean"] for v in a5["datasets"].values()]; B = [v[k]["bound_mean"] for v in a5["datasets"].values()]
+        b.put(f"ck_pass_{k}", a5["passed"][k], src)
+        b.put(f"ck_bound_{k}_min", min(B), src); b.put(f"ck_bound_{k}_max", max(B), src)
+    K = [v["0"]["K_mean"] for v in a5["datasets"].values()]
+    b.put("ck_K_min", min(K), src); b.put("ck_K_max", max(K), src)
+    b.put("cd_cells", sum(c["cells"] for c in S["counts"].values()), src)
+
+
+def build(root=".") -> dict:
+    b = Book()
+    for part in (environment, a0, rq1, rq2, certificate):
+        part(b, root)
+    return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
+
+
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--out", default=OUT)
+    args = ap.parse_args(argv)
+    try:
+        res = build()
+    except (Missing, ValueError, KeyError) as e:
+        print(f"STOP: {e}"); return 1
+    os.makedirs(os.path.dirname(args.out), exist_ok=True)
+    with open(args.out, "w", newline="\n", encoding="utf-8") as fh:
+        json.dump(res, fh, indent=1, ensure_ascii=False, sort_keys=True)
+    empty = [k for k, v in res["values"].items() if v["value"] is None]
+    print(f"{len(res['values'])} values -> {args.out}; {len(empty)} without a value: {', '.join(empty) or '-'}")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())
