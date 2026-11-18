@@ -1,0 +1,25 @@
+{
+ "root_a": "results/rq1_M10_nq30",
+ "root_b": "results-probe/colab-t4/rq1_M10_nq30",
+ "chunks_a": 120,
+ "chunks_b": 40,
+ "chunks_in_both": 40,
+ "chunks_compared": 40,
+ "not_comparable": [],
+ "cells_compared": 12000,
+ "ranking_changed": 11,
+ "max_ratio": {
+  "median": 0.00044026724845482317,
+  "max": 0.0025951459081963234
+ },
+ "median_ratio": {
+  "median": 4.7102376841465826e-05,
+  "max": 0.00012806868089124433
+ },
+ "machine_max_abs": 0.0002224948434602623,
+ "analysis": {
+  "code_sha256": "f22028f092c54e1d2ad6b3580601268735b0aac213791933b991db31fb4177ec",
+  "n_files": 52,
+  "commit": "88caedb8faaa5fa6a8dc85bb89422e187978b3b0"
+ }
+}

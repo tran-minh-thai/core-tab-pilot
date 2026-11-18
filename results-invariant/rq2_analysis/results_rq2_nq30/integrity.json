@@ -1,0 +1,19 @@
+{
+  "root": "results/rq2_nq30",
+  "rq1_root": "results/rq1_M10_nq30",
+  "chunks_found": 84,
+  "chunks_used": 84,
+  "rows": 7560,
+  "transfer_rows": 5670,
+  "identity_checked": 5670,
+  "weight_shap_rows": 1890,
+  "rq1_chunks_missing": 0,
+  "chunk_code_sha256": [
+    "c55aa7796dcad4cda70064c07ee9766559c372c7801abe3bdf2897574dc924fc"
+  ],
+  "errors": [],
+  "analysis": {
+    "code_sha256": "f22028f092c54e1d2ad6b3580601268735b0aac213791933b991db31fb4177ec",
+    "commit": "88caedb8faaa5fa6a8dc85bb89422e187978b3b0"
+  }
+}
