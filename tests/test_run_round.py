@@ -456,3 +456,26 @@ def test_main_releases_the_machine_on_every_way_out(tmp_path, monkeypatch, capsy
     assert k.calls[-1] == RR.ES_CONTINUOUS and len(k.calls) == 2     # released once, after the stop
     assert (RR.WINDOWS_CHECKLIST in out) == bool(result)
     assert ("could not keep this Windows machine awake" in out) == (not result)
+
+
+def test_report_checks_round_writes_the_reportable_tree_only():
+    import config as C
+    from scripts.run_round import CHECKS, ROUNDS, Stop
+    spec = ROUNDS["m4-report-checks"]
+    assert spec["results"] == [C.RQ1_RESULTS_DIR] and spec["manifest"].startswith(C.RQ1_RESULTS_DIR + "/")
+    assert all("--reportable" in cmd for cmd in spec["commands"])
+    import os
+    path = f"{C.RQ1_RESULTS_DIR}/typing_check.json"
+    if not os.path.exists(path):                    # before the round has run: the check reads this path
+        with pytest.raises(Stop, match=path):
+            CHECKS["typing_frozen_reportable"]()
+
+
+@pytest.mark.parametrize("module", ["scripts.batch_invariance", "scripts.typing_check", "scripts.typing_survey"])
+def test_reportable_checks_refuse_another_gpu(module, monkeypatch):
+    import importlib
+    import scripts.run_rq1 as RR
+    monkeypatch.setattr(RR, "current_gpu", lambda: "some other GPU")
+    m = importlib.import_module(module)
+    with pytest.raises(SystemExit):
+        m.main(["--reportable"])

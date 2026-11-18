@@ -10,8 +10,8 @@ and nothing declared, and the columns it treats as categorical are compared with
 study declares for that pool. Counts per (dataset, condition): contexts whose inferred list
 differs, and which columns differ. Data-dependent counts only; no timings.
 
-    python -m scripts.typing_survey                       # N = 100 per condition, results/
-    python -m scripts.typing_survey --n 20 --datasets 31  # a short check
+    python -m scripts.typing_survey --reportable          # N = 100 per condition, results/, measurement GPU
+    python -m scripts.typing_survey --n 20 --datasets 31  # a short check, into the probe tree
 
 Writes <results dir>/typing_survey.json and run_meta_typing_survey.json. Exits non-zero when a
 fitted model does not expose its column schema (the count would be empty, not zero).
@@ -61,15 +61,21 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--n", type=int, default=100, help="contexts per (dataset, condition)")
     ap.add_argument("--datasets", type=int, nargs="*")
+    ap.add_argument("--reportable", action="store_true",
+                    help=f"write to {C.RQ1_RESULTS_DIR}/ instead of {C.RESULTS_DIR}/, on the measurement GPU only")
     args = ap.parse_args(argv)
+    out_dir = C.RQ1_RESULTS_DIR if args.reportable else C.RESULTS_DIR
+    if args.reportable:
+        from scripts.run_rq1 import check_measurement_gpu, current_gpu
+        check_measurement_gpu(current_gpu())
     from scripts.run_rq1 import make_loader
     from src.models import TabPFNContextModel
     locked = {d["id"]: d for d in json.load(open(LOCK))["datasets"]}
     ids = args.datasets or rq1_datasets()
     if not ids:
         print(f"STOP: no dataset given and none found in {RQ1_ROOT}"); return 1
-    seed = C.SEEDS[0]
-    write_manifest(C.RESULTS_DIR, "typing_survey", extra={"datasets": ids, "seed": seed, "n": args.n})
+    seed = C.RQ1_SEEDS[0]
+    write_manifest(out_dir, "typing_survey", extra={"datasets": ids, "seed": seed, "n": args.n})
     load = make_loader(locked)
     model = TabPFNContextModel(categorical_features_indices=None, freeze_column_types=False)
 
@@ -87,7 +93,7 @@ def main(argv=None) -> int:
                                      "contexts": sum(v["contexts"] for v in res.values()),
                                      "differ": sum(v["differ"] for v in res.values())}
         print(f"{did}: {out['datasets'][str(did)]['differ']}/{out['datasets'][str(did)]['contexts']} contexts differ")
-    path = os.path.join(C.RESULTS_DIR, "typing_survey.json")
+    path = os.path.join(out_dir, "typing_survey.json")
     with open(path, "w", newline="\n", encoding="utf-8") as fh:
         json.dump(out, fh, indent=1)
     print(f"-> {path}")

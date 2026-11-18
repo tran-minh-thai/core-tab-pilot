@@ -143,14 +143,20 @@ def run(pools: dict, model_factory, out_dir: str, overwrite: bool = False) -> di
 def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--overwrite", action="store_true")
+    ap.add_argument("--reportable", action="store_true",
+                    help=f"write to {C.RQ1_RESULTS_DIR}/ instead of {C.RESULTS_DIR}/, on the measurement GPU only")
     args = ap.parse_args(argv)
     from src.models import TabPFNContextModel
     from tools.run_manifest import write_manifest
-    write_manifest(C.RESULTS_DIR, "batch_invariance",
+    out_dir = C.RQ1_RESULTS_DIR if args.reportable else C.RESULTS_DIR
+    if args.reportable:
+        from scripts.run_rq1 import check_measurement_gpu, current_gpu
+        check_measurement_gpu(current_gpu())
+    write_manifest(out_dir, "batch_invariance",
                    extra={"precisions": list(PRECISIONS), "n_queries": N_QUERIES, "n_probe_rows": N_PROBE})
     factory = lambda precision, categorical: TabPFNContextModel(
         inference_precision=precision, categorical_features_indices=categorical)
-    run(load_pools(), factory, C.RESULTS_DIR, overwrite=args.overwrite)
+    run(load_pools(), factory, out_dir, overwrite=args.overwrite)
     return 0
 
 

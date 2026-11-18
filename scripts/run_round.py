@@ -157,6 +157,16 @@ ROUNDS = {
         "results": [_C.RQ1_RESULTS_DIR],
         "manifest": f"{_C.RQ1_RESULTS_DIR}/run_meta_resampling_check_M10_nq20_s20.json",
     },
+    # The measurements the thesis report cites from its checks, on the measurement GPU: batch
+    # independence at each precision, the frozen column typing, and how often TabPFN's own
+    # typing would differ across contexts drawn like the RQ1 ones.
+    "m4-report-checks": {
+        "commands": [["-m", "scripts.batch_invariance", "--reportable"], ["-m", "scripts.typing_check", "--reportable"],
+                     ["-m", "scripts.typing_survey", "--reportable"]],
+        "stops": {1: ["typing_frozen_reportable"]},
+        "results": [_C.RQ1_RESULTS_DIR],
+        "manifest": f"{_C.RQ1_RESULTS_DIR}/run_meta_typing_survey.json",
+    },
 }
 
 BATCH_TOL = 1e-5
@@ -232,7 +242,8 @@ def check_typing_frozen(path: str = TYPING_FILE) -> str:
     return f"typing check passed: declared columns kept in {len(r['contexts'])}/{len(r['contexts'])} contexts"
 
 
-CHECKS = {"batch_independence": check_batch_independence, "typing_frozen": check_typing_frozen}
+CHECKS = {"batch_independence": check_batch_independence, "typing_frozen": check_typing_frozen,
+          "typing_frozen_reportable": lambda: check_typing_frozen(f"{_C.RQ1_RESULTS_DIR}/typing_check.json")}
 
 
 def changed_paths(raw: str) -> list[str]:

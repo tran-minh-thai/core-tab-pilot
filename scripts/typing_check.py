@@ -59,11 +59,18 @@ def run(X_pool, y_pool, declared: list, col: int, model_factory) -> dict:
 
 
 def main(argv=None):
-    argparse.ArgumentParser().parse_args(argv)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reportable", action="store_true",
+                    help=f"write to {C.RQ1_RESULTS_DIR}/ instead of {C.RESULTS_DIR}/, on the measurement GPU only")
+    args = ap.parse_args(argv)
     from src.data import frozen_categorical, load_table, split_table
     from src.models import TabPFNContextModel
     from tools.run_manifest import write_manifest
-    write_manifest(C.RESULTS_DIR, "typing_check", extra={"dataset": DATASET, "seed": SEED, "frac": FRAC})
+    out_dir = C.RQ1_RESULTS_DIR if args.reportable else C.RESULTS_DIR
+    if args.reportable:
+        from scripts.run_rq1 import check_measurement_gpu, current_gpu
+        check_measurement_gpu(current_gpu())
+    write_manifest(out_dir, "typing_check", extra={"dataset": DATASET, "seed": SEED, "frac": FRAC})
     t = load_table(DATASET)
     s = split_table(t, SEED)
     declared = frozen_categorical(s.X_train, t.categorical)
@@ -74,7 +81,7 @@ def main(argv=None):
         print(f"|C|={r['size']} {COLUMN} values={r['column_values']}  frozen={r['frozen']}  inferred={r['inferred']}")
     print(f"declared {declared}; frozen typing kept: {result['frozen']}; own inference differs somewhere: "
           f"{result['discriminates']} ({result['n_few']} contexts with <4 values, {result['n_full']} with 4)")
-    path = os.path.join(C.RESULTS_DIR, "typing_check.json")
+    path = os.path.join(out_dir, "typing_check.json")
     with open(path, "w") as f:
         json.dump(result, f, indent=2)
     print(f"-> {path}")
