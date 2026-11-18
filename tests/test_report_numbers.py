@@ -69,3 +69,12 @@ def test_a_key_written_twice_is_refused():
 def test_a_missing_source_stops(tmp_path):
     with pytest.raises(RN.Missing):
         RN.environment(RN.Book(), str(tmp_path))
+
+
+@needs_data
+def test_cost_sums_the_chunk_seconds(built):
+    import glob
+    total = sum(json.load(open(f))["seconds"] for f in glob.glob(os.path.join(ROOT, "results", "rq1_M10_nq30", "*", "seed*", "*.done.json")))
+    assert built["cost_rq1_total_h"]["value"] == pytest.approx(total / 3600)
+    bw = sum(json.load(open(f))["seconds"] for f in glob.glob(os.path.join(ROOT, "results", "rq1_M10_nq30", "15", "seed*", "*.done.json")))
+    assert built["cost_rq1_bw_h"]["value"] == pytest.approx(bw / 3600)

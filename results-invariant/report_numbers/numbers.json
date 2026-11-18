@@ -1,8 +1,8 @@
 {
  "provenance": {
-  "code_sha256": "ada73aae954258baaf4a87d9292ecf26813ad4fb849227055abf5e4be281567d",
-  "commit": "3868d0196db830f05b76e37e212a3a17026da050",
-  "n_files": 54
+  "code_sha256": "89eb82f904f8cbb62e9dc786fbac9a0ee6d9e5723f26d0b7e8d18fa3096e42f8",
+  "commit": "04e66236ea11e5cdc32a4ae90a4ea181b94b45b2",
+  "n_files": 55
  },
  "values": {
   "a0_blood_dbl": {
@@ -332,6 +332,70 @@
   "ck_pass_1": {
    "source": "results-invariant/margin_certificate/results_rq1_M10_nq30/summary.json",
    "value": "7/7"
+  },
+  "cost_rq1_blood_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 0.080915
+  },
+  "cost_rq1_bw_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 0.41213027777777766
+  },
+  "cost_rq1_ca_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 2.0212869444444443
+  },
+  "cost_rq1_cg_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 2.2605747222222226
+  },
+  "cost_rq1_cust_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 2.1247233333333337
+  },
+  "cost_rq1_dia_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 0.2747133333333333
+  },
+  "cost_rq1_ilpd_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 0.77911
+  },
+  "cost_rq1_total_h": {
+   "source": "results/rq1_M10_nq30/*/seed*/*.done.json (120 chunks, field 'seconds')",
+   "value": 7.953453611111112
+  },
+  "cost_rq2_blood_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 0.2973277777777778
+  },
+  "cost_rq2_bw_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 0.3870469444444445
+  },
+  "cost_rq2_ca_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 0.4911630555555556
+  },
+  "cost_rq2_cg_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 0.7740174999999999
+  },
+  "cost_rq2_cust_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 0.826390277777778
+  },
+  "cost_rq2_dia_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 0.3870572222222222
+  },
+  "cost_rq2_ilpd_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 0.38868888888888886
+  },
+  "cost_rq2_total_h": {
+   "source": "results/rq2_nq30/*/seed*/*.done.json (84 chunks, field 'seconds')",
+   "value": 3.5516916666666667
   },
   "ctrl_blood_flip_pct": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/hypotheses.json#H4",
@@ -699,7 +763,7 @@
   },
   "pair_blood_top_pair": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
-   "value": "0–2"
+   "value": "0-2"
   },
   "pair_blood_top_share": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
@@ -711,7 +775,7 @@
   },
   "pair_bw_top_pair": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
-   "value": "4–8"
+   "value": "4-8"
   },
   "pair_bw_top_share": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
@@ -723,7 +787,7 @@
   },
   "pair_ca_top_pair": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
-   "value": "3–11"
+   "value": "3-11"
   },
   "pair_ca_top_share": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
@@ -735,7 +799,7 @@
   },
   "pair_cg_top_pair": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
-   "value": "9–19"
+   "value": "9-19"
   },
   "pair_cg_top_share": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
@@ -747,7 +811,7 @@
   },
   "pair_cust_top_pair": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
-   "value": "4–8"
+   "value": "4-8"
   },
   "pair_cust_top_share": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
@@ -759,7 +823,7 @@
   },
   "pair_dia_top_pair": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
-   "value": "3–4"
+   "value": "3-4"
   },
   "pair_dia_top_share": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
@@ -771,7 +835,7 @@
   },
   "pair_ilpd_top_pair": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
-   "value": "5–6"
+   "value": "5-6"
   },
   "pair_ilpd_top_share": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",

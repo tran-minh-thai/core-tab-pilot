@@ -125,7 +125,7 @@ def rq1(b: Book, root="."):
     b.put("h3_min", H["H3"]["min"], hs); b.put("h3_cells", H["H3"]["n_cells"], hs)
     b.put("h3_supported", "met" if H["H3"]["supported"] else "not met", hs)
     for did, short in DATASETS.items():
-        cells = [v for k, v in H["H3"]["cells"].items() if k.split("/")[0] == str(did)]
+        cells = [v for k, v in H["H3"]["cells"].items() if k.startswith(f"{did}/")]
         if cells:
             b.put(f"ctrl_{short}_share", float(np.mean(cells)), hs + "#H3/cells (mean over seeds)")
         q = H["H4"]["datasets"][str(did)]
@@ -157,7 +157,7 @@ def rq1(b: Book, root="."):
         top = max(by.items(), key=lambda kv: np.mean(kv[1]))
         b.put(f"pair_{short}_top_share", float(np.mean(top[1])), src)
         b.put(f"pair_{short}_uniform", float(rs[0]["uniform_share"]), src)
-        b.put(f"pair_{short}_top_pair", f"{top[0][0]}–{top[0][1]}", src)
+        b.put(f"pair_{short}_top_pair", f"{top[0][0]}-{top[0][1]}", src)
 
 
 def rq2(b: Book, root="."):
@@ -231,9 +231,26 @@ def certificate(b: Book, root="."):
     b.put("cd_cells", sum(c["cells"] for c in S["counts"].values()), src)
 
 
+def cost(b: Book, root="."):
+    for tag, sub in (("rq1", "rq1_M10_nq30"), ("rq2", "rq2_nq30")):
+        files = sorted(glob.glob(os.path.join(root, "results", sub, "*", "seed*", "*.done.json")))
+        if not files:
+            raise Missing(f"no chunk record in results/{sub}/")
+        per = {}
+        for f in files:
+            d = _load(f)
+            if "seconds" not in d:
+                raise Missing(f"{f} has no 'seconds'")
+            per[d["dataset_id"]] = per.get(d["dataset_id"], 0.0) + float(d["seconds"])
+        src = f"results/{sub}/*/seed*/*.done.json ({len(files)} chunks, field 'seconds')"
+        for did, short in DATASETS.items():
+            b.put(f"cost_{tag}_{short}_h", per[did] / 3600, src)
+        b.put(f"cost_{tag}_total_h", sum(per.values()) / 3600, src)
+
+
 def build(root=".") -> dict:
     b = Book()
-    for part in (environment, a0, rq1, rq2, certificate):
+    for part in (environment, a0, rq1, rq2, certificate, cost):
         part(b, root)
     return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
 
@@ -248,7 +265,7 @@ def main(argv=None) -> int:
         print(f"STOP: {e}"); return 1
     os.makedirs(os.path.dirname(args.out), exist_ok=True)
     with open(args.out, "w", newline="\n", encoding="utf-8") as fh:
-        json.dump(res, fh, indent=1, ensure_ascii=False, sort_keys=True)
+        json.dump(res, fh, indent=1, sort_keys=True)
     empty = [k for k, v in res["values"].items() if v["value"] is None]
     print(f"{len(res['values'])} values -> {args.out}; {len(empty)} without a value: {', '.join(empty) or '-'}")
     return 0

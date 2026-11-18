@@ -93,9 +93,17 @@ def library_versions():
                  "torch"):
         try:
             mod = __import__(name)
-            versions[name] = getattr(mod, "__version__", "unknown")
         except Exception:
             versions[name] = None
+            continue
+        v = getattr(mod, "__version__", None)
+        if v is None:                       # e.g. lime: no __version__, but the distribution knows it
+            try:
+                from importlib.metadata import version
+                v = version({"sklearn": "scikit-learn", "imblearn": "imbalanced-learn"}.get(name, name))
+            except Exception:
+                v = "unknown"
+        versions[name] = v
     return versions
 
 
