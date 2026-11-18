@@ -238,3 +238,11 @@ def test_rank_count_includes_calibration_ties_by_hand():
     c = MC.cells(_phi_from_g(g), MC.CAL, MC.TEST)
     assert c["k_rank"][0, 0] == 1                                    # the tie counts: g * Delta_hat <= 0
     assert c["nu"][0, 0] == 3       # lambda_hat^2 = 3.2 = lambda_2^2 exactly: equality does not certify at 2/6
+
+
+def test_a3_rule_passes_and_fails_on_the_tolerance():
+    ok = _pool(np.zeros(10), np.zeros(10)); ok["nu_all"] = np.ones(10, int); ok["f_all"] = np.full(10, 1 / 6 + 0.019)
+    bad = dict(ok); bad["f_all"] = np.full(10, 1 / 6 + 0.021)
+    assert MC.evaluate({1: ok}, 5)["A3"]["holds"]
+    res = MC.evaluate({1: ok, 2: bad}, 5)["A3"]
+    assert not res["holds"] and res["passed"] == "1/2" and not res["datasets"][2]["levels"]["1/6"]["passes"]
