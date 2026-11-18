@@ -246,3 +246,107 @@ def test_a3_rule_passes_and_fails_on_the_tolerance():
     assert MC.evaluate({1: ok}, 5)["A3"]["holds"]
     res = MC.evaluate({1: ok, 2: bad}, 5)["A3"]
     assert not res["holds"] and res["passed"] == "1/2" and not res["datasets"][2]["levels"]["1/6"]["passes"]
+
+
+# ---- sign certificates (i.i.d. and rank), dominance, Kendall ----
+
+def test_sign_constants():
+    assert [MC.beta_nk(5, k) for k in range(3)] == pytest.approx([0.067088, 0.1875, 0.5], abs=2e-6)
+    assert [MC.gamma_nk(5, k) for k in range(3)] == pytest.approx([0.113320, 0.243432, 0.5], abs=2e-6)
+    assert MC.gamma_nk(5, 0) == pytest.approx(2 * MC.beta_nk(6, 0), abs=1e-6)
+    assert [MC.beta_nk(10, k) for k in range(5)] == pytest.approx([0.0350, 0.0817, 0.1361, 0.2023, 0.3770], abs=1e-4)
+    for n in range(2, 12):
+        for k in range(0, (n + 1) // 2):
+            if k < (n - 1) / 2:
+                assert MC.beta_nk(n, k) < (k + 1) / (n + 1)
+
+
+def test_sign_certificate_mapping():
+    K = np.array([0, 1, 2, 3, 0]); ex = np.array([False, False, False, False, True])
+    b_iid, b_rank = MC.sign_certificates(K, ex, 5)
+    assert b_iid == pytest.approx([MC.beta_nk(5, 0), MC.beta_nk(5, 1), 0.5, 1, 1])
+    assert b_rank == pytest.approx([1 / 6, 2 / 6, 1, 1, 1])     # rank invalid at K = 2 for n = 5
+
+
+def _exact_joint(values, probs, cert_key, eps):
+    """Exact P(flip and cert <= eps) for i.i.d. g on `values`, via every 6-tuple; the test context
+    is repeated so that f is the flip indicator of the sixth value."""
+    tuples = np.array(list(itertools.product(range(len(values)), repeat=6)))
+    v = np.asarray(values, float)[tuples]                                  # (T, 6)
+    g = np.vstack([v[:, :5].T, np.repeat(v[:, 5][None], 5, axis=0)])       # (10, T)
+    c = MC.cells(_phi_from_g(g), MC.CAL, MC.TEST)
+    w = np.prod(np.asarray(probs)[tuples], axis=1)
+    return float(np.sum(w * (c[cert_key][:, 0] <= eps + 1e-12) * c["f"][:, 0]))
+
+
+def test_iid_certificate_holds_exactly_and_is_tight():
+    rng = np.random.default_rng(7)
+    for _ in range(12):
+        values = [-1.0, 0.0, 0.4, 1.0]
+        probs = rng.dirichlet(np.full(4, 0.6))
+        for eps in MC.sign_levels(5):
+            assert _exact_joint(values, probs, "b_iid", eps) <= eps + 1e-12
+    t = np.linspace(0, 1, 200001)
+    t_star = t[np.argmax(t * (1 - t) ** 5 + t ** 5 * (1 - t))]
+    assert _exact_joint([-1.0, 1.0], [t_star, 1 - t_star], "b_iid", MC.beta_nk(5, 0)) == pytest.approx(MC.beta_nk(5, 0), abs=1e-9)
+
+
+def test_rank_certificate_counterexample_is_not_certified():
+    # Uniform arrangement of three +1 and three -1: exchangeable, every calibration sample has K = 2,
+    # and the sixth context always flips. A rank level of 1/2 at K = 2 would be wrong.
+    perms = np.array(sorted(set(itertools.permutations([1, 1, 1, -1, -1, -1]))), float)
+    g = np.vstack([perms[:, :5].T, np.repeat(perms[:, 5][None], 5, axis=0)])
+    c = MC.cells(_phi_from_g(g), MC.CAL, MC.TEST)
+    assert np.all(c["k_rank"] == 2) and np.all(c["f"] == 1) and np.all(c["b_rank"] == 1)
+
+
+def test_dominance_holds_on_random_samples():
+    rng = np.random.default_rng(8)
+    for gen in (lambda: rng.normal(0.3, 1, size=(10, 3000)), lambda: rng.integers(-2, 3, size=(10, 3000)).astype(float)):
+        c = MC.cells(_phi_from_g(gen()), MC.CAL, MC.TEST)
+        b_fin = c["nu"] / 6
+        assert np.all(c["b_iid"] <= c["b_rank"])
+        assert np.all(c["b_iid"][b_fin <= 0.5] <= b_fin[b_fin <= 0.5])
+        assert (b_fin <= 0.5).sum() > 100
+
+
+def test_collect_stops_when_dominance_is_broken(monkeypatch):
+    phi = _phi_from_g(np.array([[1, 1]] * 10, float))
+    monkeypatch.setattr(MC, "discover", lambda root: [(37, 11, "size-0.50")])
+    monkeypatch.setattr(MC, "read_chunk", lambda root, did, seed, cond: ({"kind": "size", "shapley": "exact"}, []))
+    monkeypatch.setattr(MC, "_context_explanations", lambda meta, records, where: (phi, None))
+    monkeypatch.setattr(MC, "_where", lambda meta: "x")
+    real = MC.cells
+    monkeypatch.setattr(MC, "cells", lambda *a: {**real(*a), "b_iid": np.full((2, 1), 0.9)})
+    with pytest.raises(MC.ChunkError, match="dominance"):
+        MC.collect("r", MC.CAL, MC.TEST)
+
+
+def test_kendall_bound_holds_on_iid_data_and_fails_when_violated(monkeypatch):
+    rng = np.random.default_rng(9)
+    phi = rng.normal(size=(10, 40, 4)) * np.array([1.0, 0.8, 0.5, 0.2])
+    monkeypatch.setattr(MC, "discover", lambda root: [(37, 11, "size-0.50")])
+    monkeypatch.setattr(MC, "read_chunk", lambda root, did, seed, cond: ({"kind": "size", "shapley": "exact"}, []))
+    monkeypatch.setattr(MC, "_context_explanations", lambda meta, records, where: (phi, None))
+    monkeypatch.setattr(MC, "_where", lambda meta: "x")
+    pooled, _ = MC.collect("r", MC.CAL, MC.TEST)
+    res = MC.a5_kendall(pooled[37])
+    assert all(v["passes"] for v in res.values())
+    P = dict(pooled[37]); P["kendall_bound"] = {k: np.zeros_like(v) for k, v in P["kendall_bound"].items()}
+    assert not any(v["passes"] for v in MC.a5_kendall(P).values())
+    # by hand: one query, all pairs certified at k = 0 -> bound is gamma_{5,0}
+    g_all = np.ones((10, 1, 3)) * np.array([3.0, 2.0, 1.0])
+    c = MC.cells(g_all, MC.CAL, MC.TEST)
+    assert np.all(c["k_rank"] == 0)
+
+
+def test_a3_sign_counts_cells_at_the_level_by_hand():
+    b0 = MC.beta_nk(5, 0)
+    P = {"b_iid_all": np.array([b0, b0, 0.1875, 1.0]), "b_rank_all": np.array([1 / 6, 1 / 6, 2 / 6, 1.0]),
+         "f_all": np.array([0.2, 0.0, 0.4, 1.0]), "nu_all": np.array([1, 1, 2, 6])}
+    res = MC.a3_sign(P, 5)
+    row = res["iid"]["levels"][f"{b0:.4f}"]
+    assert row["certified"] == 2 and row["J"] == pytest.approx(0.2 / 4)
+    assert res["rank"]["levels"][f"{1 / 6:.4f}"]["certified"] == 2
+    assert "0.5000" not in res["rank"]["levels"]
+    assert res["certified_share_fin_vs_iid"][f"{1 / 6:.4f}"] == {"fin": 0.5, "iid": 0.5}

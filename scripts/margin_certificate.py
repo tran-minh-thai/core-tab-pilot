@@ -53,6 +53,18 @@ not a conditional one (on +-1 coin data no distribution-free rule gets below 1/2
   Check: b_fin >= (k + 1)/(n + 1), k = calibration contexts with g * Delta_hat <= 0. A cell
       that breaks it stops the tool.
 
+Sign certificates (proposed 2026-11-18, awaiting the supervisor's approval; computed on data whose
+k = 0 case had already been seen). K = calibration contexts with g * Delta_hat <= 0 (ties dissent).
+  b_iid  = beta_{n,K} if Delta_hat != 0 and K < n/2, else 1;
+           beta_{n,k} = max_t t B(n, 1-t; >= n-k) + (1-t) B(n, t; >= n-k)   (needs i.i.d. contexts)
+  b_rank = (K + 1)/(n + 1) if Delta_hat != 0 and K < (n-1)/2, else 1     (needs exchangeability)
+  Check (dominance): b_iid <= b_rank everywhere, and b_iid <= b_fin wherever b_fin <= 1/2; a cell
+      that breaks either stops the tool.
+  A3-sign  J(eps) as in A3 for b_iid and b_rank at eps in SIGN_LEVELS (b_rank not at 1/2).
+  A5 (Kendall, i.i.d.)  per (chunk, query), k in {0, 1}: the Kendall distance over the TEST
+      contexts against gamma_{n,k} + (1 - f_k)/2, f_k = share of pairs with Delta_hat != 0 and
+      K <= k; a dataset passes when the mean distance <= the mean bound.
+
     python -m scripts.margin_certificate
     python -m scripts.margin_certificate --root results/rq1_M10_nq30
 
@@ -62,6 +74,7 @@ has no usable cell.
 """
 from __future__ import annotations
 import argparse
+import math
 import csv
 import glob
 import json
@@ -80,7 +93,8 @@ TEST = (5, 6, 7, 8, 9)
 TOLERANCE = 0.02
 N_BINS = 10
 EPS = (0.05, 0.1, 0.2)
-FIN_LEVELS = (1, 2, 3)          # eps = m / (n + 1): 1/6, 1/3, 1/2 for n = 5
+FIN_LEVELS = (1, 2, 3)
+KENDALL_K = (0, 1)          # eps = m / (n + 1): 1/6, 1/3, 1/2 for n = 5
 REL_MARGIN = 1e-12
 TOP = 3
 DEFAULT_ROOT = "results/rq1_M10_nq30"
@@ -105,10 +119,42 @@ def finite_level(delta: np.ndarray, s2: np.ndarray, n: int) -> np.ndarray:
     return nu
 
 
+_T = np.linspace(0.0, 1.0, 200001)
+
+
+def _upper_tail(n: int, p: np.ndarray, r: int) -> np.ndarray:
+    """P(Bin(n, p) >= r), elementwise in p."""
+    return sum(math.comb(n, j) * p ** j * (1 - p) ** (n - j) for j in range(r, n + 1))
+
+
+def beta_nk(n: int, k: int) -> float:
+    """beta_{n,k}: the tight i.i.d. bound on P(flip and K <= k), for 0 <= k < n/2."""
+    if not 0 <= k < n / 2:
+        raise ValueError(f"beta_nk needs 0 <= k < n/2, got n={n}, k={k}")
+    t = _T
+    return float(np.max(t * _upper_tail(n, 1 - t, n - k) + (1 - t) * _upper_tail(n, t, n - k)))
+
+
+def gamma_nk(n: int, k: int) -> float:
+    t = _T
+    return float(np.max(2 * t * (1 - t) * (_upper_tail(n, t, n - k) + _upper_tail(n, 1 - t, n - k))))
+
+
 def beta_iid(n: int) -> float:
-    """max over t of P(n i.i.d. signs agree and the next one is opposite)."""
-    t = np.linspace(0.0, 1.0, 200001)
-    return float(np.max(t * (1 - t) ** n + t ** n * (1 - t)))
+    """max over t of P(n i.i.d. signs agree and the next one is opposite) = beta_{n,0}."""
+    return beta_nk(n, 0)
+
+
+def sign_certificates(K: np.ndarray, excluded: np.ndarray, n: int) -> tuple[np.ndarray, np.ndarray]:
+    """(b_iid, b_rank) per cell."""
+    K = np.asarray(K)
+    b_iid = np.ones(K.shape); b_rank = np.ones(K.shape)
+    for k in range(n):
+        if k < n / 2:
+            b_iid = np.where((K == k) & ~excluded, beta_nk(n, k), b_iid)
+        if k < (n - 1) / 2:
+            b_rank = np.where((K == k) & ~excluded, (k + 1) / (n + 1), b_rank)
+    return b_iid, b_rank
 
 
 def cells(phi: np.ndarray, cal, test) -> dict:
@@ -132,7 +178,8 @@ def cells(phi: np.ndarray, cal, test) -> dict:
     in_top = np.array([[(i in t) and (j in t) for i, j in zip(ii, jj)] for t in top])
     nu = finite_level(delta, s2, len(cal))
     k_rank = ((gc * delta[None]) <= 0).sum(axis=0)
-    return {"b": b, "f": f, "excluded": excluded, "test_ties": test_ties, "all_same": all_same,
+    b_iid, b_rank = sign_certificates(k_rank, excluded, len(cal))
+    return {"b_iid": b_iid, "b_rank": b_rank, "b": b, "f": f, "excluded": excluded, "test_ties": test_ties, "all_same": all_same,
             "in_top": in_top, "nu": nu, "k_rank": k_rank}
 
 
@@ -168,19 +215,34 @@ def collect(root: str, cal, test) -> tuple[dict, dict]:
         bad = keep & (c["nu"] < c["k_rank"] + 1)
         if bad.any():
             raise ChunkError(f"{_where(meta)}: {int(bad.sum())} cells with b_fin < (k + 1)/(n + 1)")
+        n_cal = len(cal)
+        b_fin = c["nu"] / (n_cal + 1)
+        dom = (c["b_iid"] > c["b_rank"]) | ((b_fin <= 0.5) & (c["b_iid"] > b_fin))
+        if dom.any():
+            raise ChunkError(f"{_where(meta)}: {int(dom.sum())} cells break the dominance b_iid <= b_rank, b_fin")
+        pk = {}
+        for kk in KENDALL_K:
+            f_k = ((c["k_rank"] <= kk) & ~c["excluded"]).mean(axis=1)              # per query
+            pk[kk] = gamma_nk(n_cal, kk) + 0.5 * (1 - f_k)
         P = pooled.setdefault(did, {"b": [], "f": [], "all_same": [], "in_top": [], "nu": [], "k_hat": [], "k": [],
-                                    "nu_all": [], "f_all": [], "shapley": meta["shapley"]})
+                                    "nu_all": [], "f_all": [], "b_iid_all": [], "b_rank_all": [],
+                                    "kendall_bound": {k: [] for k in KENDALL_K}, "shapley": meta["shapley"]})
         for key in ("b", "f", "all_same", "in_top", "nu"):
             P[key].append(c[key][keep])
         P["nu_all"].append(c["nu"].ravel()); P["f_all"].append(c["f"].ravel())
         P.setdefault("all_same_all", []).append(c["all_same"].ravel())
+        P["b_iid_all"].append(c["b_iid"].ravel()); P["b_rank_all"].append(c["b_rank"].ravel())
+        for kk in KENDALL_K:
+            P["kendall_bound"][kk].append(pk[kk])
         P["k_hat"].append(k_hat); P["k"].append(k)
         n = counts.setdefault(did, {"chunks": 0, "cells": 0, "excluded": 0, "test_ties": 0, "queries": 0})
         n["chunks"] += 1; n["cells"] += int(keep.sum()); n["excluded"] += int(c["excluded"].sum())
         n["test_ties"] += int(c["test_ties"][keep].sum()); n["queries"] += len(k)
     for P in pooled.values():
-        for key in ("b", "f", "all_same", "in_top", "nu", "k_hat", "k", "nu_all", "f_all", "all_same_all"):
+        for key in ("b", "f", "all_same", "in_top", "nu", "k_hat", "k", "nu_all", "f_all", "all_same_all",
+                    "b_iid_all", "b_rank_all"):
             P[key] = np.concatenate(P[key])
+        P["kendall_bound"] = {k: np.concatenate(v) for k, v in P["kendall_bound"].items()}
     return pooled, counts
 
 
@@ -231,9 +293,44 @@ def a3_joint(P: dict, n_cal: int) -> dict:
     return out
 
 
+def sign_levels(n: int) -> tuple[float, ...]:
+    return tuple(sorted({beta_nk(n, 0), 1 / (n + 1), beta_nk(n, 1), 2 / (n + 1), 0.5}))
+
+
+def a3_sign(P: dict, n_cal: int) -> dict:
+    out = {}
+    for name in ("iid", "rank"):
+        b = P[f"b_{name}_all"]
+        rows = {}
+        for eps in sign_levels(n_cal):
+            if name == "rank" and eps >= 0.5:
+                continue
+            cert = b <= eps + 1e-12
+            j = float(np.mean(cert * P["f_all"]))
+            rows[f"{eps:.4f}"] = {"eps": eps, "J": j, "J_minus_eps": j - eps, "passes": bool(j - eps <= TOLERANCE),
+                                  "certified": int(cert.sum()), "cells": int(cert.size),
+                                  "certified_share": float(cert.mean())}
+        out[name] = {"levels": rows, "passes": all(r["passes"] for r in rows.values())}
+    fin = P["nu_all"] / (n_cal + 1)
+    out["certified_share_fin_vs_iid"] = {f"{eps:.4f}": {"fin": float(np.mean(fin <= eps + 1e-12)),
+                                                        "iid": float(np.mean(P["b_iid_all"] <= eps + 1e-12))}
+                                         for eps in sign_levels(n_cal)}
+    return out
+
+
+def a5_kendall(P: dict) -> dict:
+    ok = np.isfinite(P["k"])
+    out = {}
+    for k, bound in P["kendall_bound"].items():
+        out[str(k)] = {"K_mean": float(P["k"][ok].mean()), "bound_mean": float(bound[ok].mean()),
+                       "passes": bool(P["k"][ok].mean() <= bound[ok].mean()),
+                       "queries_K_le_bound": f"{int(np.sum(P['k'][ok] <= bound[ok]))}/{int(ok.sum())}"}
+    return out
+
+
 def evaluate(pooled: dict, n_cal: int, datasets=None) -> dict:
     ds = sorted(pooled) if datasets is None else [d for d in sorted(pooled) if d in datasets]
-    a1, a3, a4, bins, levels = {}, {}, {}, [], []
+    a1, a3, a4, bins, levels, a3s, a5 = {}, {}, {}, [], [], {}, {}
     for did in ds:
         P = pooled[did]
         if P["b"].size == 0:
@@ -246,6 +343,9 @@ def evaluate(pooled: dict, n_cal: int, datasets=None) -> dict:
                    "passes": bool(np.nanmean(P["k"]) <= np.mean(P["k_hat"])),
                    "queries_K_le_K_hat": f"{int(np.sum(P['k'] <= P['k_hat']))}/{int(np.sum(np.isfinite(P['k'])))}"}
         levels += [{"dataset_id": did, **x} for x in a2_levels(P, n_cal)]
+        if "b_iid_all" in P:
+            a3s[did] = a3_sign(P, n_cal)
+            a5[did] = a5_kendall(P)
         a3[did] = {"levels": a3_joint(P, n_cal)}
         a3[did]["passes"] = all(v["passes"] for v in a3[did]["levels"].values())
         if "all_same_all" in P:
@@ -254,6 +354,12 @@ def evaluate(pooled: dict, n_cal: int, datasets=None) -> dict:
                    "passed": f"{sum(v['passes'] for v in a1.values())}/{len(a1)}"},
             "A3": {"datasets": a3, "tolerance": TOLERANCE, "holds": all(v["passes"] for v in a3.values()),
                    "passed": f"{sum(v['passes'] for v in a3.values())}/{len(a3)}"},
+            "A3_sign": {"status": "proposed, awaiting approval", "datasets": a3s,
+                        "iid_holds": all(v["iid"]["passes"] for v in a3s.values()) if a3s else None,
+                        "rank_holds": all(v["rank"]["passes"] for v in a3s.values()) if a3s else None},
+            "A5_kendall": {"status": "proposed, awaiting approval", "datasets": a5,
+                           "passed": {str(k): f"{sum(v[str(k)]['passes'] for v in a5.values())}/{len(a5)}"
+                                      for k in KENDALL_K} if a5 else None},
             "A4": {"datasets": a4, "passed": f"{sum(v['passes'] for v in a4.values())}/{len(a4)}"},
             "_bins": bins, "_levels": levels}
 
@@ -287,10 +393,17 @@ def main(argv=None) -> int:
     summary = {"root": args.root, "split": {"calibration": CAL, "test": TEST}, "tolerance": TOLERANCE,
                "bins": N_BINS, "eps": EPS, "counts": counts,
                "beta_iid": beta_iid(len(CAL)),
+               "constants": {f"beta_{len(CAL)},{k}": beta_nk(len(CAL), k) for k in range(3)} |
+                            {f"gamma_{len(CAL)},{k}": gamma_nk(len(CAL), k) for k in range(3)},
+               "A3_sign": main_res["A3_sign"], "A5_kendall": main_res["A5_kendall"],
                "A1": main_res["A1"], "A3": main_res["A3"], "A4": main_res["A4"],
-               "robustness": {"swapped": {"A1": swap_res["A1"], "A3": swap_res["A3"], "A4": swap_res["A4"]},
+               "robustness": {"swapped": {"A1": swap_res["A1"], "A3": swap_res["A3"], "A4": swap_res["A4"],
+                                          "A3_sign": {k: swap_res["A3_sign"][k] for k in ("iid_holds", "rank_holds")},
+                                          "A5_kendall": swap_res["A5_kendall"]["passed"]},
                               "exact_only": {"datasets": sorted(exact), "A1": exact_res["A1"],
-                                             "A3": exact_res["A3"], "A4": exact_res["A4"]}},
+                                             "A3": exact_res["A3"], "A4": exact_res["A4"],
+                                             "A3_sign": {k: exact_res["A3_sign"][k] for k in ("iid_holds", "rank_holds")},
+                                             "A5_kendall": exact_res["A5_kendall"]["passed"]}},
                "analysis": {**code_hash(), "commit": git_state()["commit"]}}
     with open(os.path.join(out, "summary.json"), "w", newline="\n", encoding="utf-8") as fh:
         json.dump(summary, fh, indent=1, default=lambda o: o.item() if hasattr(o, "item") else str(o))
