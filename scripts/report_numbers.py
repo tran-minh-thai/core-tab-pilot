@@ -144,7 +144,7 @@ def rq1(b: Book, root="."):
     for did, short in DATASETS.items():
         v = L["datasets"][str(did)]
         b.put(f"l1_{short}_R", v["R"], hs + "#L1/datasets")
-        b.put(f"l1_{short}_gamma", v["alpha"], hs + "#L1/datasets")
+        b.put(f"l1_{short}_alpha", v["alpha"], hs + "#L1/datasets")
     for did, v in L["bootstrap_over_reference"].items():
         b.put(f"l1_{DATASETS[int(did)]}_boot", v, hs + "#L1/bootstrap_over_reference")
     pairs = _load(os.path.join(root, RQ1, "discordance_by_pair.csv"))
@@ -248,9 +248,111 @@ def cost(b: Book, root="."):
         b.put(f"cost_{tag}_total_h", sum(per.values()) / 3600, src)
 
 
+def holm(pvalues: dict) -> dict:
+    """Holm step-down adjusted p-values of one family {name: p}."""
+    names = sorted(pvalues, key=lambda k: pvalues[k])
+    m, out, run = len(names), {}, 0.0
+    for i, k in enumerate(names):
+        run = max(run, (m - i) * pvalues[k])
+        out[k] = min(1.0, run)
+    return out
+
+
+def robustness_holm(b: Book, root="."):
+    """Each robustness variant re-tests H1 and H2; adjusted by Holm within that pair, the family
+    of the registered H1/H2 correction (the registered p_holm of H1, H2 is reproduced as a check)."""
+    H = _load(os.path.join(root, RQ1, "hypotheses.json"))
+    hs = f"{RQ1}/hypotheses.json (Holm within each H1/H2 pair)"
+    main = holm({"H1": H["H1"]["p"], "H2": H["H2"]["p"]})
+    for h in ("H1", "H2"):
+        if not math.isclose(main[h], H[h]["p_holm"], rel_tol=1e-12):
+            raise ValueError(f"Holm does not reproduce the registered {h} p_holm")
+    variants = sorted({k.split("_", 1)[1] for k in H["robustness"]})
+    for v in variants:
+        adj = holm({h: H["robustness"][f"{h}_{v}"]["p"] for h in ("H1", "H2")})
+        for h in ("H1", "H2"):
+            b.put(f"rob_{h.lower()}_{v.lower()}_p_holm", adj[h], hs)
+
+
+def _per_seed(rows, key, cond):
+    out = {}
+    for r in rows:
+        if r["condition"] == cond and r.get(key) not in ("", "nan", None):
+            out.setdefault((int(r["dataset_id"]), int(r["seed"])), []).append(float(r[key]))
+    return out
+
+
+def q_lab(rows, did, seed=None, cond="size-0.50") -> float:
+    """(1 - mean rho_bar same label) / (1 - mean rho_bar) over the rows where both are finite, as H4."""
+    both = []
+    for r in rows:
+        if int(r["dataset_id"]) != did or r["condition"] != cond or (seed is not None and int(r["seed"]) != seed):
+            continue
+        try:
+            a, c = float(r["rho_bar"]), float(r["rho_bar_same_label"])
+        except ValueError:
+            continue
+        if math.isfinite(a) and math.isfinite(c):
+            both.append((a, c))
+    return (1 - np.mean([c for _, c in both])) / (1 - np.mean([a for a, _ in both]))
+
+
+def seed_spread(b: Book, root="."):
+    """Standard deviation over the seeds (ddof 1) of the per-seed means behind Tables 3 and 4."""
+    rows = _load(os.path.join(root, RQ1, "per_query.csv"))
+    src = f"{RQ1}/per_query.csv (per-seed means, sd over seeds, ddof 1)"
+    for cond, tag in SIZE.items():
+        ps = _per_seed(rows, "instability", cond)
+        for did, short in DATASETS.items():
+            v = [np.mean(x) for (d, s), x in sorted(ps.items()) if d == did]
+            b.put(f"rq1sd_{short}_{tag}", float(np.std(v, ddof=1)), src)
+            b.put(f"rq1_{short}_{tag}_seeds", len(v), src)
+    ref = "size-0.50"
+    rho = _per_seed(rows, "rho_bar", ref)
+    flip = _per_seed(rows, "flip_rate", ref); expl = _per_seed(rows, "rho_bar_explainer", "explainer")
+    share = _per_seed(rows, "share_model", ref)
+    for did, short in DATASETS.items():
+        seeds = sorted(s for (d, s) in rho if d == did)
+        q = [q_lab(rows, did, s) for s in seeds]
+        b.put(f"ctrlsd_{short}_q", float(np.std(q, ddof=1)), src)
+        b.put(f"ctrlsd_{short}_flip_pct", float(np.std([100 * np.mean(flip[(did, s)]) for s in seeds], ddof=1)), src)
+        if any(d == did for (d, s) in expl):
+            e = [(1 - np.mean(expl[(did, s)])) / (1 - np.mean(rho[(did, s)])) for s in seeds]
+            b.put(f"ctrlsd_{short}_e", float(np.std(e, ddof=1)), src)
+        if any(d == did for (d, s) in share):
+            sh = [np.mean(share[(did, s)]) for s in seeds]
+            b.put(f"ctrlsd_{short}_share", float(np.std(sh, ddof=1)), src)
+            b.put(f"ctrl_{short}_share_min", float(min(sh)), src)
+            b.put(f"ctrl_{short}_share_max", float(max(sh)), src)
+
+
+def kendall_by_dataset(b: Book, root="."):
+    S = _load(os.path.join(root, MC))
+    for did, v in S["A5_kendall"]["datasets"].items():
+        short = DATASETS[int(did)]
+        b.put(f"ck_{short}_K", v["0"]["K_mean"], MC)
+        for k in ("0", "1"):
+            b.put(f"ck_{short}_bound{k}", v[k]["bound_mean"], MC)
+
+
+def no_fingerprint(b: Book, root="."):
+    """RQ1 without TabPFN's fingerprint column, on the two datasets of the ablation round."""
+    root_nofp = os.path.join(root, "results-invariant/rq1_analysis/results_rq1_M10_nq30_nofp/summary.csv")
+    rows = _load(root_nofp)
+    src = "results-invariant/rq1_analysis/results_rq1_M10_nq30_nofp/summary.csv"
+    seen = 0
+    for r in rows:
+        did = int(r["dataset_id"])
+        if r["condition"] in SIZE and did in DATASETS:
+            b.put(f"rq1nofp_{DATASETS[did]}_{SIZE[r['condition']]}", float(r["instability_mean"]), src); seen += 1
+    if not seen:
+        raise Missing(f"{src} holds no size or ratio row")
+
+
 def build(root=".") -> dict:
     b = Book()
-    for part in (environment, a0, rq1, rq2, certificate, cost):
+    for part in (environment, a0, rq1, rq2, certificate, cost, robustness_holm, seed_spread, kendall_by_dataset,
+                 no_fingerprint):
         part(b, root)
     return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
 

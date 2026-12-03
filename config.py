@@ -201,6 +201,7 @@ RQ1_CROSS_TERMS = "reference"            # "all" | "reference" | "none"
 # Bootstrap at the full pool, drawn with the same queries as the size levels, on these datasets:
 # it changes the membership, the number of distinct rows and adds repeated rows all at once.
 RQ1_BOOTSTRAP_DATASETS = (37, 1464)
+RQ1_DECOMP_DATASETS = (15, 37, 1480, 1464)  # exact Shapley (d <= RQ1_EXACT_MAX_D): decomposition beyond the reference
 # Where the RQ1 campaign writes: the reportable tree (supervisor, 2026-09-30). A probe run of the
 # same plan (run_rq1 --probe) and any stand-in model write to the probe tree instead.
 RQ1_RESULTS_DIR = "results"

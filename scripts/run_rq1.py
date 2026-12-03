@@ -26,14 +26,14 @@ from src import rq1 as R
 LOCK = os.path.join(C.INVARIANT_DIR, "locked_datasets_v2.json")
 
 
-def root_dir(M: int, n_queries: int, model: str, probe: bool = False, fingerprint: bool = True) -> str:
+def root_dir(M: int, n_queries: int, model: str, probe: bool = False, fingerprint: bool = True, tag: str = "") -> str:
     """The campaign writes into the reportable tree; a probe run, or any stand-in model, into the
     probe tree, whatever it is asked. A run without TabPFN's fingerprint column has its own root."""
     base = C.RQ1_RESULTS_DIR if (model == "tabpfn" and not probe) else C.RESULTS_DIR
     # '/' on every operating system: the root is compared with the round's result directories
     # and written into the completion file, so it must not depend on os.sep.
     return (f"{base}/rq1_M{M}_nq{n_queries}" + ("" if model == "tabpfn" else f"_{model}")
-            + ("" if fingerprint else "_nofp"))
+            + ("" if fingerprint else "_nofp") + (f"_{tag}" if tag else ""))
 
 
 def check_measurement_gpu(gpu: str, env: dict | None = None) -> None:
@@ -155,7 +155,12 @@ def main(argv=None):
                     help="name of the completion file for a filtered plan (default: COMPLETE, full plan only)")
     ap.add_argument("--no-fingerprint", action="store_true",
                     help="turn off TabPFN's fingerprint column (a separate result root, suffix _nofp)")
+    ap.add_argument("--root-tag", default="",
+                    help="a separate result root with this suffix, e.g. decomp: chunks already done in the "
+                         "campaign root are run again there with other settings (such as --cross-terms all)")
     args = ap.parse_args(argv)
+    if args.root_tag and not args.root_tag.replace("-", "").isalnum():
+        raise SystemExit(f"--root-tag must be letters, digits or '-', got {args.root_tag!r}")
     fingerprint = not args.no_fingerprint
 
     from tools.run_manifest import code_hash, git_state, write_manifest
@@ -165,7 +170,7 @@ def main(argv=None):
     if unknown:
         raise SystemExit(f"datasets {unknown} are not in {LOCK}")
     plan = build_plan([locked[i] for i in ids], args.seeds, args.conditions)
-    root = root_dir(args.m, args.n_queries, args.model, args.probe, fingerprint)
+    root = root_dir(args.m, args.n_queries, args.model, args.probe, fingerprint, args.root_tag)
     reportable = args.model == "tabpfn" and not args.probe          # the same rule as root_dir
     if reportable:
         check_measurement_gpu(current_gpu())

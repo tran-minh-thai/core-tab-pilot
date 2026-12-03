@@ -161,11 +161,26 @@ ROUNDS = {
     # independence at each precision, the frozen column typing, and how often TabPFN's own
     # typing would differ across contexts drawn like the RQ1 ones.
     "m4-report-checks": {
-        "commands": [["-m", "scripts.batch_invariance", "--reportable"], ["-m", "scripts.typing_check", "--reportable"],
+        "commands": [["-m", "scripts.tabpfn_config", "--reportable"],
+                     ["-m", "scripts.batch_invariance", "--reportable"], ["-m", "scripts.typing_check", "--reportable"],
+                     *[["-m", "scripts.duplication_check", "--reportable", "--no-fingerprint", "--seed", str(s)]
+                       for s in _C.RQ1_SEEDS],
                      ["-m", "scripts.typing_survey", "--reportable"]],
-        "stops": {1: ["typing_frozen_reportable"]},
+        "stops": {2: ["typing_frozen_reportable"]},
         "results": [_C.RQ1_RESULTS_DIR],
         "manifest": f"{_C.RQ1_RESULTS_DIR}/run_meta_typing_survey.json",
+    },
+    # The model-versus-baseline decomposition at the smallest size and the strongest class shift, on
+    # the exact-Shapley datasets: the campaign recorded it at the reference size only. Same seeds
+    # and random streams as the campaign, so the contexts are the campaign's; a separate root.
+    "m4-decomp": {
+        "commands": [["-m", "scripts.run_rq1", "--datasets", *[str(d) for d in _C.RQ1_DECOMP_DATASETS],
+                      "--conditions", "size-0.25", "ratio-0.25x", "--cross-terms", "all", "--root-tag", "decomp",
+                      "--marker", "DECOMP", "--max-minutes", "30"]],
+        "repeat_minutes": 600,
+        "stops": {},
+        "results": [_C.RQ1_RESULTS_DIR],
+        "done_file": f"{_RQ1_ROOT}_decomp/DECOMP.json",
     },
 }
 

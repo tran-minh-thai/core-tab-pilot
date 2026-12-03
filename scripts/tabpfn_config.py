@@ -28,11 +28,18 @@ def resolved_config(est) -> dict:
 
 
 def main(argv=None):
-    argparse.ArgumentParser().parse_args(argv)
+    ap = argparse.ArgumentParser()
+    ap.add_argument("--reportable", action="store_true",
+                    help=f"write to {C.RQ1_RESULTS_DIR}/ instead of {C.RESULTS_DIR}/, on the measurement GPU only")
+    args = ap.parse_args(argv)
+    out_dir = C.RQ1_RESULTS_DIR if args.reportable else C.RESULTS_DIR
+    if args.reportable:
+        from scripts.run_rq1 import check_measurement_gpu, current_gpu
+        check_measurement_gpu(current_gpu())
     from sklearn.datasets import make_classification
     from src.models import TabPFNContextModel
     from tools.run_manifest import write_manifest
-    write_manifest(C.RESULTS_DIR, "tabpfn_config")
+    write_manifest(out_dir, "tabpfn_config")
     X, y = make_classification(n_samples=120, n_features=5, n_informative=3, n_redundant=0, random_state=0)
     out = {}
     for name, fp in (("default", True), ("no_fingerprint", False)):
@@ -43,7 +50,7 @@ def main(argv=None):
     differ = sorted(k for k in out["default"] if out["default"][k] != out["no_fingerprint"].get(k))
     out["fields_that_differ"] = differ
     print(f"fields that differ between the two: {differ}")
-    path = os.path.join(C.RESULTS_DIR, "tabpfn_resolved_config.json")
+    path = os.path.join(out_dir, "tabpfn_resolved_config.json")
     with open(path, "w") as f:
         json.dump(out, f, indent=2)
     print(f"-> {path}")

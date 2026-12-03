@@ -78,3 +78,40 @@ def test_cost_sums_the_chunk_seconds(built):
     assert built["cost_rq1_total_h"]["value"] == pytest.approx(total / 3600)
     bw = sum(json.load(open(f))["seconds"] for f in glob.glob(os.path.join(ROOT, "results", "rq1_M10_nq30", "15", "seed*", "*.done.json")))
     assert built["cost_rq1_bw_h"]["value"] == pytest.approx(bw / 3600)
+
+
+def test_holm_by_hand():
+    adj = RN.holm({"a": 0.01, "b": 0.04, "c": 0.03})
+    assert adj == pytest.approx({"a": 0.03, "c": 0.06, "b": 0.06})
+    assert RN.holm({"a": 0.6, "b": 0.7}) == pytest.approx({"a": 1.0, "b": 1.0})
+
+
+@needs_data
+def test_seed_spread_matches_the_registered_cells(built):
+    H = json.load(open(os.path.join(ROOT, RN.RQ1, "hypotheses.json")))
+    for did, short in NAMES.items():
+        cells = [v for k, v in H["H3"]["cells"].items() if k.startswith(f"{did}/")]
+        if cells:
+            assert built[f"ctrlsd_{short}_share"]["value"] == pytest.approx(np.std(cells, ddof=1))
+            assert built[f"ctrl_{short}_share_min"]["value"] == pytest.approx(min(cells))
+            assert built[f"ctrl_{short}_share_max"]["value"] == pytest.approx(max(cells))
+    rows = list(csv.DictReader(open(os.path.join(ROOT, RN.RQ1, "per_query.csv"))))
+    for did, short in NAMES.items():                       # instability sd recomputed independently
+        per = {}
+        for r in rows:
+            if int(r["dataset_id"]) == did and r["condition"] == "size-0.25":
+                per.setdefault(r["seed"], []).append(float(r["instability"]))
+        assert len(per) == 3
+        assert built[f"rq1sd_{short}_f025"]["value"] == pytest.approx(np.std([np.mean(v) for v in per.values()], ddof=1))
+
+
+@needs_data
+def test_kendall_and_no_fingerprint_keys(built):
+    S = json.load(open(os.path.join(ROOT, RN.MC)))
+    assert built["ck_bw_bound1"]["value"] == S["A5_kendall"]["datasets"]["15"]["1"]["bound_mean"]
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "results-invariant/rq1_analysis/results_rq1_M10_nq30_nofp/summary.csv"))))
+    dia = [float(r["instability_mean"]) for r in rows if r["dataset_id"] == "37" and r["condition"] == "size-0.25"]
+    assert built["rq1nofp_dia_f025"]["value"] == pytest.approx(dia[0])
+    assert {k for k in built if k.startswith("rq1nofp_")} == {f"rq1nofp_{d}_{t}" for d in ("dia", "blood")
+                                                              for t in ("f025", "f050", "f080", "r050", "r025")}
+    assert "l1_bw_alpha" in built and not any(k.endswith("_gamma") for k in built if k.startswith("l1_"))

@@ -98,8 +98,9 @@ def test_round_manifests_are_where_their_commands_write():
             assert len(runs) == 1, name
             cmd = runs[0]
             marker = cmd[cmd.index("--marker") + 1] if "--marker" in cmd else "COMPLETE"
+            tag = cmd[cmd.index("--root-tag") + 1] if "--root-tag" in cmd else ""
             root = (root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe="--probe" in cmd,
-                             fingerprint="--no-fingerprint" not in cmd) if "scripts.run_rq1" in cmd
+                             fingerprint="--no-fingerprint" not in cmd, tag=tag) if "scripts.run_rq1" in cmd
                     else rq2_root_dir(C.RQ2_N_QUERIES, "tabpfn", probe="--probe" in cmd))
             assert Path(spec["done_file"]) == Path(root) / f"{marker}.json", name
             assert "--m" not in cmd and "--n-queries" not in cmd and "--model" not in cmd, name
@@ -471,7 +472,7 @@ def test_report_checks_round_writes_the_reportable_tree_only():
             CHECKS["typing_frozen_reportable"]()
 
 
-@pytest.mark.parametrize("module", ["scripts.batch_invariance", "scripts.typing_check", "scripts.typing_survey"])
+@pytest.mark.parametrize("module", ["scripts.batch_invariance", "scripts.typing_check", "scripts.typing_survey", "scripts.tabpfn_config"])
 def test_reportable_checks_refuse_another_gpu(module, monkeypatch):
     import importlib
     import scripts.run_rq1 as RR
@@ -479,3 +480,22 @@ def test_reportable_checks_refuse_another_gpu(module, monkeypatch):
     m = importlib.import_module(module)
     with pytest.raises(SystemExit):
         m.main(["--reportable"])
+
+
+def test_decomposition_round_uses_its_own_root_and_the_campaign_streams():
+    import config as C
+    from scripts.run_rq1 import root_dir
+    from scripts.run_round import ROUNDS
+    spec = ROUNDS["m4-decomp"]
+    cmd = spec["commands"][0]
+    assert "--root-tag" in cmd and cmd[cmd.index("--root-tag") + 1] == "decomp"
+    assert cmd[cmd.index("--cross-terms") + 1] == "all"
+    assert spec["done_file"] == root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", tag="decomp") + "/DECOMP.json"
+    assert root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", tag="decomp") != root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn")
+    assert all(d in C.RQ1_DECOMP_DATASETS for d in (15, 37, 1480, 1464))
+
+
+def test_root_tag_is_refused_when_it_is_not_a_plain_name():
+    from scripts import run_rq1
+    with pytest.raises(SystemExit, match="root-tag"):
+        run_rq1.main(["--root-tag", "../x"])
