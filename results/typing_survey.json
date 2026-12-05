@@ -1,0 +1,359 @@
+{
+ "seed": 11,
+ "n_per_condition": 100,
+ "datasets": {
+  "15": {
+   "declared": [],
+   "conditions": {
+    "size-0.25": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.50": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.80": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.50x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.25x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    }
+   },
+   "contexts": 500,
+   "differ": 0
+  },
+  "29": {
+   "declared": [
+    0,
+    3,
+    4,
+    5,
+    7,
+    8,
+    10,
+    11
+   ],
+   "conditions": {
+    "size-0.25": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "4": 100,
+      "5": 100
+     }
+    },
+    "size-0.50": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "4": 100,
+      "5": 100
+     }
+    },
+    "size-0.80": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "4": 100,
+      "5": 100
+     }
+    },
+    "ratio-0.50x": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "4": 100,
+      "5": 100
+     }
+    },
+    "ratio-0.25x": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "4": 100,
+      "5": 100
+     }
+    }
+   },
+   "contexts": 500,
+   "differ": 500
+  },
+  "31": {
+   "declared": [
+    0,
+    2,
+    3,
+    5,
+    6,
+    8,
+    9,
+    11,
+    13,
+    14,
+    16,
+    17,
+    18,
+    19
+   ],
+   "conditions": {
+    "size-0.25": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "0": 100,
+      "2": 100,
+      "3": 100,
+      "5": 100,
+      "6": 100,
+      "8": 100,
+      "11": 100,
+      "15": 28,
+      "16": 98
+     }
+    },
+    "size-0.50": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "0": 100,
+      "2": 100,
+      "3": 100,
+      "5": 100,
+      "6": 100,
+      "8": 100,
+      "11": 100,
+      "16": 100,
+      "15": 6
+     }
+    },
+    "size-0.80": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "0": 100,
+      "2": 100,
+      "3": 100,
+      "5": 100,
+      "6": 100,
+      "8": 100,
+      "11": 100,
+      "16": 100
+     }
+    },
+    "ratio-0.50x": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "0": 100,
+      "2": 100,
+      "3": 100,
+      "5": 100,
+      "6": 100,
+      "8": 100,
+      "11": 100,
+      "16": 100,
+      "15": 3
+     }
+    },
+    "ratio-0.25x": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "0": 100,
+      "2": 100,
+      "3": 100,
+      "5": 100,
+      "6": 100,
+      "8": 100,
+      "11": 100,
+      "16": 100,
+      "15": 2
+     }
+    }
+   },
+   "contexts": 500,
+   "differ": 500
+  },
+  "37": {
+   "declared": [],
+   "conditions": {
+    "size-0.25": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.50": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.80": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.50x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.25x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "bootstrap-1.00": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    }
+   },
+   "contexts": 600,
+   "differ": 0
+  },
+  "1464": {
+   "declared": [],
+   "conditions": {
+    "size-0.25": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.50": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.80": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.50x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.25x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "bootstrap-1.00": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    }
+   },
+   "contexts": 600,
+   "differ": 0
+  },
+  "1480": {
+   "declared": [
+    1
+   ],
+   "conditions": {
+    "size-0.25": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.50": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "size-0.80": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.50x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    },
+    "ratio-0.25x": {
+     "contexts": 100,
+     "differ": 0,
+     "columns": {}
+    }
+   },
+   "contexts": 500,
+   "differ": 0
+  },
+  "46938": {
+   "declared": [
+    4,
+    5,
+    6,
+    7,
+    8,
+    10,
+    11,
+    12
+   ],
+   "conditions": {
+    "size-0.25": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "5": 100,
+      "6": 100,
+      "11": 100
+     }
+    },
+    "size-0.50": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "5": 100,
+      "6": 100,
+      "11": 100
+     }
+    },
+    "size-0.80": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "5": 100,
+      "6": 100,
+      "11": 100
+     }
+    },
+    "ratio-0.50x": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "5": 100,
+      "6": 100,
+      "11": 100
+     }
+    },
+    "ratio-0.25x": {
+     "contexts": 100,
+     "differ": 100,
+     "columns": {
+      "5": 100,
+      "6": 100,
+      "11": 100
+     }
+    }
+   },
+   "contexts": 500,
+   "differ": 500
+  }
+ }
+}

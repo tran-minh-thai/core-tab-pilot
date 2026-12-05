@@ -1,0 +1,114 @@
+{
+  "tolerance": 1e-05,
+  "precisions": [
+    "autocast",
+    "float32"
+  ],
+  "rule": "a precision passes when single <= tolerance and companions <= tolerance on every pool",
+  "pools": {
+    "synthetic_n500_d9": {
+      "autocast": {
+        "repeat": 0.0,
+        "single": 0.00032329559326171875,
+        "companions": 0.0,
+        "shapley_max_abs_diff": 1.6442313790328983e-05,
+        "shapley_rank_changes": 0,
+        "n_queries": 30,
+        "between_context_median_abs_diff": 0.016854351989570117,
+        "between_context_rank_changes": 29,
+        "model": {
+          "model": "TabPFNClassifier",
+          "tabpfn_model_version": "v3.5",
+          "tabpfn_checkpoint": "tabpfn-v3.5-20260909.safetensors",
+          "fit_mode": "fit_with_cache",
+          "passthrough_inf": false,
+          "categorical_features_indices": null,
+          "inference_precision": "autocast",
+          "freeze_column_types": true,
+          "fingerprint": true
+        },
+        "shapley_diff_over_between_context": 0.0009755530085347622,
+        "passes": false
+      },
+      "float32": {
+        "repeat": 0.0,
+        "single": 5.811452865600586e-07,
+        "companions": 0.0,
+        "shapley_max_abs_diff": 7.674216278008572e-07,
+        "shapley_rank_changes": 0,
+        "n_queries": 30,
+        "between_context_median_abs_diff": 0.016860938920742932,
+        "between_context_rank_changes": 29,
+        "model": {
+          "model": "TabPFNClassifier",
+          "tabpfn_model_version": "v3.5",
+          "tabpfn_checkpoint": "tabpfn-v3.5-20260909.safetensors",
+          "fit_mode": "fit_with_cache",
+          "passthrough_inf": false,
+          "categorical_features_indices": null,
+          "inference_precision": "float32",
+          "freeze_column_types": true,
+          "fingerprint": true
+        },
+        "shapley_diff_over_between_context": 4.551476233964335e-05,
+        "passes": true
+      },
+      "precision_shapley_max_abs_diff": 0.0011712502126419028,
+      "precision_rank_changes": 2
+    },
+    "diabetes_seed11": {
+      "autocast": {
+        "repeat": 0.0,
+        "single": 9.372830390930176e-05,
+        "companions": 0.0,
+        "shapley_max_abs_diff": 0.0,
+        "shapley_rank_changes": 0,
+        "n_queries": 30,
+        "between_context_median_abs_diff": 0.013734491267019788,
+        "between_context_rank_changes": 30,
+        "model": {
+          "model": "TabPFNClassifier",
+          "tabpfn_model_version": "v3.5",
+          "tabpfn_checkpoint": "tabpfn-v3.5-20260909.safetensors",
+          "fit_mode": "fit_with_cache",
+          "passthrough_inf": false,
+          "categorical_features_indices": null,
+          "inference_precision": "autocast",
+          "freeze_column_types": true,
+          "fingerprint": true
+        },
+        "shapley_diff_over_between_context": 0.0,
+        "passes": false
+      },
+      "float32": {
+        "repeat": 0.0,
+        "single": 2.086162567138672e-07,
+        "companions": 0.0,
+        "shapley_max_abs_diff": 1.2503670794583588e-07,
+        "shapley_rank_changes": 0,
+        "n_queries": 30,
+        "between_context_median_abs_diff": 0.013776447606228646,
+        "between_context_rank_changes": 30,
+        "model": {
+          "model": "TabPFNClassifier",
+          "tabpfn_model_version": "v3.5",
+          "tabpfn_checkpoint": "tabpfn-v3.5-20260909.safetensors",
+          "fit_mode": "fit_with_cache",
+          "passthrough_inf": false,
+          "categorical_features_indices": null,
+          "inference_precision": "float32",
+          "freeze_column_types": true,
+          "fingerprint": true
+        },
+        "shapley_diff_over_between_context": 9.076121183032985e-06,
+        "passes": true
+      },
+      "precision_shapley_max_abs_diff": 0.00034795779557455185,
+      "precision_rank_changes": 0
+    }
+  },
+  "verdict": {
+    "autocast": false,
+    "float32": true
+  }
+}
