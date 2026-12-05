@@ -115,3 +115,44 @@ def test_kendall_and_no_fingerprint_keys(built):
     assert {k for k in built if k.startswith("rq1nofp_")} == {f"rq1nofp_{d}_{t}" for d in ("dia", "blood")
                                                               for t in ("f025", "f050", "f080", "r050", "r025")}
     assert "l1_bw_alpha" in built and not any(k.endswith("_gamma") for k in built if k.startswith("l1_"))
+
+
+@needs_data
+def test_report_check_keys_recomputed_from_the_raw_files(built):
+    d = json.load(open(os.path.join(ROOT, "results/duplication_check_s11_nofp.json")))
+    assert d["fingerprint"] is False
+    for did, short in NAMES.items():
+        v = d["datasets"][str(did)]; q = "phi" if v["exact"] else "prob"; st = v[q]["stats"]
+        assert built[f"a0nofp_{short}_dbl"]["value"] == pytest.approx(st["doubled"]["max"] / st["other"]["median"])
+    sv = json.load(open(os.path.join(ROOT, "results/typing_survey.json")))
+    cols = set()
+    for x in sv["datasets"]["31"]["conditions"].values():
+        cols |= set(x["columns"])
+    assert built["survey_cg_columns"]["value"] == len(cols)
+    assert built["env_lime"]["value"] == "0.2.0.1"
+
+
+@needs_data
+def test_decomposition_share_matches_the_analysis_summary(built):
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/summary.csv"))))
+    checked = 0
+    for r in rows:
+        short = NAMES[int(r["dataset_id"])]
+        tag = {"size-0.25": "f025", "ratio-0.25x": "r025"}[r["condition"]]
+        assert built[f"decomp_{short}_{tag}_share"]["value"] == pytest.approx(float(r["share_model_mean"]))
+        checked += 1
+    assert checked == 8
+
+
+def test_lime_version_needs_the_pin_and_every_later_run_to_agree():
+    assert RN.established_version("0.2.0.1", {"0.2.0.1"}) == "0.2.0.1"
+    for later in ({"0.2.0.2"}, {"0.2.0.1", "unknown"}, set()):
+        with pytest.raises(ValueError):
+            RN.established_version("0.2.0.1", later)
+    with pytest.raises(ValueError):
+        RN.established_version(None, {"0.2.0.1"})
+
+
+def test_survey_columns_take_the_union_over_conditions():
+    v = {"conditions": {"a": {"columns": {"4": 3}}, "b": {"columns": {"5": 1, "4": 2}}, "c": {"columns": {}}}}
+    assert RN.survey_columns(v) == [4, 5]

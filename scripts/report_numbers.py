@@ -27,6 +27,7 @@ import os
 import sys
 
 import numpy as np
+from pathlib import Path
 
 from tools.run_manifest import code_hash, git_state
 
@@ -36,6 +37,7 @@ RQ2 = "results-invariant/rq2_analysis/results_rq2_nq30"
 MC = "results-invariant/margin_certificate/results_rq1_M10_nq30/summary.json"
 DUP = "results/duplication_check_s11.json"
 OUT = "results-invariant/report_numbers/numbers.json"
+CAMPAIGN_ROOTS = ("rq1_M10_nq30", "rq1_M10_nq30_nofp", "rq2_nq30")   # one environment, one code hash
 SIZE = {"size-0.25": "f025", "size-0.50": "f050", "size-0.80": "f080", "ratio-0.50x": "r050", "ratio-0.25x": "r025"}
 
 
@@ -73,15 +75,25 @@ def environment(b: Book, root="."):
     b.put("env_gpu", m["gpus"][0]["name"], src)
     b.put("env_gpu_mem_gb", m["gpus"][0]["memory_gb"], src)
     b.put("env_os", f"{m['os']['system']} {m['os']['release']} ({m['os']['version']})", src)
-    metas = sorted(glob.glob(os.path.join(root, "results", "rq*", "run_meta_*.json")))
+    metas = sorted(f for sub in CAMPAIGN_ROOTS for f in glob.glob(os.path.join(root, "results", sub, "run_meta_*.json")))
     if not metas:
-        raise Missing("no run_meta in results/rq*/")
+        raise Missing(f"no run_meta in results/{{{','.join(CAMPAIGN_ROOTS)}}}/")
     libs = {json.dumps(_load(f)["libraries"], sort_keys=True) for f in metas}
     codes = {_load(f)["code"]["code_sha256"] for f in metas}
     if len(libs) != 1 or len(codes) != 1:
         raise ValueError(f"campaign mixes {len(libs)} library sets and {len(codes)} code hashes")
     lib = json.loads(libs.pop())
-    src = f"results/rq*/run_meta_*.json ({len(metas)} files, identical libraries)"
+    src = f"results/{{{','.join(CAMPAIGN_ROOTS)}}}/run_meta_*.json ({len(metas)} files, identical libraries)"
+    if lib.get("lime") in (None, "unknown"):
+        # the campaign's recorder read only __version__, which lime lacks; the version is the one
+        # pinned in requirements.txt (unchanged since the campaign), confirmed by a later run on the
+        # same machine that reads the distribution metadata
+        pin = next((l.split("==")[1].split()[0] for l in open(os.path.join(root, "requirements.txt"))
+                    if l.lower().startswith("lime==")), None)
+        later = {_load(f)["libraries"].get("lime") for f in glob.glob(os.path.join(root, "results", "run_meta_*.json"))
+                 if _load(f)["utc"] > "2026-12"}
+        lib["lime"] = established_version(pin, later)
+        b.put("env_lime_source", "requirements.txt pin, confirmed by the report-checks run", "requirements.txt")
     for k in ("python", "torch", "shapiq", "lime", "tabpfn", "numpy", "scipy", "sklearn"):
         b.put(f"env_{k}", lib[k], src)
     b.put("env_code_sha", codes.pop()[:12], src)
@@ -349,10 +361,94 @@ def no_fingerprint(b: Book, root="."):
         raise Missing(f"{src} holds no size or ratio row")
 
 
+def established_version(pin, later: set) -> str:
+    """The pinned version, accepted only when every later run on the machine read exactly it."""
+    if pin is None or later != {pin}:
+        raise ValueError(f"lime version not established: pin {pin}, later runs {sorted(map(str, later))}")
+    return pin
+
+
+def survey_columns(dataset: dict) -> list[int]:
+    """Columns whose inferred typing differed from the declared one in any condition."""
+    return sorted({int(c) for x in dataset["conditions"].values() for c in x["columns"]})
+
+
+def report_checks(b: Book, root="."):
+    """The checks of the measurement round for the report: no-fingerprint duplication check (every
+    seed), resolved TabPFN configuration, batch independence, frozen typing, typing survey."""
+    status = {"invariant": "met", "NOT invariant": "not met", "UNTESTED": "untested"}
+    seeds = []
+    for f in sorted(glob.glob(os.path.join(root, "results", "duplication_check_s*_nofp.json"))):
+        d = _load(f); seed = d["seed"]; seeds.append(seed)
+        if d["fingerprint"]:
+            raise ValueError(f"{f} was made with the fingerprint column on")
+        src = Path(os.path.relpath(f, root)).as_posix()
+        for s_, n in d["summary"].items():
+            b.put(f"a0nofp_s{seed}_count_{s_.replace(' ', '_').lower()}", n, src + "#summary")
+        if seed == 11:
+            for did, short in DATASETS.items():
+                v = d["datasets"][str(did)]; q = "phi" if v["exact"] else "prob"
+                for name, key in (("permuted", "perm"), ("doubled", "dbl"), ("half_doubled", "half")):
+                    b.put(f"a0nofp_{short}_{key}", v[q]["ratios"][name], f"{src}#datasets/{did}/{q}")
+                b.put(f"a0nofp_{short}_status", status[v[q]["status"]], f"{src}#datasets/{did}/{q}")
+    if not seeds:
+        raise Missing("no results/duplication_check_s*_nofp.json")
+    b.put("a0nofp_seeds", len(seeds), "results/duplication_check_s*_nofp.json")
+    c = _load(os.path.join(root, "results/tabpfn_resolved_config.json")); src = "results/tabpfn_resolved_config.json"
+    dflt = c["default"]
+    for k in ("N_ESTIMATORS", "FINGERPRINT_FEATURE", "OUTLIER_REMOVAL_STD", "FEATURE_SHIFT_METHOD", "CLASS_SHIFT_METHOD",
+              "POLYNOMIAL_FEATURES", "SUBSAMPLE_SAMPLES", "SOFTMAX_TEMPERATURE", "MIN_UNIQUE_FOR_NUMERICAL_FEATURES"):
+        b.put(f"cfg_{k.lower()}", str(dflt[k]), src + "#default")
+    pt = dflt["PREPROCESS_TRANSFORMS"]
+    b.put("cfg_preprocess_transforms", "; ".join(f"{t['name']}/{t['categorical_name']}" for t in pt), src + "#default")
+    b.put("cfg_fields_differ_nofp", ", ".join(c["fields_that_differ"]), src + "#fields_that_differ")
+    bi = _load(os.path.join(root, "results/batch_invariance.json")); src = "results/batch_invariance.json"
+    b.put("batch_tolerance", bi["tolerance"], src)
+    for prec, ok in bi["verdict"].items():
+        b.put(f"batch_{prec}_passes", "met" if ok else "not met", src + "#verdict")
+    for pool, v in bi["pools"].items():
+        tag = "syn" if pool.startswith("synthetic") else "dia"
+        for prec in bi["precisions"]:
+            r = v[prec]
+            for k in ("single", "companions", "shapley_max_abs_diff", "shapley_rank_changes",
+                      "between_context_rank_changes", "n_queries"):
+                b.put(f"batch_{tag}_{prec}_{k}", r[k], f"{src}#pools/{pool}/{prec}")
+    tc = _load(os.path.join(root, "results/typing_check.json")); src = "results/typing_check.json"
+    b.put("typing_frozen", "met" if tc["frozen"] else "not met", src)
+    b.put("typing_contexts", len(tc["contexts"]), src)
+    b.put("typing_few", tc["n_few"], src); b.put("typing_full", tc["n_full"], src)
+    sv = _load(os.path.join(root, "results/typing_survey.json")); src = "results/typing_survey.json"
+    b.put("survey_per_condition", sv["n_per_condition"], src)
+    for did, short in DATASETS.items():
+        v = sv["datasets"][str(did)]
+        cols = survey_columns(v)
+        b.put(f"survey_{short}_differ", v["differ"], src); b.put(f"survey_{short}_contexts", v["contexts"], src)
+        b.put(f"survey_{short}_columns", len(cols), src)
+
+
+def decomposition(b: Book, root="."):
+    """Model share of the decomposition at the smallest size and the strongest class shift (exact
+    datasets), from the separate decomposition root; its contexts and explanations are the campaign's."""
+    rel = "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp"
+    rows = _load(os.path.join(root, rel, "per_query.csv"))
+    src = f"{rel}/per_query.csv"
+    for cond, tag in (("size-0.25", "f025"), ("ratio-0.25x", "r025")):
+        per = _per_seed(rows, "share_model", cond)
+        for did, short in DATASETS.items():
+            v = [np.mean(x) for (d, s_), x in sorted(per.items()) if d == did]
+            if not v:
+                continue
+            b.put(f"decomp_{short}_{tag}_share", float(np.mean([y for (d, s_), x in per.items() if d == did for y in x])), src)
+            b.put(f"decomp_{short}_{tag}_share_sd", float(np.std(v, ddof=1)), src)
+            b.put(f"decomp_{short}_{tag}_share_min", float(min(v)), src)
+            b.put(f"decomp_{short}_{tag}_share_max", float(max(v)), src)
+            b.put(f"decomp_{short}_{tag}_seeds", len(v), src)
+
+
 def build(root=".") -> dict:
     b = Book()
     for part in (environment, a0, rq1, rq2, certificate, cost, robustness_holm, seed_spread, kendall_by_dataset,
-                 no_fingerprint):
+                 no_fingerprint, report_checks, decomposition):
         part(b, root)
     return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
 

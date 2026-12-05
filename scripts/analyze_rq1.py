@@ -64,7 +64,9 @@ def hypotheses(rows: list[dict]) -> dict:
                     R.reference_name(C.RQ1_REFERENCE_SIZE), bootstrap=boot, explainer=expl)
 
 
-def analyse(root: str, out_dir: str) -> dict:
+def analyse(root: str, out_dir: str, only: list[str] | None = None) -> dict:
+    """only: a subset of conditions the root was run for (a filtered plan); then just those are
+    required, and the registered hypotheses, which need the full plan, are not evaluated."""
     if not os.path.isdir(root):
         raise SystemExit(f"{root} does not exist")
     chunks = discover(root)
@@ -91,12 +93,16 @@ def analyse(root: str, out_dir: str) -> dict:
         typing_checked += sum(1 for r in records if r["record"] == "context" and r.get("model_categorical") is not None)
         decomposition_checked += sum(1 for r in records if r["record"] == "cross")
     for (did, seed), (d, conds) in sorted(seen.items()):
-        missing = [c for c in expected_conditions(did, d) if c not in conds]
+        wanted = [c for c in expected_conditions(did, d) if not only or c in only]
+        missing = [c for c in wanted if c not in conds]
+        extra = sorted(conds - set(wanted))
+        if only and extra:
+            plan_errors.append(f"dataset {did} seed {seed}: conditions {extra} are outside --conditions")
         if missing:
             plan_errors.append(f"dataset {did} seed {seed}: conditions {missing} have no finished chunk")
     errors = chunk_errors + plan_errors
     from tools.run_manifest import code_hash, git_state
-    integrity = {"root": Path(root).as_posix(), "chunks_found": len(chunks),
+    integrity = {"root": Path(root).as_posix(), "conditions": only or "full plan", "chunks_found": len(chunks),
         "chunks_used": len(chunks) - len(chunk_errors), "rows": len(rows),
         "contexts_with_typing_checked": typing_checked, "decomposition_terms_checked": decomposition_checked,
         "chunk_code_sha256": sorted(code_hashes), "errors": errors,
@@ -107,8 +113,9 @@ def analyse(root: str, out_dir: str) -> dict:
         write_csv(os.path.join(out_dir, "per_query.csv"), rows)
         write_csv(os.path.join(out_dir, "summary.csv"), summarise(rows))
         write_csv(os.path.join(out_dir, "discordance_by_pair.csv"), discordance)
-        with open(os.path.join(out_dir, "hypotheses.json"), "w") as f:
-            json.dump(hypotheses(rows), f, indent=2)
+        if not only:
+            with open(os.path.join(out_dir, "hypotheses.json"), "w") as f:
+                json.dump(hypotheses(rows), f, indent=2)
     return integrity
 
 
@@ -116,13 +123,15 @@ def main(argv=None):
     ap = argparse.ArgumentParser()
     ap.add_argument("--probe", action="store_true", help=f"analyse the probe root in {C.RESULTS_DIR}/")
     ap.add_argument("--root", default=None, help="an RQ1 root to analyse instead of the configured one")
+    ap.add_argument("--conditions", nargs="*", default=None,
+                    help="the conditions a filtered root was run for; no hypotheses are evaluated then")
     args = ap.parse_args(argv)
     from scripts.run_rq1 import root_dir
     root = args.root or root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe=args.probe)
     tree = Path(root).parts[0]
     out_dir = os.path.join(C.INVARIANT_DIR, "rq1_analysis", f"{tree}_{Path(root).name}")
     print(f"analysing {Path(root).as_posix()} -> {Path(out_dir).as_posix()}")
-    integrity = analyse(root, out_dir)
+    integrity = analyse(root, out_dir, args.conditions)
     print(f"{integrity['chunks_found']} chunks, {integrity['rows']} query rows, typing checked in "
           f"{integrity['contexts_with_typing_checked']} contexts, {integrity['decomposition_terms_checked']} "
           f"decomposition terms checked")
