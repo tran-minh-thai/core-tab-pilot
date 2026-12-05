@@ -1,0 +1,23 @@
+{
+  "chunks": 24,
+  "code_sha256": [
+    "d9feb385f574d1614c4659bc7a9a6e7b4c380b6224d3d6d876352500a0b8ed05"
+  ],
+  "commits": [
+    "15a6be1fe665b6419cd7f6bfb4a22c8463bdbbf5",
+    "a13b6c0bf1133a8c565b9154f2d2178ab41f3c1d",
+    "c142f8352a2fd395169e7b0c26bbfebff4545500"
+  ],
+  "levels": {
+    "size": [
+      0.25,
+      0.5,
+      0.8
+    ],
+    "reference": 0.5,
+    "ratio": [
+      0.5,
+      0.25
+    ]
+  }
+}
