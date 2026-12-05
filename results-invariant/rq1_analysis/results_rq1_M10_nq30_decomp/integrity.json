@@ -1,0 +1,20 @@
+{
+  "root": "results/rq1_M10_nq30_decomp",
+  "conditions": [
+    "size-0.25",
+    "ratio-0.25x"
+  ],
+  "chunks_found": 24,
+  "chunks_used": 24,
+  "rows": 720,
+  "contexts_with_typing_checked": 240,
+  "decomposition_terms_checked": 6480,
+  "chunk_code_sha256": [
+    "d9feb385f574d1614c4659bc7a9a6e7b4c380b6224d3d6d876352500a0b8ed05"
+  ],
+  "errors": [],
+  "analysis": {
+    "code_sha256": "055518398f1eb495c824c4454d37053d14c3ce8705aa5f81ee45b1bb31617cf0",
+    "commit": "dd492648d41f7f342dc25416979a560be1afa596"
+  }
+}
