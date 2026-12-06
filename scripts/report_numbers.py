@@ -529,10 +529,69 @@ def qualitative_example(b: Book, root="."):
             b.put(f"qe_{tag}_phi_{f}", v, src); b.put(f"qe_{tag}_rank_{f}", c["rank_by_abs_phi"][f], src)
 
 
+L1POS = "results-invariant/l1_positive"
+L1POS_MODELS = {"nw": "nw", "logreg": "lr"}
+
+
+def l1_positive(b: Book, root="."):
+    """Positive check of the first-order law on two models that satisfy (A0) by construction."""
+    A = _load(os.path.join(root, L1POS, "analysis.json"))
+    src = f"{L1POS}/analysis.json"
+    match = None
+    for kind, short in L1POS_MODELS.items():
+        m = A["models"][kind]
+        pre = f"l1pos_{short}"
+        reg, rev, same, half = {}, {}, [], []
+        for seed in (11, 22, 33):
+            f = _load(os.path.join(root, L1POS, f"a0_{kind}_s{seed}.json"))
+            for did, r in f["datasets"].items():
+                reg[r["status"]] = reg.get(r["status"], 0) + 1
+                rev[r["status_revised"]] = rev.get(r["status_revised"], 0) + 1
+                same += [r["phi"]["ratios"][v] for v in ("permuted", "doubled")]
+                half.append(r["phi"]["ratios"]["half_doubled"])
+        asrc = f"{L1POS}/a0_{kind}_s<seed>.json (phi, 7 datasets x 3 seeds)"
+        for k, lab in (("invariant", "invariant"), ("NOT invariant", "not_invariant"), ("UNTESTED", "untested")):
+            b.put(f"{pre}_a0reg_count_{lab}", reg.get(k, 0), asrc)
+        for k, lab in (("met", "met"), ("not met", "notmet"), ("untested", "untested")):
+            b.put(f"{pre}_a0rev_count_{lab}", rev.get(k, 0), asrc)
+        b.put(f"{pre}_a0_max_same", max(same), asrc)
+        b.put(f"{pre}_a0_min_half", min(half), asrc)
+        b.put(f"{pre}_a0pass", len(m["a0_passing"]), src)
+        L = m["L1"]
+        for k in ("eligible", "nearer_sqrt_law", "p", "p_holm", "alpha_median"):
+            b.put(f"{pre}_{k.lower().replace('nearer_sqrt_law', 'nearer')}", L[k], src + "#L1")
+        b.put(f"{pre}_supported", "met" if L["supported_holm"] else "not met", src + "#L1")
+        for did, short_ds in DATASETS.items():
+            e = m["per_dataset"][str(did)]
+            d = L["datasets"].get(str(did)) or m["L1_all_datasets"]["datasets"][str(did)]
+            for cond, tag in (("size-0.25", "f025"), ("size-0.50", "f050"), ("size-0.80", "f080"), ("bootstrap-1.00", "boot")):
+                b.put(f"{pre}_{short_ds}_D{tag}", e[cond]["mean"], src + "#per_dataset (mean over seeds)")
+                b.put(f"{pre}_{short_ds}_D{tag}_sd", e[cond]["sd"], src + "#per_dataset (sd over seeds)")
+            b.put(f"{pre}_{short_ds}_R", d.get("R"), src + "#L1/datasets")
+            b.put(f"{pre}_{short_ds}_alpha", d.get("alpha"), src + "#L1/datasets")
+            b.put(f"{pre}_{short_ds}_ratio", m["L1_all_datasets"]["bootstrap_over_reference"][str(did)], src + "#bootstrap_over_reference")
+            for k in ("R", "alpha", "boot_ratio"):
+                b.put(f"{pre}_{short_ds}_{k.replace('boot_ratio', 'ratio')}_sd", e[k]["sd"], src + "#per_dataset (sd over seeds)")
+        if kind == "logreg":
+            b.put(f"{pre}_fits", m["logistic_fits"]["fits"], src)
+            b.put(f"{pre}_notconv", m["logistic_fits"]["not_converged"], src)
+        else:
+            hs = [h for v in m["bandwidth_h"].values() for h in v.values()]
+            b.put(f"{pre}_h_min", min(hs), src); b.put(f"{pre}_h_max", max(hs), src)
+        c = m["context_match"]
+        if match is None:
+            match = c
+            b.put("l1pos_ctx_compared", c["compared"], src); b.put("l1pos_ctx_equal", c["equal"], src)
+            b.put("l1pos_chunks_compared", c["chunks_compared"], src)
+            b.put("l1pos_chunks_queries_equal", c["chunks_queries_equal"], src)
+        elif c != match:
+            raise ValueError(f"the two models' contexts differ from the TabPFN ones differently: {c} vs {match}")
+
+
 def build(root=".") -> dict:
     b = Book()
     for part in (environment, a0, a0_revised_keys, rq1, rq2, certificate, cost, robustness_holm, seed_spread, kendall_by_dataset,
-                 no_fingerprint, report_checks, decomposition, qualitative_example):
+                 no_fingerprint, report_checks, decomposition, qualitative_example, l1_positive):
         part(b, root)
     return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
 
