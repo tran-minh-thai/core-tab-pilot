@@ -1,8 +1,8 @@
 {
  "provenance": {
-  "code_sha256": "302218e8c9c092fc88814aded910e7ef6d8c0f4273f9a8930ad7e1efcbcb9411",
-  "commit": "a3550ec494ea47f271d346b75e92ffa11976895b",
-  "n_files": 55
+  "code_sha256": "1507c100bb39bd97d84a97eee0774f30b17b812bbce3a47a7cddd419a6e8b17f",
+  "commit": "afb3063ce57c525855372aea346d0fcb357a9e56",
+  "n_files": 56
  },
  "values": {
   "a0_blood_dbl": {
@@ -307,6 +307,142 @@
   },
   "a0nofp_seeds": {
    "source": "results/duplication_check_s*_nofp.json",
+   "value": 3
+  },
+  "a0rev_blood_status": {
+   "source": "results/duplication_check_s11.json#datasets/1464/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0rev_bw_status": {
+   "source": "results/duplication_check_s11.json#datasets/15/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0rev_ca_status": {
+   "source": "results/duplication_check_s11.json#datasets/29/prob/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0rev_cg_status": {
+   "source": "results/duplication_check_s11.json#datasets/31/prob/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0rev_cust_status": {
+   "source": "results/duplication_check_s11.json#datasets/46938/prob/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0rev_dia_status": {
+   "source": "results/duplication_check_s11.json#datasets/37/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0rev_ilpd_status": {
+   "source": "results/duplication_check_s11.json#datasets/1480/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0rev_s11_count_fails": {
+   "source": "results/duplication_check_s11.json (revised rule)",
+   "value": 7
+  },
+  "a0rev_s11_count_invariant": {
+   "source": "results/duplication_check_s11.json (revised rule)",
+   "value": 0
+  },
+  "a0rev_s11_count_untested": {
+   "source": "results/duplication_check_s11.json (revised rule)",
+   "value": 0
+  },
+  "a0rev_s22_count_fails": {
+   "source": "results/duplication_check_s22.json (revised rule)",
+   "value": 7
+  },
+  "a0rev_s22_count_invariant": {
+   "source": "results/duplication_check_s22.json (revised rule)",
+   "value": 0
+  },
+  "a0rev_s22_count_untested": {
+   "source": "results/duplication_check_s22.json (revised rule)",
+   "value": 0
+  },
+  "a0rev_s33_count_fails": {
+   "source": "results/duplication_check_s33.json (revised rule)",
+   "value": 7
+  },
+  "a0rev_s33_count_invariant": {
+   "source": "results/duplication_check_s33.json (revised rule)",
+   "value": 0
+  },
+  "a0rev_s33_count_untested": {
+   "source": "results/duplication_check_s33.json (revised rule)",
+   "value": 0
+  },
+  "a0rev_seeds": {
+   "source": "results/duplication_check_s*.json",
+   "value": 3
+  },
+  "a0revnofp_blood_status": {
+   "source": "results/duplication_check_s11_nofp.json#datasets/1464/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0revnofp_bw_status": {
+   "source": "results/duplication_check_s11_nofp.json#datasets/15/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0revnofp_ca_status": {
+   "source": "results/duplication_check_s11_nofp.json#datasets/29/prob/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0revnofp_cg_status": {
+   "source": "results/duplication_check_s11_nofp.json#datasets/31/prob/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0revnofp_cust_status": {
+   "source": "results/duplication_check_s11_nofp.json#datasets/46938/prob/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0revnofp_dia_status": {
+   "source": "results/duplication_check_s11_nofp.json#datasets/37/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0revnofp_ilpd_status": {
+   "source": "results/duplication_check_s11_nofp.json#datasets/1480/phi/ratios (revised rule)",
+   "value": "not met"
+  },
+  "a0revnofp_s11_count_fails": {
+   "source": "results/duplication_check_s11_nofp.json (revised rule)",
+   "value": 7
+  },
+  "a0revnofp_s11_count_invariant": {
+   "source": "results/duplication_check_s11_nofp.json (revised rule)",
+   "value": 0
+  },
+  "a0revnofp_s11_count_untested": {
+   "source": "results/duplication_check_s11_nofp.json (revised rule)",
+   "value": 0
+  },
+  "a0revnofp_s22_count_fails": {
+   "source": "results/duplication_check_s22_nofp.json (revised rule)",
+   "value": 7
+  },
+  "a0revnofp_s22_count_invariant": {
+   "source": "results/duplication_check_s22_nofp.json (revised rule)",
+   "value": 0
+  },
+  "a0revnofp_s22_count_untested": {
+   "source": "results/duplication_check_s22_nofp.json (revised rule)",
+   "value": 0
+  },
+  "a0revnofp_s33_count_fails": {
+   "source": "results/duplication_check_s33_nofp.json (revised rule)",
+   "value": 7
+  },
+  "a0revnofp_s33_count_invariant": {
+   "source": "results/duplication_check_s33_nofp.json (revised rule)",
+   "value": 0
+  },
+  "a0revnofp_s33_count_untested": {
+   "source": "results/duplication_check_s33_nofp.json (revised rule)",
+   "value": 0
+  },
+  "a0revnofp_seeds": {
+   "source": "results/duplication_check_s*.json",
    "value": 3
   },
   "batch_autocast_passes": {
@@ -1105,6 +1241,22 @@
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
    "value": 0.00751819982285201
   },
+  "decomp_f025_min": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv (lowest per-run mean)",
+   "value": 0.745537461833687
+  },
+  "decomp_f025_min_dataset": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
+   "value": "blood"
+  },
+  "decomp_f025_min_seed": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
+   "value": 33
+  },
+  "decomp_f025_runs": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
+   "value": 12
+  },
   "decomp_ilpd_f025_seeds": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
    "value": 3
@@ -1144,6 +1296,22 @@
   "decomp_ilpd_r025_share_sd": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
    "value": 0.0070231998999898725
+  },
+  "decomp_r025_min": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv (lowest per-run mean)",
+   "value": 0.8739434026460272
+  },
+  "decomp_r025_min_dataset": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
+   "value": "blood"
+  },
+  "decomp_r025_min_seed": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
+   "value": 33
+  },
+  "decomp_r025_runs": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv",
+   "value": 12
   },
   "env_code_sha": {
    "source": "results/{rq1_M10_nq30,rq1_M10_nq30_nofp,rq2_nq30}/run_meta_*.json (22 files, identical libraries)",
@@ -1929,6 +2097,146 @@
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30_nofp/summary.csv",
    "value": 0.3642169312169312
   },
+  "rq1p4_blood_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.47266666666666673
+  },
+  "rq1p4_blood_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.30811111111111106
+  },
+  "rq1p4_blood_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.21166666666666664
+  },
+  "rq1p4_blood_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.6546666666666667
+  },
+  "rq1p4_blood_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.39699999999999996
+  },
+  "rq1p4_bw_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3865703703703704
+  },
+  "rq1p4_bw_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.27430370370370366
+  },
+  "rq1p4_bw_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.13198148148148148
+  },
+  "rq1p4_bw_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4032925925925926
+  },
+  "rq1p4_bw_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3059296296296296
+  },
+  "rq1p4_ca_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2796825396825397
+  },
+  "rq1p4_ca_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.19690842490842494
+  },
+  "rq1p4_ca_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.0813978021978022
+  },
+  "rq1p4_ca_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.1779643467643468
+  },
+  "rq1p4_ca_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.1734652014652015
+  },
+  "rq1p4_cg_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.24682740183792817
+  },
+  "rq1p4_cg_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.18529857978279032
+  },
+  "rq1p4_cg_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.12351244778613202
+  },
+  "rq1p4_cg_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.22038696741854638
+  },
+  "rq1p4_cg_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.19270676691729327
+  },
+  "rq1p4_cust_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.29009216294377055
+  },
+  "rq1p4_cust_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.19301291811806817
+  },
+  "rq1p4_cust_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.09607151195114921
+  },
+  "rq1p4_cust_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.29346979283612756
+  },
+  "rq1p4_cust_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.27545473261742126
+  },
+  "rq1p4_dia_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4053756613756614
+  },
+  "rq1p4_dia_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2751322751322751
+  },
+  "rq1p4_dia_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.15062962962962964
+  },
+  "rq1p4_dia_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4051428571428571
+  },
+  "rq1p4_dia_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.37887301587301586
+  },
+  "rq1p4_ilpd_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.5129427609427609
+  },
+  "rq1p4_ilpd_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.37593265993265995
+  },
+  "rq1p4_ilpd_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.21507514930995827
+  },
+  "rq1p4_ilpd_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.5087488215488215
+  },
+  "rq1p4_ilpd_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.47004444444444443
+  },
   "rq1sd_blood_f025": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
    "value": 0.15352198539622916
@@ -2068,6 +2376,566 @@
   "rq1sd_ilpd_r050": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
    "value": 0.028690579927812918
+  },
+  "rq1sdp4_blood_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.15352198539622916
+  },
+  "rq1sdp4_blood_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.0684205405588875
+  },
+  "rq1sdp4_blood_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.10879695665678236
+  },
+  "rq1sdp4_blood_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.03682843104631698
+  },
+  "rq1sdp4_blood_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.053796943324980036
+  },
+  "rq1sdp4_bw_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.03188030533593991
+  },
+  "rq1sdp4_bw_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.05195722995749452
+  },
+  "rq1sdp4_bw_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.023192991526904776
+  },
+  "rq1sdp4_bw_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.01374091993494018
+  },
+  "rq1sdp4_bw_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.040013908590119475
+  },
+  "rq1sdp4_ca_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.07202727109815961
+  },
+  "rq1sdp4_ca_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.07316892093383023
+  },
+  "rq1sdp4_ca_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.0003202998769332321
+  },
+  "rq1sdp4_ca_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.019311257112221394
+  },
+  "rq1sdp4_ca_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.010388325506074788
+  },
+  "rq1sdp4_cg_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.03725146649684664
+  },
+  "rq1sdp4_cg_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.004972500740612107
+  },
+  "rq1sdp4_cg_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.003867224585136001
+  },
+  "rq1sdp4_cg_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.01850046784222539
+  },
+  "rq1sdp4_cg_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.013310968334545719
+  },
+  "rq1sdp4_cust_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.02210802567670019
+  },
+  "rq1sdp4_cust_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.022838985778056126
+  },
+  "rq1sdp4_cust_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.005420218530767993
+  },
+  "rq1sdp4_cust_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.019606366359973353
+  },
+  "rq1sdp4_cust_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.01612940053648396
+  },
+  "rq1sdp4_dia_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.027472890659201138
+  },
+  "rq1sdp4_dia_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.009453608110516022
+  },
+  "rq1sdp4_dia_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.012185063420234461
+  },
+  "rq1sdp4_dia_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.03475845094098089
+  },
+  "rq1sdp4_dia_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.0599126411150577
+  },
+  "rq1sdp4_ilpd_f025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.0185257285260254
+  },
+  "rq1sdp4_ilpd_f050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.05529023075287153
+  },
+  "rq1sdp4_ilpd_f080": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.009795348639030768
+  },
+  "rq1sdp4_ilpd_r025": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.04840068272756466
+  },
+  "rq1sdp4_ilpd_r050": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.028690579927812918
+  },
+  "rq1seed_blood_f025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4376666666666667
+  },
+  "rq1seed_blood_f025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.6406666666666667
+  },
+  "rq1seed_blood_f025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.33966666666666673
+  },
+  "rq1seed_blood_f050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.288
+  },
+  "rq1seed_blood_f050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3843333333333333
+  },
+  "rq1seed_blood_f050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.252
+  },
+  "rq1seed_blood_f080_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.09366666666666665
+  },
+  "rq1seed_blood_f080_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.308
+  },
+  "rq1seed_blood_f080_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2333333333333333
+  },
+  "rq1seed_blood_r025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.6370000000000002
+  },
+  "rq1seed_blood_r025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.697
+  },
+  "rq1seed_blood_r025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.6300000000000001
+  },
+  "rq1seed_blood_r050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3349999999999999
+  },
+  "rq1seed_blood_r050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4313333333333333
+  },
+  "rq1seed_blood_r050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.42466666666666664
+  },
+  "rq1seed_bw_f025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4229888888888889
+  },
+  "rq1seed_bw_f025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.37301111111111107
+  },
+  "rq1seed_bw_f025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3637111111111111
+  },
+  "rq1seed_bw_f050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3312444444444444
+  },
+  "rq1seed_bw_f050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2622
+  },
+  "rq1seed_bw_f050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.22946666666666662
+  },
+  "rq1seed_bw_f080_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.14742222222222218
+  },
+  "rq1seed_bw_f080_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.10531111111111113
+  },
+  "rq1seed_bw_f080_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.1432111111111111
+  },
+  "rq1seed_bw_r025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3933777777777779
+  },
+  "rq1seed_bw_r025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.41897777777777784
+  },
+  "rq1seed_bw_r025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.39752222222222217
+  },
+  "rq1seed_bw_r050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3509777777777778
+  },
+  "rq1seed_bw_r050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.29229999999999995
+  },
+  "rq1seed_bw_r050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2745111111111111
+  },
+  "rq1seed_ca_f025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.35486007326007324
+  },
+  "rq1seed_ca_f025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2112849816849817
+  },
+  "rq1seed_ca_f025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2729025641025641
+  },
+  "rq1seed_ca_f050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.27713992673992677
+  },
+  "rq1seed_ca_f050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.13386080586080587
+  },
+  "rq1seed_ca_f050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.17972454212454217
+  },
+  "rq1seed_ca_f080_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.08165860805860808
+  },
+  "rq1seed_ca_f080_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.08104029304029305
+  },
+  "rq1seed_ca_f080_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.08149450549450549
+  },
+  "rq1seed_ca_r025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.19580073260073264
+  },
+  "rq1seed_ca_r025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.18063589743589745
+  },
+  "rq1seed_ca_r025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.1574564102564103
+  },
+  "rq1seed_ca_r050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.17317802197802204
+  },
+  "rq1seed_ca_r050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.16322344322344326
+  },
+  "rq1seed_ca_r050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.18399413919413923
+  },
+  "rq1seed_cg_f025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.21831879699248122
+  },
+  "rq1seed_cg_f025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.28897644110275694
+  },
+  "rq1seed_cg_f025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.23318696741854636
+  },
+  "rq1seed_cg_f050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.18814636591478698
+  },
+  "rq1seed_cg_f050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.18819248120300755
+  },
+  "rq1seed_cg_f050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.17955689223057641
+  },
+  "rq1seed_cg_f080_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.12790175438596493
+  },
+  "rq1seed_cg_f080_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.12202907268170428
+  },
+  "rq1seed_cg_f080_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.12060651629072683
+  },
+  "rq1seed_cg_r025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.22375438596491234
+  },
+  "rq1seed_cg_r025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.23697243107769422
+  },
+  "rq1seed_cg_r025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2004340852130326
+  },
+  "rq1seed_cg_r050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.20807518796992483
+  },
+  "rq1seed_cg_r050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.18522406015037593
+  },
+  "rq1seed_cg_r050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.184821052631579
+  },
+  "rq1seed_cust_f025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2856813186813187
+  },
+  "rq1seed_cust_f025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.31407310203765276
+  },
+  "rq1seed_cust_f025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2705220681123402
+  },
+  "rq1seed_cust_f050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.17723443223443222
+  },
+  "rq1seed_cust_f050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.18260192038427814
+  },
+  "rq1seed_cust_f050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.21920240173549407
+  },
+  "rq1seed_cust_f080_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.09432829028624576
+  },
+  "rq1seed_cust_f080_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.0917373901174396
+  },
+  "rq1seed_cust_f080_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.10214885544976227
+  },
+  "rq1seed_cust_r025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2783882783882784
+  },
+  "rq1seed_cust_r025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.31563315390858
+  },
+  "rq1seed_cust_r025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.28638794621152414
+  },
+  "rq1seed_cust_r050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.28520512820512817
+  },
+  "rq1seed_cust_r050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2843219836984499
+  },
+  "rq1seed_cust_r050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2568370859486857
+  },
+  "rq1seed_dia_f025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4247619047619048
+  },
+  "rq1seed_dia_f025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3739365079365079
+  },
+  "rq1seed_dia_f025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4174285714285714
+  },
+  "rq1seed_dia_f050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2663809523809524
+  },
+  "rq1seed_dia_f050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.28515873015873017
+  },
+  "rq1seed_dia_f050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.27385714285714285
+  },
+  "rq1seed_dia_f080_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.1434285714285714
+  },
+  "rq1seed_dia_f080_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.16469841269841273
+  },
+  "rq1seed_dia_f080_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.1437619047619048
+  },
+  "rq1seed_dia_r025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.3917619047619047
+  },
+  "rq1seed_dia_r025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.37906349206349216
+  },
+  "rq1seed_dia_r025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.44460317460317456
+  },
+  "rq1seed_dia_r050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.33674603174603174
+  },
+  "rq1seed_dia_r050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.35241269841269846
+  },
+  "rq1seed_dia_r050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4474603174603174
+  },
+  "rq1seed_ilpd_f025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.5144969696969697
+  },
+  "rq1seed_ilpd_f025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.5306424242424241
+  },
+  "rq1seed_ilpd_f025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4936888888888888
+  },
+  "rq1seed_ilpd_f050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4289373737373738
+  },
+  "rq1seed_ilpd_f050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.38025050505050506
+  },
+  "rq1seed_ilpd_f050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.318610101010101
+  },
+  "rq1seed_ilpd_f080_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.20923636363636364
+  },
+  "rq1seed_ilpd_f080_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.22638383838383838
+  },
+  "rq1seed_ilpd_f080_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.2096052459096728
+  },
+  "rq1seed_ilpd_r025_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.5463272727272728
+  },
+  "rq1seed_ilpd_r025_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.5257858585858586
+  },
+  "rq1seed_ilpd_r025_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4541333333333333
+  },
+  "rq1seed_ilpd_r050_s11": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.47861818181818183
+  },
+  "rq1seed_ilpd_r050_s22": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.4380444444444445
+  },
+  "rq1seed_ilpd_r050_s33": {
+   "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/per_query.csv (per-seed means, sd over seeds, ddof 1)",
+   "value": 0.493470707070707
   },
   "rq2_blood_fid_a": {
    "source": "results-invariant/rq2_analysis/results_rq2_nq30/summary.csv (context size-0.50)",

@@ -1,0 +1,152 @@
+{
+ "chunk": "37/seed11/size-0.50",
+ "shapley": "exact",
+ "calibration_contexts": [
+  0,
+  1,
+  2,
+  3,
+  4
+ ],
+ "test_contexts": [
+  5,
+  6,
+  7,
+  8,
+  9
+ ],
+ "beta_n0": 0.06708845558599245,
+ "selection": {
+  "query": 29,
+  "fallback": false,
+  "eligible_queries": 17,
+  "queries": 30
+ },
+ "certified_pair": {
+  "features": [
+   "plas",
+   "mass"
+  ],
+  "feature_index": [
+   1,
+   5
+  ],
+  "Gamma_sign_calibration": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "Gamma_calibration": [
+   0.0553563133769092,
+   0.09244233919751063,
+   0.06489539499438944,
+   0.17050190952916933,
+   0.07183720838455922
+  ],
+  "Delta_hat_sign": 1,
+  "K": 0,
+  "B_iid": 0.06708845558599245,
+  "Gamma_sign_test": [
+   1,
+   1,
+   1,
+   1,
+   1
+  ],
+  "reversal_frequency_f": 0.0
+ },
+ "uncertified_pair": {
+  "features": [
+   "preg",
+   "pedi"
+  ],
+  "feature_index": [
+   0,
+   6
+  ],
+  "Gamma_sign_calibration": [
+   1,
+   -1,
+   -1,
+   1,
+   -1
+  ],
+  "Gamma_calibration": [
+   0.057739424927248824,
+   -0.023542567950096842,
+   -0.033664957496027166,
+   0.047905717736908354,
+   -0.006437329646377325
+  ],
+  "Delta_hat_sign": 1,
+  "K": 3,
+  "B_iid": 1.0,
+  "Gamma_sign_test": [
+   -1,
+   1,
+   -1,
+   -1,
+   -1
+  ],
+  "reversal_frequency_f": 0.8
+ },
+ "test_contexts_shown": [
+  {
+   "context": 6,
+   "role": "keeps calibration order",
+   "prob": 0.1064164862036705,
+   "phi": {
+    "preg": 0.06694350190283285,
+    "plas": -0.1838053690801774,
+    "pres": 0.0060148426021138825,
+    "skin": 0.013978095272822046,
+    "insu": -0.020134121720634765,
+    "mass": -0.15035467044051198,
+    "pedi": -0.040828974749005986,
+    "age": -0.05650853242370346
+   },
+   "rank_by_abs_phi": {
+    "preg": 3,
+    "plas": 1,
+    "pres": 8,
+    "skin": 7,
+    "insu": 6,
+    "mass": 2,
+    "pedi": 5,
+    "age": 4
+   }
+  },
+  {
+   "context": 5,
+   "role": "reversed",
+   "prob": 0.11627048254013062,
+   "phi": {
+    "preg": 0.0355920337628396,
+    "plas": -0.18667675486898846,
+    "pres": 0.0032874796317801593,
+    "skin": -0.010310153445849814,
+    "insu": -0.01557053340421546,
+    "mass": -0.1300934312554697,
+    "pedi": -0.11003065225889998,
+    "age": 0.10536180340374507
+   },
+   "rank_by_abs_phi": {
+    "preg": 5,
+    "plas": 1,
+    "pres": 8,
+    "skin": 7,
+    "insu": 6,
+    "mass": 2,
+    "pedi": 3,
+    "age": 4
+   }
+  }
+ ],
+ "analysis": {
+  "code_sha256": "1507c100bb39bd97d84a97eee0774f30b17b812bbce3a47a7cddd419a6e8b17f",
+  "n_files": 56,
+  "commit": "afb3063ce57c525855372aea346d0fcb357a9e56"
+ }
+}
