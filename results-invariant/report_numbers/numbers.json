@@ -1,7 +1,7 @@
 {
  "provenance": {
-  "code_sha256": "1507c100bb39bd97d84a97eee0774f30b17b812bbce3a47a7cddd419a6e8b17f",
-  "commit": "afb3063ce57c525855372aea346d0fcb357a9e56",
+  "code_sha256": "4d2ba0fb3ff74b980604e54118bb5c605b96739bd5d5be0fdb6fa3bb4301d1c4",
+  "commit": "cbcb16c37325f8a8cef29e3cd5dff7c8932fcd95",
   "n_files": 56
  },
  "values": {
@@ -1680,6 +1680,230 @@
   "pair_ilpd_uniform": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/discordance_by_pair.csv (condition size-0.50, mean over seeds)",
    "value": 0.022222222222222223
+  },
+  "qe_beta": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.06708845558599245
+  },
+  "qe_cert_K": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0
+  },
+  "qe_cert_biid": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.06708845558599245
+  },
+  "qe_cert_cal_signs": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "+ + + + +"
+  },
+  "qe_cert_feat_i": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "plas"
+  },
+  "qe_cert_feat_j": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "mass"
+  },
+  "qe_cert_reversed": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0
+  },
+  "qe_cert_test_n": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 5
+  },
+  "qe_cert_test_signs": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "+ + + + +"
+  },
+  "qe_eligible": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 17
+  },
+  "qe_flip_ctx": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 5
+  },
+  "qe_flip_phi_age": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.10536180340374507
+  },
+  "qe_flip_phi_insu": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.01557053340421546
+  },
+  "qe_flip_phi_mass": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.1300934312554697
+  },
+  "qe_flip_phi_pedi": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.11003065225889998
+  },
+  "qe_flip_phi_plas": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.18667675486898846
+  },
+  "qe_flip_phi_preg": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.0355920337628396
+  },
+  "qe_flip_phi_pres": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.0032874796317801593
+  },
+  "qe_flip_phi_skin": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.010310153445849814
+  },
+  "qe_flip_prob": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.11627048254013062
+  },
+  "qe_flip_rank_age": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 4
+  },
+  "qe_flip_rank_insu": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 6
+  },
+  "qe_flip_rank_mass": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 2
+  },
+  "qe_flip_rank_pedi": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 3
+  },
+  "qe_flip_rank_plas": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 1
+  },
+  "qe_flip_rank_preg": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 5
+  },
+  "qe_flip_rank_pres": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 8
+  },
+  "qe_flip_rank_skin": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 7
+  },
+  "qe_keep_ctx": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 6
+  },
+  "qe_keep_phi_age": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.05650853242370346
+  },
+  "qe_keep_phi_insu": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.020134121720634765
+  },
+  "qe_keep_phi_mass": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.15035467044051198
+  },
+  "qe_keep_phi_pedi": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.040828974749005986
+  },
+  "qe_keep_phi_plas": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": -0.1838053690801774
+  },
+  "qe_keep_phi_preg": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.06694350190283285
+  },
+  "qe_keep_phi_pres": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.0060148426021138825
+  },
+  "qe_keep_phi_skin": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.013978095272822046
+  },
+  "qe_keep_prob": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 0.1064164862036705
+  },
+  "qe_keep_rank_age": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 4
+  },
+  "qe_keep_rank_insu": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 6
+  },
+  "qe_keep_rank_mass": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 2
+  },
+  "qe_keep_rank_pedi": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 5
+  },
+  "qe_keep_rank_plas": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 1
+  },
+  "qe_keep_rank_preg": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 3
+  },
+  "qe_keep_rank_pres": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 8
+  },
+  "qe_keep_rank_skin": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 7
+  },
+  "qe_queries": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 30
+  },
+  "qe_query": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 29
+  },
+  "qe_unc_K": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 3
+  },
+  "qe_unc_biid": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 1.0
+  },
+  "qe_unc_cal_signs": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "+ - - + -"
+  },
+  "qe_unc_feat_i": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "preg"
+  },
+  "qe_unc_feat_j": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "pedi"
+  },
+  "qe_unc_reversed": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 4
+  },
+  "qe_unc_test_n": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": 5
+  },
+  "qe_unc_test_signs": {
+   "source": "results-invariant/qualitative_example/37_s11_size-0.50.json",
+   "value": "- + - - -"
   },
   "rob_h1_exact_only_in_order": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/hypotheses.json",
