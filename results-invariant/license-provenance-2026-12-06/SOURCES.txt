@@ -1,0 +1,2 @@
+bmi-labmedinfo/araucana-xai 8c4766a1688db2740d9ea84ccbc2667532daacf1 (MIT, Copyright (c) 2021 Tommaso Mario Buonocore)
+09454da958284aa61499b9a1fc1e941bb966d035e2fe52f37f97847bc38fe2e6  araucanaxai-0.9.4-py3-none-any.whl
