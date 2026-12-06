@@ -1,0 +1,726 @@
+{
+ "model": "logreg",
+ "seed": 33,
+ "n_queries": 30,
+ "invariance_ratio": 0.01,
+ "discrimination_ratio": 0.1,
+ "code_sha256": "e9dc62e2185402b598774f91169a4909e285c95eec80049adbf7122b6d48fae5",
+ "commit": "b52026d2e38ed3832f70fc67a7b8a0ff03f5a81b",
+ "tree": "clean",
+ "datasets": {
+  "15": {
+   "context_rows": 244,
+   "exact": true,
+   "n_queries": 30,
+   "fits": {
+    "C": {
+     "converged": true,
+     "newton_iterations": 10
+    },
+    "permuted": {
+     "converged": true,
+     "newton_iterations": 10
+    },
+    "doubled": {
+     "converged": true,
+     "newton_iterations": 10
+    },
+    "half_doubled": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "other": {
+     "converged": true,
+     "newton_iterations": 9
+    }
+   },
+   "prob": {
+    "stats": {
+     "permuted": {
+      "max": 1.1102230246251565e-16,
+      "median": 0.0
+     },
+     "doubled": {
+      "max": 2.7755575615628914e-17,
+      "median": 0.0
+     },
+     "half_doubled": {
+      "max": 0.09712862027615021,
+      "median": 0.0005824820749237565
+     },
+     "other": {
+      "max": 0.6079433355055881,
+      "median": 0.00342702912441073
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 3.239607789490429e-14,
+     "doubled": 8.099019473726072e-15,
+     "half_doubled": 0.16996706295103722
+    },
+    "status_revised": "met"
+   },
+   "phi": {
+    "stats": {
+     "permuted": {
+      "max": 7.19910242530375e-17,
+      "median": 1.3877787807814457e-17,
+      "queries_with_another_ranking": 0
+     },
+     "doubled": {
+      "max": 8.326672684688674e-17,
+      "median": 1.3877787807814457e-17,
+      "queries_with_another_ranking": 0
+     },
+     "half_doubled": {
+      "max": 0.06555552250017391,
+      "median": 0.009532665675143786,
+      "queries_with_another_ranking": 28
+     },
+     "other": {
+      "max": 0.283361875229793,
+      "median": 0.04609839392441964,
+      "queries_with_another_ranking": 30
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 1.5616818314987279e-15,
+     "doubled": 1.8062826002876855e-15,
+     "half_doubled": 0.20678954001679567
+    },
+    "status_revised": "met"
+   },
+   "decided_on": "phi",
+   "status": "invariant",
+   "status_revised": "met",
+   "table_sha256": "beaabec2c9a1a35bbbdd7cfc0788ab70858992c32f9b9ee3d517472963d50bb4",
+   "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.0010224948875255625,
+    "n_pool": 489,
+    "encoded_width": 9,
+    "categorical": []
+   }
+  },
+  "37": {
+   "context_rows": 269,
+   "exact": true,
+   "n_queries": 30,
+   "fits": {
+    "C": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "permuted": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "doubled": {
+     "converged": true,
+     "newton_iterations": 10
+    },
+    "half_doubled": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "other": {
+     "converged": true,
+     "newton_iterations": 6
+    }
+   },
+   "prob": {
+    "stats": {
+     "permuted": {
+      "max": 1.1102230246251565e-16,
+      "median": 0.0
+     },
+     "doubled": {
+      "max": 3.7410519126979125e-11,
+      "median": 1.514138814329158e-11
+     },
+     "half_doubled": {
+      "max": 0.05434549505253994,
+      "median": 0.010630351552655456
+     },
+     "other": {
+      "max": 0.2697029212150384,
+      "median": 0.047955989622177904
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 2.31508729852531e-15,
+     "doubled": 7.801010764602826e-10,
+     "half_doubled": 0.2216689017661165
+    },
+    "status_revised": "met"
+   },
+   "phi": {
+    "stats": {
+     "permuted": {
+      "max": 1.1102230246251565e-16,
+      "median": 2.0383000842727483e-17,
+      "queries_with_another_ranking": 0
+     },
+     "doubled": {
+      "max": 2.6552593457296325e-11,
+      "median": 9.721709548493607e-12,
+      "queries_with_another_ranking": 0
+     },
+     "half_doubled": {
+      "max": 0.04484945468187568,
+      "median": 0.011847276147994953,
+      "queries_with_another_ranking": 24
+     },
+     "other": {
+      "max": 0.18749100640705477,
+      "median": 0.047022330236250055,
+      "queries_with_another_ranking": 30
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 2.3610548840245966e-15,
+     "doubled": 5.646805108103006e-10,
+     "half_doubled": 0.2519500009563914
+    },
+    "status_revised": "met"
+   },
+   "decided_on": "phi",
+   "status": "invariant",
+   "status_revised": "met",
+   "table_sha256": "db02672c440824ebbff1d8274c743048bb454507d9e56bf929b108811482f93c",
+   "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.000931098696461825,
+    "n_pool": 537,
+    "encoded_width": 8,
+    "categorical": []
+   }
+  },
+  "1480": {
+   "context_rows": 204,
+   "exact": true,
+   "n_queries": 30,
+   "fits": {
+    "C": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "permuted": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "doubled": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "half_doubled": {
+     "converged": false,
+     "newton_iterations": 100
+    },
+    "other": {
+     "converged": true,
+     "newton_iterations": 10
+    }
+   },
+   "prob": {
+    "stats": {
+     "permuted": {
+      "max": 1.6653345369377348e-16,
+      "median": 5.551115123125783e-17
+     },
+     "doubled": {
+      "max": 1.6653345369377348e-16,
+      "median": 0.0
+     },
+     "half_doubled": {
+      "max": 0.06997287185708434,
+      "median": 0.01530229290624488
+     },
+     "other": {
+      "max": 0.37487114771483576,
+      "median": 0.08115828606896466
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 2.051958731019293e-15,
+     "doubled": 2.051958731019293e-15,
+     "half_doubled": 0.18854874403387079
+    },
+    "status_revised": "met"
+   },
+   "phi": {
+    "stats": {
+     "permuted": {
+      "max": 1.249000902703301e-16,
+      "median": 8.326672684688674e-17,
+      "queries_with_another_ranking": 0
+     },
+     "doubled": {
+      "max": 8.456776945386935e-17,
+      "median": 5.551115123125783e-17,
+      "queries_with_another_ranking": 0
+     },
+     "half_doubled": {
+      "max": 0.04451241782289367,
+      "median": 0.02416337351144146,
+      "queries_with_another_ranking": 30
+     },
+     "other": {
+      "max": 0.18964180324319993,
+      "median": 0.09553974263470427,
+      "queries_with_another_ranking": 30
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 1.3073103069566031e-15,
+     "doubled": 8.851580203352e-16,
+     "half_doubled": 0.2529143667869192
+    },
+    "status_revised": "met"
+   },
+   "decided_on": "phi",
+   "status": "invariant",
+   "status_revised": "met",
+   "table_sha256": "0ad9582c454b85689cad5a382b22d92defa62aca20de54cb18fad15fac2216fc",
+   "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.0012254901960784314,
+    "n_pool": 408,
+    "encoded_width": 11,
+    "categorical": [
+     1
+    ]
+   }
+  },
+  "1464": {
+   "context_rows": 262,
+   "exact": true,
+   "n_queries": 30,
+   "fits": {
+    "C": {
+     "converged": false,
+     "newton_iterations": 100
+    },
+    "permuted": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "doubled": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "half_doubled": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "other": {
+     "converged": true,
+     "newton_iterations": 28
+    }
+   },
+   "prob": {
+    "stats": {
+     "permuted": {
+      "max": 4.114875107319449e-11,
+      "median": 1.5904860761750683e-11
+     },
+     "doubled": {
+      "max": 4.1148723317618874e-11,
+      "median": 1.5904805250599452e-11
+     },
+     "half_doubled": {
+      "max": 0.05178777857990979,
+      "median": 0.010859919986618616
+     },
+     "other": {
+      "max": 0.04754176567659063,
+      "median": 0.00918388782064905
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 4.480537205678368e-09,
+     "doubled": 4.480534183475118e-09,
+     "half_doubled": 1.1824970207281034
+    },
+    "status_revised": "met"
+   },
+   "phi": {
+    "stats": {
+     "permuted": {
+      "max": 4.393789498902123e-11,
+      "median": 2.166387208513143e-11,
+      "queries_with_another_ranking": 0
+     },
+     "doubled": {
+      "max": 4.3937881111233423e-11,
+      "median": 2.1663892901813142e-11,
+      "queries_with_another_ranking": 0
+     },
+     "half_doubled": {
+      "max": 0.06090958015881098,
+      "median": 0.010775742626495804,
+      "queries_with_another_ranking": 9
+     },
+     "other": {
+      "max": 0.03792209095221828,
+      "median": 0.026263042301053675,
+      "queries_with_another_ranking": 14
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 1.6729933449963806e-09,
+     "doubled": 1.6729928165812927e-09,
+     "half_doubled": 0.4103006233235774
+    },
+    "status_revised": "met"
+   },
+   "decided_on": "phi",
+   "status": "invariant",
+   "status_revised": "met",
+   "table_sha256": "6a2c9499de0a26c4ac784fb4c2cc623c556c77d6af4e69e129c2308ebdb9e5d1",
+   "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.0009560229445506692,
+    "n_pool": 523,
+    "encoded_width": 3,
+    "categorical": []
+   }
+  },
+  "29": {
+   "context_rows": 242,
+   "exact": true,
+   "n_queries": 30,
+   "fits": {
+    "C": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "permuted": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "doubled": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "half_doubled": {
+     "converged": true,
+     "newton_iterations": 9
+    },
+    "other": {
+     "converged": true,
+     "newton_iterations": 9
+    }
+   },
+   "prob": {
+    "stats": {
+     "permuted": {
+      "max": 2.220446049250313e-16,
+      "median": 0.0
+     },
+     "doubled": {
+      "max": 2.220446049250313e-16,
+      "median": 0.0
+     },
+     "half_doubled": {
+      "max": 0.11660504590495707,
+      "median": 0.005362749951421809
+     },
+     "other": {
+      "max": 0.5907292451164652,
+      "median": 0.040074678263855856
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 5.540770744634966e-15,
+     "doubled": 5.540770744634966e-15,
+     "half_doubled": 0.13381891468006069
+    },
+    "status_revised": "met"
+   },
+   "phi": {
+    "stats": {
+     "permuted": {
+      "max": 2.220446049250313e-16,
+      "median": 4.5102810375396984e-17,
+      "queries_with_another_ranking": 0
+     },
+     "doubled": {
+      "max": 2.7755575615628914e-16,
+      "median": 5.551115123125783e-17,
+      "queries_with_another_ranking": 0
+     },
+     "half_doubled": {
+      "max": 0.1250063167660146,
+      "median": 0.03684711697962889,
+      "queries_with_another_ranking": 28
+     },
+     "other": {
+      "max": 0.4413285254651846,
+      "median": 0.19510647326299935,
+      "queries_with_another_ranking": 30
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 1.1380688770162943e-15,
+     "doubled": 1.4225860962703678e-15,
+     "half_doubled": 0.18885645546962332
+    },
+    "status_revised": "met"
+   },
+   "decided_on": "phi",
+   "status": "invariant",
+   "status_revised": "met",
+   "table_sha256": "8fbfb2dc5ef425cfb4fea6c504049d7784660562b8d7dbb20f826387a6f2c417",
+   "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.0010351966873706005,
+    "n_pool": 483,
+    "encoded_width": 43,
+    "categorical": [
+     0,
+     3,
+     4,
+     5,
+     7,
+     8,
+     10,
+     11
+    ]
+   }
+  },
+  "31": {
+   "context_rows": 350,
+   "exact": true,
+   "n_queries": 30,
+   "fits": {
+    "C": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "permuted": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "doubled": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "half_doubled": {
+     "converged": true,
+     "newton_iterations": 7
+    },
+    "other": {
+     "converged": true,
+     "newton_iterations": 7
+    }
+   },
+   "prob": {
+    "stats": {
+     "permuted": {
+      "max": 2.7755575615628914e-16,
+      "median": 5.204170427930421e-17
+     },
+     "doubled": {
+      "max": 1.6653345369377348e-16,
+      "median": 4.85722573273506e-17
+     },
+     "half_doubled": {
+      "max": 0.12093042165756895,
+      "median": 0.029032102037277886
+     },
+     "other": {
+      "max": 0.38985793717296957,
+      "median": 0.0835706495459645
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 3.3212109474347368e-15,
+     "doubled": 1.9927265684608422e-15,
+     "half_doubled": 0.3473959122611582
+    },
+    "status_revised": "met"
+   },
+   "phi": {
+    "stats": {
+     "permuted": {
+      "max": 2.498001805406602e-16,
+      "median": 5.551115123125783e-17,
+      "queries_with_another_ranking": 0
+     },
+     "doubled": {
+      "max": 2.498001805406602e-16,
+      "median": 4.85722573273506e-17,
+      "queries_with_another_ranking": 0
+     },
+     "half_doubled": {
+      "max": 0.0649405196056268,
+      "median": 0.03060649506626471,
+      "queries_with_another_ranking": 30
+     },
+     "other": {
+      "max": 0.19756857275488993,
+      "median": 0.1258941458262051,
+      "queries_with_another_ranking": 30
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 1.984208073388142e-15,
+     "doubled": 1.984208073388142e-15,
+     "half_doubled": 0.24311293321388033
+    },
+    "status_revised": "met"
+   },
+   "decided_on": "phi",
+   "status": "invariant",
+   "status_revised": "met",
+   "table_sha256": "fbdabb3e069a813629954ac533997766a5af58d7587f70f37c532801d76e582c",
+   "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.0007142857142857143,
+    "n_pool": 700,
+    "encoded_width": 62,
+    "categorical": [
+     0,
+     2,
+     3,
+     5,
+     6,
+     8,
+     9,
+     11,
+     13,
+     14,
+     16,
+     17,
+     18,
+     19
+    ]
+   }
+  },
+  "46938": {
+   "context_rows": 602,
+   "exact": true,
+   "n_queries": 30,
+   "fits": {
+    "C": {
+     "converged": true,
+     "newton_iterations": 8
+    },
+    "permuted": {
+     "converged": true,
+     "newton_iterations": 8
+    },
+    "doubled": {
+     "converged": true,
+     "newton_iterations": 8
+    },
+    "half_doubled": {
+     "converged": false,
+     "newton_iterations": 100
+    },
+    "other": {
+     "converged": true,
+     "newton_iterations": 8
+    }
+   },
+   "prob": {
+    "stats": {
+     "permuted": {
+      "max": 1.3877787807814457e-16,
+      "median": 0.0
+     },
+     "doubled": {
+      "max": 1.942890293094024e-16,
+      "median": 1.5612511283791264e-17
+     },
+     "half_doubled": {
+      "max": 0.11919240406560588,
+      "median": 0.006611049302819515
+     },
+     "other": {
+      "max": 0.22474895946589762,
+      "median": 0.027686782415843127
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 5.012423473185245e-15,
+     "doubled": 7.017392862459342e-15,
+     "half_doubled": 0.23877997824104305
+    },
+    "status_revised": "met"
+   },
+   "phi": {
+    "stats": {
+     "permuted": {
+      "max": 8.326672684688674e-17,
+      "median": 2.7755575615628914e-17,
+      "queries_with_another_ranking": 0
+     },
+     "doubled": {
+      "max": 1.0408340855860843e-16,
+      "median": 2.7755575615628914e-17,
+      "queries_with_another_ranking": 0
+     },
+     "half_doubled": {
+      "max": 0.07010036569208439,
+      "median": 0.014148277979058786,
+      "queries_with_another_ranking": 26
+     },
+     "other": {
+      "max": 0.14787388943055596,
+      "median": 0.0534731277596565,
+      "queries_with_another_ranking": 28
+     }
+    },
+    "status": "invariant",
+    "ratios": {
+     "permuted": 1.5571695604031678e-15,
+     "doubled": 1.9464619505039596e-15,
+     "half_doubled": 0.2645866918922431
+    },
+    "status_revised": "met"
+   },
+   "decided_on": "phi",
+   "status": "invariant",
+   "status_revised": "met",
+   "table_sha256": "4531f16fedb92d017a777e388f946ea7c5ed76aa82e3e8c49bc206a6c791be7c",
+   "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.00041459369817578774,
+    "n_pool": 1206,
+    "encoded_width": 48,
+    "categorical": [
+     4,
+     5,
+     6,
+     7,
+     8,
+     10,
+     11,
+     12
+    ]
+   }
+  }
+ }
+}

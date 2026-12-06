@@ -1,0 +1,68 @@
+{
+  "dataset_id": 1480,
+  "seed": 33,
+  "condition": "bootstrap-1.00",
+  "kind": "bootstrap",
+  "frac": 1.0,
+  "scale": 1.0,
+  "M": 10,
+  "n_queries": 30,
+  "query_test_index": [
+    120,
+    137,
+    110,
+    59,
+    68,
+    156,
+    61,
+    9,
+    2,
+    45,
+    32,
+    85,
+    8,
+    81,
+    19,
+    39,
+    65,
+    147,
+    38,
+    56,
+    91,
+    87,
+    146,
+    84,
+    128,
+    136,
+    40,
+    124,
+    167,
+    21
+  ],
+  "d": 10,
+  "pool": 408,
+  "categorical": [
+    1
+  ],
+  "shapley": "exact",
+  "cross_terms": false,
+  "table_sha256": "0ad9582c454b85689cad5a382b22d92defa62aca20de54cb18fad15fac2216fc",
+  "model_description": {
+    "model": "logreg",
+    "bandwidth_h": null,
+    "lambda": 0.0012254901960784314,
+    "n_pool": 408,
+    "encoded_width": 11,
+    "categorical": [
+      1
+    ]
+  },
+  "code_sha256": "e9dc62e2185402b598774f91169a4909e285c95eec80049adbf7122b6d48fae5",
+  "commit": "b52026d2e38ed3832f70fc67a7b8a0ff03f5a81b",
+  "tree": "clean",
+  "records": {
+    "context": 10,
+    "explanation": 300
+  },
+  "jsonl_sha256": "b45a907a3cec59ec74afffd90ab1f7f2496b3cdf79bded396070d3937e147a13"
+}
