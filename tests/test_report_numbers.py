@@ -259,3 +259,32 @@ def test_qualitative_example_keys_recomputed_from_the_raw_explanations(built):
         m = built[f"qe_{tag}_ctx"]["value"]
         assert m >= 5 and np.sign(ex[m][i] - ex[m][j]) == want
         assert built[f"qe_{tag}_phi_age"]["value"] != 0
+
+
+def test_l1_positive_keys_recomputed_from_the_raw_files():
+    """A0 counts from the raw ratios with the rule written out here; D keys from the raw chunks."""
+    import glob as _g
+    from src.rq1_analysis import read_chunk, chunk_rows
+    b = RN.Book(); RN.l1_positive(b, ".")
+    v = {k: x["value"] for k, x in b.values.items()}
+    checked = 0
+    for kind, short in (("nw", "nw"), ("logreg", "lr")):
+        reg = {"invariant": 0, "NOT invariant": 0, "UNTESTED": 0}
+        for path in _g.glob(f"results-invariant/l1_positive/a0_{kind}_s*.json"):
+            for r in json.load(open(path))["datasets"].values():
+                q = r["phi"]["ratios"]
+                st = ("UNTESTED" if q["half_doubled"] < 0.1 else
+                      "invariant" if max(q["permuted"], q["doubled"]) <= 0.01 else "NOT invariant")
+                reg[st] += 1
+        assert sum(reg.values()) == 21
+        assert v[f"l1pos_{short}_a0reg_count_invariant"] == reg["invariant"]
+        assert v[f"l1pos_{short}_a0reg_count_untested"] == reg["UNTESTED"]
+        for did, ds in RN.DATASETS.items():
+            per_seed = []
+            for seed in (11, 22, 33):
+                meta, recs = read_chunk(f"results-invariant/l1_positive/{kind}", did, seed, "size-0.50")
+                per_seed.append(np.mean([r["kendall_distance"] for r in chunk_rows(meta, recs)]))
+            assert abs(v[f"l1pos_{short}_{ds}_Df050"] - np.mean(per_seed)) < 1e-12
+            assert abs(v[f"l1pos_{short}_{ds}_Df050_sd"] - np.std(per_seed, ddof=1)) < 1e-12
+            checked += 1
+    assert checked == 14

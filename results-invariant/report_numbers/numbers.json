@@ -1,8 +1,8 @@
 {
  "provenance": {
-  "code_sha256": "4d2ba0fb3ff74b980604e54118bb5c605b96739bd5d5be0fdb6fa3bb4301d1c4",
-  "commit": "cbcb16c37325f8a8cef29e3cd5dff7c8932fcd95",
-  "n_files": 56
+  "code_sha256": "7bdab0fe69f76fd77b9db9ee3b8ac845b08711d2436fe6149f5e9af90d72154b",
+  "commit": "8e81960d3ecdbe97eb8b41df8dd5fe8b7a6480f4",
+  "n_files": 58
  },
  "values": {
   "a0_blood_dbl": {
@@ -1595,6 +1595,942 @@
   },
   "l1_supported": {
    "source": "results-invariant/rq1_analysis/results_rq1_M10_nq30/hypotheses.json#L1",
+   "value": "met"
+  },
+  "l1pos_chunks_compared": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 69
+  },
+  "l1pos_chunks_queries_equal": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 69
+  },
+  "l1pos_ctx_compared": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 690
+  },
+  "l1pos_ctx_equal": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 690
+  },
+  "l1pos_lr_a0_max_same": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 1.6729933449963806e-09
+  },
+  "l1pos_lr_a0_min_half": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0.11226004144158917
+  },
+  "l1pos_lr_a0pass": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 7
+  },
+  "l1pos_lr_a0reg_count_invariant": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 21
+  },
+  "l1pos_lr_a0reg_count_not_invariant": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_lr_a0reg_count_untested": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_lr_a0rev_count_met": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 21
+  },
+  "l1pos_lr_a0rev_count_notmet": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_lr_a0rev_count_untested": {
+   "source": "results-invariant/l1_positive/a0_logreg_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_lr_alpha_median": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 0.11852874801285924
+  },
+  "l1pos_lr_blood_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12674897119341563
+  },
+  "l1pos_lr_blood_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.03936419962816469
+  },
+  "l1pos_lr_blood_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.22255144032921806
+  },
+  "l1pos_lr_blood_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.07552098512485468
+  },
+  "l1pos_lr_blood_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.1534156378600823
+  },
+  "l1pos_lr_blood_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.04512667961221222
+  },
+  "l1pos_lr_blood_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.0679835390946502
+  },
+  "l1pos_lr_blood_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.038696434100465284
+  },
+  "l1pos_lr_blood_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.8092485549132946
+  },
+  "l1pos_lr_blood_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.5047024648640411
+  },
+  "l1pos_lr_blood_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.016858360221300682
+  },
+  "l1pos_lr_blood_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_lr_blood_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.8261802575107295
+  },
+  "l1pos_lr_blood_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.17102989814978867
+  },
+  "l1pos_lr_bw_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.21554183813443073
+  },
+  "l1pos_lr_bw_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.021845053437562805
+  },
+  "l1pos_lr_bw_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.2993621399176955
+  },
+  "l1pos_lr_bw_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.03209800041295802
+  },
+  "l1pos_lr_bw_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.2498628257887517
+  },
+  "l1pos_lr_bw_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.009677660047092184
+  },
+  "l1pos_lr_bw_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12720164609053497
+  },
+  "l1pos_lr_bw_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.02690992254376226
+  },
+  "l1pos_lr_bw_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.40354506821740127
+  },
+  "l1pos_lr_bw_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.1831864107924827
+  },
+  "l1pos_lr_bw_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": null
+  },
+  "l1pos_lr_bw_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_lr_bw_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.8626406807576174
+  },
+  "l1pos_lr_bw_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.07185694922760218
+  },
+  "l1pos_lr_ca_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12807760141093474
+  },
+  "l1pos_lr_ca_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.02803728212224796
+  },
+  "l1pos_lr_ca_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.17724867724867724
+  },
+  "l1pos_lr_ca_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.035530727129754594
+  },
+  "l1pos_lr_ca_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.14420024420024422
+  },
+  "l1pos_lr_ca_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.03678773362630726
+  },
+  "l1pos_lr_ca_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.06929317595984262
+  },
+  "l1pos_lr_ca_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.016783947376658167
+  },
+  "l1pos_lr_ca_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.4411924511899157
+  },
+  "l1pos_lr_ca_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.1934776983152547
+  },
+  "l1pos_lr_ca_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": null
+  },
+  "l1pos_lr_ca_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_lr_ca_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.888192680402672
+  },
+  "l1pos_lr_ca_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.14136828773430937
+  },
+  "l1pos_lr_cg_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.08536972059779076
+  },
+  "l1pos_lr_cg_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.003905230938330836
+  },
+  "l1pos_lr_cg_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12213645224171542
+  },
+  "l1pos_lr_cg_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.008976475056846803
+  },
+  "l1pos_lr_cg_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.09662508122157244
+  },
+  "l1pos_lr_cg_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.009045105135870488
+  },
+  "l1pos_lr_cg_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.0517050032488629
+  },
+  "l1pos_lr_cg_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.006813372003396023
+  },
+  "l1pos_lr_cg_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.5679280217554825
+  },
+  "l1pos_lr_cg_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.42584915273151225
+  },
+  "l1pos_lr_cg_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": null
+  },
+  "l1pos_lr_cg_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_lr_cg_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.8835151238013261
+  },
+  "l1pos_lr_cg_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.05292125546704359
+  },
+  "l1pos_lr_cust_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12296612852168409
+  },
+  "l1pos_lr_cust_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.014532041298686868
+  },
+  "l1pos_lr_cust_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.15352010129787905
+  },
+  "l1pos_lr_cust_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.019842741450693636
+  },
+  "l1pos_lr_cust_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.10887622665400444
+  },
+  "l1pos_lr_cust_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.005186109840132019
+  },
+  "l1pos_lr_cust_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.06596391263057931
+  },
+  "l1pos_lr_cust_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.008385258528769125
+  },
+  "l1pos_lr_cust_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 1.0403511360283277
+  },
+  "l1pos_lr_cust_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.46540746810788075
+  },
+  "l1pos_lr_cust_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.2201991358044178
+  },
+  "l1pos_lr_cust_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.3595410449523182
+  },
+  "l1pos_lr_cust_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 1.129412106762808
+  },
+  "l1pos_lr_cust_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.09121688134930939
+  },
+  "l1pos_lr_dia_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.18234567901234575
+  },
+  "l1pos_lr_dia_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.009419265018740984
+  },
+  "l1pos_lr_dia_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.25765432098765434
+  },
+  "l1pos_lr_dia_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.023066603662240504
+  },
+  "l1pos_lr_dia_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.1916402116402117
+  },
+  "l1pos_lr_dia_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.018332531648336852
+  },
+  "l1pos_lr_dia_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.10702821869488538
+  },
+  "l1pos_lr_dia_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.007147036467574691
+  },
+  "l1pos_lr_dia_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.7801980198019804
+  },
+  "l1pos_lr_dia_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.3894812869283441
+  },
+  "l1pos_lr_dia_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": null
+  },
+  "l1pos_lr_dia_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.02235842459085323
+  },
+  "l1pos_lr_dia_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.9515000920301859
+  },
+  "l1pos_lr_dia_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.10255808199748967
+  },
+  "l1pos_lr_eligible": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 7
+  },
+  "l1pos_lr_fits": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 840
+  },
+  "l1pos_lr_ilpd_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.1965980795610425
+  },
+  "l1pos_lr_ilpd_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.008653745984875704
+  },
+  "l1pos_lr_ilpd_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.2745294924554184
+  },
+  "l1pos_lr_ilpd_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.0342065428972892
+  },
+  "l1pos_lr_ilpd_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.23120438957475994
+  },
+  "l1pos_lr_ilpd_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.01306689366399436
+  },
+  "l1pos_lr_ilpd_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.11280658436213992
+  },
+  "l1pos_lr_ilpd_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.004415298427156448
+  },
+  "l1pos_lr_ilpd_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.3659282602650853
+  },
+  "l1pos_lr_ilpd_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.45238459800879155
+  },
+  "l1pos_lr_ilpd_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": null
+  },
+  "l1pos_lr_ilpd_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_lr_ilpd_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.8503215701165249
+  },
+  "l1pos_lr_ilpd_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.052255326163854074
+  },
+  "l1pos_lr_nearer": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 7
+  },
+  "l1pos_lr_notconv": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 23
+  },
+  "l1pos_lr_p": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 0.0078125
+  },
+  "l1pos_lr_p_holm": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 0.015625
+  },
+  "l1pos_lr_supported": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": "met"
+  },
+  "l1pos_nw_a0_max_same": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 4.170412013484321e-14
+  },
+  "l1pos_nw_a0_min_half": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0.1170148222753285
+  },
+  "l1pos_nw_a0pass": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 7
+  },
+  "l1pos_nw_a0reg_count_invariant": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 21
+  },
+  "l1pos_nw_a0reg_count_not_invariant": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_nw_a0reg_count_untested": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_nw_a0rev_count_met": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 21
+  },
+  "l1pos_nw_a0rev_count_notmet": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_nw_a0rev_count_untested": {
+   "source": "results-invariant/l1_positive/a0_nw_s<seed>.json (phi, 7 datasets x 3 seeds)",
+   "value": 0
+  },
+  "l1pos_nw_alpha_median": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 0.15698244872550252
+  },
+  "l1pos_nw_blood_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.11967078189300412
+  },
+  "l1pos_nw_blood_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.0069062277187812845
+  },
+  "l1pos_nw_blood_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.15983539094650204
+  },
+  "l1pos_nw_blood_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.04675498425363912
+  },
+  "l1pos_nw_blood_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12403292181069958
+  },
+  "l1pos_nw_blood_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.026497328515006
+  },
+  "l1pos_nw_blood_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.06584362139917695
+  },
+  "l1pos_nw_blood_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.027752617777921592
+  },
+  "l1pos_nw_blood_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.6152758132956148
+  },
+  "l1pos_nw_blood_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 2.4788127925271892
+  },
+  "l1pos_nw_blood_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": null
+  },
+  "l1pos_nw_blood_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_nw_blood_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.9648307896483076
+  },
+  "l1pos_nw_blood_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.15217203111186098
+  },
+  "l1pos_nw_bw_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.05767489711934157
+  },
+  "l1pos_nw_bw_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.007626753534290368
+  },
+  "l1pos_nw_bw_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.10095336076817557
+  },
+  "l1pos_nw_bw_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.014458980137341034
+  },
+  "l1pos_nw_bw_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.05541152263374486
+  },
+  "l1pos_nw_bw_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.011921094029208216
+  },
+  "l1pos_nw_bw_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.030795610425240056
+  },
+  "l1pos_nw_bw_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.005670108922979441
+  },
+  "l1pos_nw_bw_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 1.8500975202006136
+  },
+  "l1pos_nw_bw_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.4603822849767635
+  },
+  "l1pos_nw_bw_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.6937764301405404
+  },
+  "l1pos_nw_bw_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.19517710876001376
+  },
+  "l1pos_nw_bw_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 1.0408466394355738
+  },
+  "l1pos_nw_bw_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.13866543070020762
+  },
+  "l1pos_nw_ca_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.08059693393026728
+  },
+  "l1pos_nw_ca_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.022019408617452926
+  },
+  "l1pos_nw_ca_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12653099986433322
+  },
+  "l1pos_nw_ca_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.03482903392830369
+  },
+  "l1pos_nw_ca_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.08620811287477954
+  },
+  "l1pos_nw_ca_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.02629303818039968
+  },
+  "l1pos_nw_ca_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.03661646994980328
+  },
+  "l1pos_nw_ca_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.005707419012808183
+  },
+  "l1pos_nw_ca_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.8130984297204135
+  },
+  "l1pos_nw_ca_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.4307514671471979
+  },
+  "l1pos_nw_ca_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.020681715085692973
+  },
+  "l1pos_nw_ca_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_nw_ca_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.9349112426035503
+  },
+  "l1pos_nw_ca_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.0643505242460422
+  },
+  "l1pos_nw_cg_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.08029889538661468
+  },
+  "l1pos_nw_cg_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.003302181839447962
+  },
+  "l1pos_nw_cg_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.11935802469135803
+  },
+  "l1pos_nw_cg_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.011756632691790166
+  },
+  "l1pos_nw_cg_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.080956465237167
+  },
+  "l1pos_nw_cg_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.0049549836909955815
+  },
+  "l1pos_nw_cg_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.04105653021442495
+  },
+  "l1pos_nw_cg_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.007069150722962415
+  },
+  "l1pos_nw_cg_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.9624466664495335
+  },
+  "l1pos_nw_cg_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.28609907742303703
+  },
+  "l1pos_nw_cg_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.15698244872550252
+  },
+  "l1pos_nw_cg_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.13546621623077376
+  },
+  "l1pos_nw_cg_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.9918774881212277
+  },
+  "l1pos_nw_cg_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.02711915826934119
+  },
+  "l1pos_nw_cust_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.10777144666033556
+  },
+  "l1pos_nw_cust_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.01813615863036317
+  },
+  "l1pos_nw_cust_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.14315922760367206
+  },
+  "l1pos_nw_cust_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.019368680764878483
+  },
+  "l1pos_nw_cust_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.09353909465020578
+  },
+  "l1pos_nw_cust_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.01139880202193653
+  },
+  "l1pos_nw_cust_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.046872427983539085
+  },
+  "l1pos_nw_cust_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.007804525014009342
+  },
+  "l1pos_nw_cust_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 1.063288563288563
+  },
+  "l1pos_nw_cust_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.6744209133132504
+  },
+  "l1pos_nw_cust_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.2379460843344252
+  },
+  "l1pos_nw_cust_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.07849176920219147
+  },
+  "l1pos_nw_cust_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 1.1521540492064026
+  },
+  "l1pos_nw_cust_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.1713914566151162
+  },
+  "l1pos_nw_dia_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12252204585537922
+  },
+  "l1pos_nw_dia_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.018081741256094925
+  },
+  "l1pos_nw_dia_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.19411816578483246
+  },
+  "l1pos_nw_dia_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.021830355911408285
+  },
+  "l1pos_nw_dia_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.13835978835978835
+  },
+  "l1pos_nw_dia_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.016047345162053802
+  },
+  "l1pos_nw_dia_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.06328924162257497
+  },
+  "l1pos_nw_dia_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.005450142105681886
+  },
+  "l1pos_nw_dia_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.7427463878773642
+  },
+  "l1pos_nw_dia_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.2839720301834111
+  },
+  "l1pos_nw_dia_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": null
+  },
+  "l1pos_nw_dia_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": null
+  },
+  "l1pos_nw_dia_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.8855321861058
+  },
+  "l1pos_nw_dia_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.2076737423554456
+  },
+  "l1pos_nw_eligible": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 7
+  },
+  "l1pos_nw_h_max": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 4.963152334088475
+  },
+  "l1pos_nw_h_min": {
+   "source": "results-invariant/l1_positive/analysis.json",
+   "value": 1.8229368973837186
+  },
+  "l1pos_nw_ilpd_Dboot": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.12504252400548696
+  },
+  "l1pos_nw_ilpd_Dboot_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.016614805933517832
+  },
+  "l1pos_nw_ilpd_Df025": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.19106721536351165
+  },
+  "l1pos_nw_ilpd_Df025_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.023465592649611268
+  },
+  "l1pos_nw_ilpd_Df050": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.13871604938271606
+  },
+  "l1pos_nw_ilpd_Df050_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.008583269148288459
+  },
+  "l1pos_nw_ilpd_Df080": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (mean over seeds)",
+   "value": 0.0759506172839506
+  },
+  "l1pos_nw_ilpd_Df080_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.015939461076660798
+  },
+  "l1pos_nw_ilpd_R": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.8340764052801825
+  },
+  "l1pos_nw_ilpd_R_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.5086642112792626
+  },
+  "l1pos_nw_ilpd_alpha": {
+   "source": "results-invariant/l1_positive/analysis.json#L1/datasets",
+   "value": 0.04121423005335271
+  },
+  "l1pos_nw_ilpd_alpha_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.2644506118813685
+  },
+  "l1pos_nw_ilpd_ratio": {
+   "source": "results-invariant/l1_positive/analysis.json#bootstrap_over_reference",
+   "value": 0.9014279498437562
+  },
+  "l1pos_nw_ilpd_ratio_sd": {
+   "source": "results-invariant/l1_positive/analysis.json#per_dataset (sd over seeds)",
+   "value": 0.17575297542742552
+  },
+  "l1pos_nw_nearer": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 7
+  },
+  "l1pos_nw_p": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 0.0078125
+  },
+  "l1pos_nw_p_holm": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
+   "value": 0.015625
+  },
+  "l1pos_nw_supported": {
+   "source": "results-invariant/l1_positive/analysis.json#L1",
    "value": "met"
   },
   "pair_blood_top_pair": {
