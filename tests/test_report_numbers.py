@@ -228,3 +228,34 @@ def test_per_seed_instability_recomputed_from_the_raw_explanations(built):
         inst = [1 - _kendall_w(np.array([v[m] for m in sorted(v)])) for v in ex.values()]
         assert len(inst) == 30
         assert built[f"rq1seed_ca_f080_s{seed}"]["value"] == pytest.approx(np.mean(inst), rel=1e-9)
+
+
+@needs_data
+def test_qualitative_example_keys_recomputed_from_the_raw_explanations(built):
+    ex = {}
+    for line in open(os.path.join(ROOT, "results/rq1_M10_nq30/37/seed11/size-0.50.jsonl")):
+        r = json.loads(line)
+        if r["record"] == "explanation" and r["query"] == built["qe_query"]["value"]:
+            ex[r["m"]] = np.abs(r["phi"])
+    names = ["preg", "plas", "pres", "skin", "insu", "mass", "pedi", "age"]      # diabetes, OpenML 37
+    sym = lambda x: "+" if x > 0 else ("-" if x < 0 else "0")
+    for tag in ("cert", "unc"):
+        i, j = names.index(built[f"qe_{tag}_feat_i"]["value"]), names.index(built[f"qe_{tag}_feat_j"]["value"])
+        g = [ex[m][i] - ex[m][j] for m in range(10)]
+        cal, test = g[:5], g[5:]
+        k = sum(x * np.mean(cal) <= 0 for x in cal)
+        assert built[f"qe_{tag}_K"]["value"] == k
+        assert built[f"qe_{tag}_cal_signs"]["value"] == " ".join(sym(x) for x in cal)
+        assert built[f"qe_{tag}_test_signs"]["value"] == " ".join(sym(x) for x in test)
+        assert built[f"qe_{tag}_reversed"]["value"] == sum(np.sign(x) == -np.sign(np.mean(cal)) for x in test)
+    assert built["qe_cert_K"]["value"] == 0 and built["qe_unc_K"]["value"] >= 3
+    for tag in ("keep", "flip"):
+        m = built[f"qe_{tag}_ctx"]["value"]
+        order = sorted(range(8), key=lambda f: -ex[m][f])
+        assert [built[f"qe_{tag}_rank_{names[f]}"]["value"] for f in order] == list(range(1, 9))
+    i, j = names.index(built["qe_unc_feat_i"]["value"]), names.index(built["qe_unc_feat_j"]["value"])
+    d = np.sign(np.mean([ex[m][i] - ex[m][j] for m in range(5)]))
+    for tag, want in (("keep", d), ("flip", -d)):
+        m = built[f"qe_{tag}_ctx"]["value"]
+        assert m >= 5 and np.sign(ex[m][i] - ex[m][j]) == want
+        assert built[f"qe_{tag}_phi_age"]["value"] != 0

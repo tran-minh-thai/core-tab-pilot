@@ -498,10 +498,41 @@ def decomposition(b: Book, root="."):
         b.put(f"decomp_{tag}_runs", len(runs), src)
 
 
+QE = "results-invariant/qualitative_example/37_s11_size-0.50.json"
+
+
+def _signs(v) -> str:
+    return " ".join("+" if x > 0 else ("-" if x < 0 else "0") for x in v)
+
+
+def qualitative_example(b: Book, root="."):
+    """The qualitative sign-certificate example (diabetes, seed 11, size-0.50) for the article's table."""
+    e = _load(os.path.join(root, QE)); src = QE
+    if e["selection"]["fallback"]:
+        raise ValueError(f"{QE}: the example used the fallback, the keys assume both kinds of pair")
+    b.put("qe_query", e["selection"]["query"], src)
+    b.put("qe_eligible", e["selection"]["eligible_queries"], src)
+    b.put("qe_queries", e["selection"]["queries"], src)
+    b.put("qe_beta", e["beta_n0"], src)
+    for tag, p in (("cert", e["certified_pair"]), ("unc", e["uncertified_pair"])):
+        b.put(f"qe_{tag}_feat_i", p["features"][0], src); b.put(f"qe_{tag}_feat_j", p["features"][1], src)
+        b.put(f"qe_{tag}_K", p["K"], src); b.put(f"qe_{tag}_biid", p["B_iid"], src)
+        b.put(f"qe_{tag}_cal_signs", _signs(p["Gamma_sign_calibration"]), src)
+        b.put(f"qe_{tag}_test_signs", _signs(p["Gamma_sign_test"]), src)
+        b.put(f"qe_{tag}_reversed", round(p["reversal_frequency_f"] * len(p["Gamma_sign_test"])), src)
+        b.put(f"qe_{tag}_test_n", len(p["Gamma_sign_test"]), src)
+    roles = {"keeps calibration order": "keep", "reversed": "flip"}
+    for c in e["test_contexts_shown"]:
+        tag = roles[c["role"]]
+        b.put(f"qe_{tag}_ctx", c["context"], src); b.put(f"qe_{tag}_prob", c["prob"], src)
+        for f, v in c["phi"].items():
+            b.put(f"qe_{tag}_phi_{f}", v, src); b.put(f"qe_{tag}_rank_{f}", c["rank_by_abs_phi"][f], src)
+
+
 def build(root=".") -> dict:
     b = Book()
     for part in (environment, a0, a0_revised_keys, rq1, rq2, certificate, cost, robustness_holm, seed_spread, kendall_by_dataset,
-                 no_fingerprint, report_checks, decomposition):
+                 no_fingerprint, report_checks, decomposition, qualitative_example):
         part(b, root)
     return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
 
