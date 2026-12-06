@@ -156,3 +156,75 @@ def test_lime_version_needs_the_pin_and_every_later_run_to_agree():
 def test_survey_columns_take_the_union_over_conditions():
     v = {"conditions": {"a": {"columns": {"4": 3}}, "b": {"columns": {"5": 1, "4": 2}}, "c": {"columns": {}}}}
     assert RN.survey_columns(v) == [4, 5]
+
+
+def test_revised_a0_rule_by_hand():
+    rule = RN.a0_revised
+    assert rule({"permuted": 0.0001, "doubled": 0.5722, "half_doubled": 0.0988}) == "not met"   # breast-w, seed 11
+    assert rule({"permuted": 0.0001, "doubled": 0.01, "half_doubled": 0.3}) == "met"            # at the bound
+    assert rule({"permuted": 0.0101, "doubled": 0.0, "half_doubled": 0.3}) == "not met"
+    assert rule({"permuted": 0.0, "doubled": 0.005, "half_doubled": 0.05}) == "untested"
+    assert rule({"permuted": 0.0, "doubled": 0.005, "half_doubled": 0.1}) == "met"
+    assert rule({}) == "untested"
+
+
+@needs_data
+def test_revised_a0_keys_recomputed_from_the_raw_files(built):
+    checked = 0
+    for suffix, tag in (("", "a0rev"), ("_nofp", "a0revnofp")):
+        for seed in (11, 22, 33):
+            d = json.load(open(os.path.join(ROOT, f"results/duplication_check_s{seed}{suffix}.json")))
+            fails = 0
+            for did, short in NAMES.items():
+                v = d["datasets"][str(did)]; r = v["phi" if v["exact"] else "prob"]["ratios"]
+                bad = max(r["permuted"], r["doubled"]) > 0.01                 # independent of RN and the tool
+                verdict = "not met" if bad else ("met" if r["half_doubled"] >= 0.1 else "untested")
+                fails += bad
+                if seed == 11:
+                    assert built[f"{tag}_{short}_status"]["value"] == verdict
+                checked += 1
+            assert built[f"{tag}_s{seed}_count_fails"]["value"] == fails
+    assert checked == 42
+
+
+@needs_data
+def test_decomposition_minimum_names_its_run(built):
+    rows = list(csv.DictReader(open(os.path.join(ROOT, "results-invariant/rq1_analysis/results_rq1_M10_nq30_decomp/per_query.csv"))))
+    for cond, tag in (("size-0.25", "f025"), ("ratio-0.25x", "r025")):
+        per = {}
+        for r in rows:
+            if r["condition"] == cond and r["share_model"] not in ("", "nan"):
+                per.setdefault((int(r["dataset_id"]), int(r["seed"])), []).append(float(r["share_model"]))
+        means = {k: np.mean(v) for k, v in per.items()}
+        (did, seed), low = min(means.items(), key=lambda kv: kv[1])
+        assert len(means) == 12 == built[f"decomp_{tag}_runs"]["value"]
+        assert built[f"decomp_{tag}_min"]["value"] == pytest.approx(low)
+        assert (built[f"decomp_{tag}_min_dataset"]["value"], built[f"decomp_{tag}_min_seed"]["value"]) == (NAMES[did], seed)
+
+
+def _kendall_w(A):
+    """Kendall's W with tie correction over the rows of |A|, written independently of src.metrics."""
+    from scipy.stats import rankdata
+    M, d = A.shape
+    R = np.vstack([rankdata(np.abs(a)) for a in A])
+    S = ((R.sum(0) - M * (d + 1) / 2) ** 2).sum()
+    T = sum(((c := np.unique(r, return_counts=True)[1]) ** 3 - c).sum() for r in R)
+    return 12 * S / (M * M * (d ** 3 - d) - M * T)
+
+
+def test_kendall_w_helper_by_hand():
+    assert _kendall_w(np.array([[3., 2, 1], [3, 2, 1]])) == pytest.approx(1.0)
+    assert _kendall_w(np.array([[3., 2, 1], [1, 2, 3]])) == pytest.approx(0.0)
+
+
+@needs_data
+def test_per_seed_instability_recomputed_from_the_raw_explanations(built):
+    for seed in (11, 22, 33):
+        ex = {}
+        for line in open(os.path.join(ROOT, f"results/rq1_M10_nq30/29/seed{seed}/size-0.80.jsonl")):
+            r = json.loads(line)
+            if r["record"] == "explanation":
+                ex.setdefault(r["query"], {})[r["m"]] = r["phi"]
+        inst = [1 - _kendall_w(np.array([v[m] for m in sorted(v)])) for v in ex.values()]
+        assert len(inst) == 30
+        assert built[f"rq1seed_ca_f080_s{seed}"]["value"] == pytest.approx(np.mean(inst), rel=1e-9)

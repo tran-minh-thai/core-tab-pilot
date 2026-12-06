@@ -24,6 +24,7 @@ import glob
 import json
 import math
 import os
+import re
 import sys
 
 import numpy as np
@@ -114,6 +115,47 @@ def a0(b: Book, root="."):
         b.put(f"a0_{short}_on", q, src)
     for s in ("invariant", "NOT invariant", "UNTESTED"):
         b.put(f"a0_count_{s.replace(' ', '_').lower()}", d["summary"][s], f"{DUP}#summary")
+
+
+def a0_revised(ratios: dict) -> str:
+    """The revised (A0) rule: the discrimination condition applies only to an "invariant" verdict.
+    A variant that keeps P_C (permuted, doubled) differing by more than INVARIANCE_RATIO times the
+    median of `other` fails the test whatever half_doubled shows. Returns met / not met / untested."""
+    from scripts.duplication_check import DISCRIMINATION_RATIO, INVARIANCE_RATIO, SAME_DISTRIBUTION
+    if not ratios:
+        return "untested"
+    if any(ratios[v] > INVARIANCE_RATIO for v in SAME_DISTRIBUTION):
+        return "not met"
+    return "met" if ratios["half_doubled"] >= DISCRIMINATION_RATIO else "untested"
+
+
+def a0_revised_keys(b: Book, root="."):
+    """Verdicts of the revised (A0) rule, next to the registered ones, for the default configuration
+    and with the fingerprint column off; per dataset at seed 11 and counted per seed."""
+    found = {}
+    for f in sorted(glob.glob(os.path.join(root, "results", "duplication_check_s*.json"))):
+        m = re.search(r"duplication_check_s(\d+)(_nofp)?\.json$", Path(f).name)
+        if m:
+            found[(int(m.group(1)), bool(m.group(2)))] = f
+    for fp_off in (False, True):
+        tag = "a0revnofp" if fp_off else "a0rev"
+        seeds = sorted(s for s, o in found if o == fp_off)
+        if 11 not in seeds:
+            raise Missing(f"no results/duplication_check_s11{'_nofp' if fp_off else ''}.json")
+        for seed in seeds:
+            d = _load(found[(seed, fp_off)])
+            if bool(d.get("fingerprint", True)) == fp_off:
+                raise ValueError(f"{found[(seed, fp_off)]}: fingerprint setting does not match its name")
+            src = Path(os.path.relpath(found[(seed, fp_off)], root)).as_posix()
+            verdicts = {}
+            for did, short in DATASETS.items():
+                v = d["datasets"][str(did)]; q = "phi" if v["exact"] else "prob"
+                verdicts[short] = a0_revised(v[q].get("ratios", {}))
+                if seed == 11:
+                    b.put(f"{tag}_{short}_status", verdicts[short], f"{src}#datasets/{did}/{q}/ratios (revised rule)")
+            for st_, name in (("not met", "fails"), ("met", "invariant"), ("untested", "untested")):
+                b.put(f"{tag}_s{seed}_count_{name}", sum(x == st_ for x in verdicts.values()), src + " (revised rule)")
+        b.put(f"{tag}_seeds", len(seeds), "results/duplication_check_s*.json")
 
 
 def rq1(b: Book, root="."):
@@ -319,6 +361,11 @@ def seed_spread(b: Book, root="."):
             v = [np.mean(x) for (d, s), x in sorted(ps.items()) if d == did]
             b.put(f"rq1sd_{short}_{tag}", float(np.std(v, ddof=1)), src)
             b.put(f"rq1_{short}_{tag}_seeds", len(v), src)
+            b.put(f"rq1p4_{short}_{tag}", float(np.mean(v)), src)          # same cell, four decimals
+            b.put(f"rq1sdp4_{short}_{tag}", float(np.std(v, ddof=1)), src)
+            for (d, s), x in sorted(ps.items()):
+                if d == did:
+                    b.put(f"rq1seed_{short}_{tag}_s{s}", float(np.mean(x)), src)
     ref = "size-0.50"
     rho = _per_seed(rows, "rho_bar", ref)
     flip = _per_seed(rows, "flip_rate", ref); expl = _per_seed(rows, "rho_bar_explainer", "explainer")
@@ -443,11 +490,17 @@ def decomposition(b: Book, root="."):
             b.put(f"decomp_{short}_{tag}_share_min", float(min(v)), src)
             b.put(f"decomp_{short}_{tag}_share_max", float(max(v)), src)
             b.put(f"decomp_{short}_{tag}_seeds", len(v), src)
+        runs = {(d, s_): float(np.mean(x)) for (d, s_), x in per.items() if d in DATASETS}
+        (d_min, s_min), v_min = min(runs.items(), key=lambda kv: (kv[1], kv[0]))
+        b.put(f"decomp_{tag}_min", v_min, src + " (lowest per-run mean)")
+        b.put(f"decomp_{tag}_min_dataset", DATASETS[d_min], src)
+        b.put(f"decomp_{tag}_min_seed", s_min, src)
+        b.put(f"decomp_{tag}_runs", len(runs), src)
 
 
 def build(root=".") -> dict:
     b = Book()
-    for part in (environment, a0, rq1, rq2, certificate, cost, robustness_holm, seed_spread, kendall_by_dataset,
+    for part in (environment, a0, a0_revised_keys, rq1, rq2, certificate, cost, robustness_holm, seed_spread, kendall_by_dataset,
                  no_fingerprint, report_checks, decomposition):
         part(b, root)
     return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
