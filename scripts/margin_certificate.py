@@ -199,11 +199,16 @@ def discover(root: str) -> list[tuple[int, int, str]]:
     return sorted(found)
 
 
-def collect(root: str, cal, test) -> tuple[dict, dict]:
-    """{dataset: {arrays pooled over its chunks}}, and counts per dataset."""
+def collect(root: str, cal, test, replace: dict | None = None) -> tuple[dict, dict]:
+    """{dataset: {arrays pooled over its chunks}}, and counts per dataset. replace: {dataset: root} as
+    in scripts.analyze_rq1 (the contexts of every replaced chunk are checked against the base root)."""
+    from scripts.analyze_rq1 import chunk_root, same_contexts
     pooled, counts = {}, {}
     for did, seed, cond in discover(root):
-        meta, records = read_chunk(root, did, seed, cond)
+        src = chunk_root(root, replace, did, cond)
+        if src != root and not same_contexts(root, src, did, seed, cond):
+            raise ChunkError(f"{src}: {did}/seed{seed}/{cond} drew other contexts or queries than {root}")
+        meta, records = read_chunk(src, did, seed, cond)
         if meta["kind"] == "explainer":
             continue
         phi, _ = _context_explanations(meta, records, _where(meta))
@@ -376,21 +381,27 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--root", default=DEFAULT_ROOT)
     ap.add_argument("--out", default=OUT_DIR)
+    ap.add_argument("--replace-root", default=None)
+    ap.add_argument("--replace", type=int, nargs="*", default=None)
+    ap.add_argument("--name", default=None, help="output directory name (required with --replace)")
     args = ap.parse_args(argv)
+    if bool(args.replace_root) != bool(args.replace) or (args.replace and not args.name):
+        print("STOP: --replace-root, --replace and --name go together"); return 2
+    replace = {d: args.replace_root for d in args.replace} if args.replace else None
     if not os.path.isdir(args.root):
         print(f"STOP: {args.root} does not exist"); return 2
-    out = os.path.join(args.out, Path(args.root).parent.name + "_" + Path(args.root).name)
+    out = os.path.join(args.out, args.name or (Path(args.root).parent.name + "_" + Path(args.root).name))
     os.makedirs(out, exist_ok=True)
     try:
-        main_pool, counts = collect(args.root, CAL, TEST)
-        swap_pool, _ = collect(args.root, TEST, CAL)
+        main_pool, counts = collect(args.root, CAL, TEST, replace)
+        swap_pool, _ = collect(args.root, TEST, CAL, replace)
         main_res = evaluate(main_pool, len(CAL))
         swap_res = evaluate(swap_pool, len(TEST))
-        exact = {d for d, P in main_pool.items() if P["shapley"] == "exact"}
+        exact = {d for d, P in main_pool.items() if str(P["shapley"]).startswith("exact")}
         exact_res = evaluate(main_pool, len(CAL), exact)
     except ChunkError as e:
         print(f"STOP: {e}"); return 1
-    summary = {"root": args.root, "split": {"calibration": CAL, "test": TEST}, "tolerance": TOLERANCE,
+    summary = {"root": args.root, "replaced": {str(k): v for k, v in (replace or {}).items()}, "split": {"calibration": CAL, "test": TEST}, "tolerance": TOLERANCE,
                "bins": N_BINS, "eps": EPS, "counts": counts,
                "beta_iid": beta_iid(len(CAL)),
                "constants": {f"beta_{len(CAL)},{k}": beta_nk(len(CAL), k) for k in range(3)} |

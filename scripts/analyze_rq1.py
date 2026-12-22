@@ -29,6 +29,25 @@ from src.rq1_hypotheses import evaluate
 FIRST = ["dataset_id", "seed", "condition", "kind", "shapley", "d", "query", "M_used"]
 
 
+def chunk_root(root: str, replace: dict | None, did: int, cond: str) -> str:
+    """The root a chunk is read from: the replacement root for a replaced dataset. The explainer-noise
+    condition comes from the base root unless the replacement root has it too (an exact root has none:
+    there is no explainer noise to measure)."""
+    if replace and did in replace:
+        if cond != "explainer" or glob.glob(os.path.join(replace[did], str(did), "seed*", "explainer.done.json")):
+            return replace[did]
+    return root
+
+
+def same_contexts(root_a: str, root_b: str, did: int, seed: int, cond: str) -> bool:
+    """Whether two chunks drew the same context rows (index_sha256 of every context, in order) for the
+    same queries."""
+    def ctx(root):
+        meta, recs = read_chunk(root, did, seed, cond)
+        return meta["query_test_index"], [r["index_sha256"] for r in recs if r["record"] == "context"]
+    return ctx(root_a) == ctx(root_b)
+
+
 def discover(root: str) -> list[tuple[int, int, str]]:
     found = []
     for p in glob.glob(os.path.join(root, "*", "seed*", "*.done.json")):
@@ -64,9 +83,11 @@ def hypotheses(rows: list[dict]) -> dict:
                     R.reference_name(C.RQ1_REFERENCE_SIZE), bootstrap=boot, explainer=expl)
 
 
-def analyse(root: str, out_dir: str, only: list[str] | None = None) -> dict:
+def analyse(root: str, out_dir: str, only: list[str] | None = None, replace: dict | None = None) -> dict:
     """only: a subset of conditions the root was run for (a filtered plan); then just those are
-    required, and the registered hypotheses, which need the full plan, are not evaluated."""
+    required, and the registered hypotheses, which need the full plan, are not evaluated.
+    replace: {dataset: root} read those datasets' chunks (all but the explainer condition) from
+    another root, after checking that each one drew the same contexts and queries as the base root."""
     if not os.path.isdir(root):
         raise SystemExit(f"{root} does not exist")
     chunks = discover(root)
@@ -78,9 +99,15 @@ def analyse(root: str, out_dir: str, only: list[str] | None = None) -> dict:
     rows, discordance, chunk_errors, plan_errors, code_hashes = [], [], [], [], set()
     typing_checked = decomposition_checked = 0
     seen = {}
+    replaced = 0
     for did, seed, cond in chunks:
+        src = chunk_root(root, replace, did, cond)
         try:
-            meta, records = read_chunk(root, did, seed, cond)
+            if src != root:
+                if not same_contexts(root, src, did, seed, cond):
+                    raise ChunkError(f"{src}: {did}/seed{seed}/{cond} drew other contexts or queries than {root}")
+                replaced += 1
+            meta, records = read_chunk(src, did, seed, cond)
             got = chunk_rows(meta, records)
             pairs = chunk_discordance(meta, records)
         except ChunkError as e:
@@ -104,6 +131,8 @@ def analyse(root: str, out_dir: str, only: list[str] | None = None) -> dict:
     from tools.run_manifest import code_hash, git_state
     integrity = {"root": Path(root).as_posix(), "conditions": only or "full plan", "chunks_found": len(chunks),
         "chunks_used": len(chunks) - len(chunk_errors), "rows": len(rows),
+        "replaced": {str(k): Path(v).as_posix() for k, v in (replace or {}).items()},
+        "chunks_replaced_with_equal_contexts": replaced,
         "contexts_with_typing_checked": typing_checked, "decomposition_terms_checked": decomposition_checked,
         "chunk_code_sha256": sorted(code_hashes), "errors": errors,
         "analysis": {"code_sha256": code_hash()["code_sha256"], "commit": git_state()["commit"]}}
@@ -125,13 +154,22 @@ def main(argv=None):
     ap.add_argument("--root", default=None, help="an RQ1 root to analyse instead of the configured one")
     ap.add_argument("--conditions", nargs="*", default=None,
                     help="the conditions a filtered root was run for; no hypotheses are evaluated then")
+    ap.add_argument("--replace-root", default=None,
+                    help="read the datasets of --replace from this root (all conditions but the explainer one)")
+    ap.add_argument("--replace", type=int, nargs="*", default=None, help="dataset ids read from --replace-root")
+    ap.add_argument("--name", default=None, help="name of the output directory (default: <tree>_<root name>)")
     args = ap.parse_args(argv)
+    if bool(args.replace_root) != bool(args.replace):
+        raise SystemExit("--replace-root and --replace go together")
+    replace = {d: args.replace_root for d in args.replace} if args.replace else None
     from scripts.run_rq1 import root_dir
     root = args.root or root_dir(C.RQ1_M, C.RQ1_N_QUERIES, "tabpfn", probe=args.probe)
     tree = Path(root).parts[0]
-    out_dir = os.path.join(C.INVARIANT_DIR, "rq1_analysis", f"{tree}_{Path(root).name}")
+    out_dir = os.path.join(C.INVARIANT_DIR, "rq1_analysis", args.name or f"{tree}_{Path(root).name}")
+    if replace and not args.name:
+        raise SystemExit("an analysis that replaces datasets needs --name, so it never overwrites the base analysis")
     print(f"analysing {Path(root).as_posix()} -> {Path(out_dir).as_posix()}")
-    integrity = analyse(root, out_dir, args.conditions)
+    integrity = analyse(root, out_dir, args.conditions, replace)
     print(f"{integrity['chunks_found']} chunks, {integrity['rows']} query rows, typing checked in "
           f"{integrity['contexts_with_typing_checked']} contexts, {integrity['decomposition_terms_checked']} "
           f"decomposition terms checked")

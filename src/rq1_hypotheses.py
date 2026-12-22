@@ -145,14 +145,23 @@ def evaluate(rows: list[dict], size_conditions: list[str], fracs: tuple, ratio_c
         res[h]["p_holm"] = adj.get(h)
         res[h]["supported"] = bool(adj.get(h) is not None and adj[h] <= ALPHA)
 
+    # H3 was registered on the datasets explained exactly in the campaign ("exact"); datasets explained
+    # exactly afterwards through the active-feature path ("exact-active") are reported beside it, and H5
+    # (explainer noise) applies only where the context explanations themselves are approximate.
     exact = sorted({r["dataset_id"] for r in rows if r.get("shapley") == "exact"})
-    approx = sorted({r["dataset_id"] for r in rows if r.get("shapley") == "approximate"})
+    exact_any = sorted({r["dataset_id"] for r in rows if str(r.get("shapley", "")).startswith("exact")})
+    approx = sorted({r["dataset_id"] for r in rows
+                     if r["condition"] == reference and str(r.get("shapley", "")).startswith("approximate")})
 
     cells = {k: _mean(rs, "share_model") for k, rs in _by([r for r in rows if r["condition"] == reference],
                                                           "dataset_id", "seed").items() if k[0] in exact}
     vals = {f"{d}/{s}": m for (d, s), (m, n) in cells.items() if n}
     res["H3"] = {"cells": vals, "n_cells": len(vals), "min": min(vals.values()) if vals else None,
                  "supported": bool(vals) and all(v > SHARE_MIN for v in vals.values())}
+    extra = {k: _mean(rs, "share_model") for k, rs in _by([r for r in rows if r["condition"] == reference],
+                                                          "dataset_id", "seed").items()
+             if k[0] in exact_any and k[0] not in exact}
+    res["H3"]["descriptive_exact_active"] = {f"{d}/{s}": m for (d, s), (m, n) in extra.items() if n}
 
     q = {}
     for d, rs in _by([r for r in rows if r["condition"] == reference], "dataset_id").items():
@@ -170,14 +179,14 @@ def evaluate(rows: list[dict], size_conditions: list[str], fracs: tuple, ratio_c
         E = (1 - _mean(expl, "rho_bar_explainer")[0]) / den if den > 0 else float("nan")
         e[str(d)] = {"E": E, "separable": bool(np.isfinite(E) and E <= E_MAX)}
     res["H5"] = {"datasets": e, "separable": [int(d) for d, v in e.items() if v["separable"]]}
-    keep = [d for d in sorted({r["dataset_id"] for r in rows}) if d in exact or e.get(str(d), {}).get("separable")]
+    keep = [d for d in sorted({r["dataset_id"] for r in rows}) if d in exact_any or e.get(str(d), {}).get("separable")]
     res["robustness"] = {
         "H1_one_minus_rho": trend(rows, rising_size, "one_minus_rho"),
         "H2_one_minus_rho": trend(rows, rising_ratio, "one_minus_rho"),
         "H1_kendall_distance": trend(rows, rising_size, "kendall_distance"),
         "H2_kendall_distance": trend(rows, rising_ratio, "kendall_distance"),
-        "H1_exact_only": trend(rows, rising_size, "instability", datasets=exact),
-        "H2_exact_only": trend(rows, rising_ratio, "instability", datasets=exact),
+        "H1_exact_only": trend(rows, rising_size, "instability", datasets=exact_any),
+        "H2_exact_only": trend(rows, rising_ratio, "instability", datasets=exact_any),
         "H1_without_inseparable": trend(rows, rising_size, "instability", datasets=keep),
         "H2_without_inseparable": trend(rows, rising_ratio, "instability", datasets=keep)}
 
