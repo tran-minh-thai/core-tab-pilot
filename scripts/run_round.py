@@ -182,6 +182,25 @@ ROUNDS = {
         "results": [_C.RQ1_RESULTS_DIR],
         "done_file": f"{_RQ1_ROOT}_decomp/DECOMP.json",
     },
+    # Exact Shapley values for the three datasets explained approximately in the campaign, over the
+    # coalitions of the features that differ from the baseline (the others are null players). First
+    # the checks of that path against the full enumeration, the stored contexts and probabilities,
+    # and one timed credit-g context; a failed check stops before the campaign. Then the campaign
+    # into its own root, in goes of 30 minutes pushed after each, for at most 12 hours; credit-g last.
+    "m5-exact-check": {
+        "commands": [["-m", "scripts.exact_active_check", "--reportable"]],
+        "stops": {},
+        "results": [_C.RQ1_RESULTS_DIR],
+        "manifest": f"{_C.RQ1_RESULTS_DIR}/run_meta_exact_active_check.json",
+    },
+    "m5-exact": {
+        "commands": [["-m", "scripts.run_rq1", "--exact-active", "--root-tag", "exact", "--datasets", "29", "46938",
+                      "31", "--marker", "EXACT", "--max-minutes", "30"]],
+        "repeat_minutes": 720,
+        "stops": {},
+        "results": [_C.RQ1_RESULTS_DIR],
+        "done_file": f"{_RQ1_ROOT}_exact/EXACT.json",
+    },
 }
 
 BATCH_TOL = 1e-5

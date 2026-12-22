@@ -69,11 +69,13 @@ def current_gpu() -> str:
         return ""
 
 
-def build_plan(datasets: list[dict], seeds, only=None) -> list:
+def build_plan(datasets: list[dict], seeds, only=None, exact_all: bool = False) -> list:
+    """exact_all: every dataset is explained exactly (the active-feature path), so no dataset has
+    an explainer-noise condition."""
     plan = []
     for ds in datasets:
         conds = R.plan_conditions(C.RQ1_SIZE_LEVELS, C.RQ1_REFERENCE_SIZE, C.RQ1_CLASS_RATIO_LEVELS,
-                                  exact=ds["d"] <= C.RQ1_EXACT_MAX_D,
+                                  exact=exact_all or ds["d"] <= C.RQ1_EXACT_MAX_D,
                                   bootstrap=ds["id"] in C.RQ1_BOOTSTRAP_DATASETS)
         conds = [c for c in conds if not only or c.name in only]
         plan += [(ds["id"], seed, c) for seed in seeds for c in conds]
@@ -158,7 +160,15 @@ def main(argv=None):
     ap.add_argument("--root-tag", default="",
                     help="a separate result root with this suffix, e.g. decomp: chunks already done in the "
                          "campaign root are run again there with other settings (such as --cross-terms all)")
+    ap.add_argument("--exact-active", action="store_true",
+                    help="exact Shapley values for every dataset, over the coalitions of the features whose "
+                         "query value differs from the baseline (the others are null players, value 0); "
+                         "writes to the root with suffix _exact unless --root-tag names another")
     args = ap.parse_args(argv)
+    if args.exact_active and not args.root_tag:
+        args.root_tag = "exact"
+    if args.exact_active and args.root_tag in ("", "decomp"):
+        raise SystemExit(f"--exact-active must not write into the root tagged {args.root_tag!r}")
     if args.root_tag and not args.root_tag.replace("-", "").isalnum():
         raise SystemExit(f"--root-tag must be letters, digits or '-', got {args.root_tag!r}")
     fingerprint = not args.no_fingerprint
@@ -169,7 +179,7 @@ def main(argv=None):
     unknown = [i for i in ids if i not in locked]
     if unknown:
         raise SystemExit(f"datasets {unknown} are not in {LOCK}")
-    plan = build_plan([locked[i] for i in ids], args.seeds, args.conditions)
+    plan = build_plan([locked[i] for i in ids], args.seeds, args.conditions, exact_all=args.exact_active)
     root = root_dir(args.m, args.n_queries, args.model, args.probe, fingerprint, args.root_tag)
     reportable = args.model == "tabpfn" and not args.probe          # the same rule as root_dir
     if reportable:
@@ -182,12 +192,13 @@ def main(argv=None):
     code = {"code_sha256": code_hash()["code_sha256"], "commit": git_state()["commit"],
             "inference_precision": C.TABPFN_INFERENCE_PRECISION, "tabpfn_model_version": C.TABPFN_MODEL_VERSION,
             "model": args.model, "shap_removal": "impute", "shap_max_budget": C.SHAP_MAX_BUDGET,
-            "fingerprint": fingerprint}
+            "fingerprint": fingerprint, "exact_block_rows": R.EXACT_BLOCK_ROWS if args.exact_active else None}
     model_factory, explainer_factory = factories(args.model, fingerprint)
     result = R.run_plan(plan, make_loader(locked), model_factory, explainer_factory, root, args.m,
                         args.n_queries, C.RQ1_EXACT_MAX_D, code, cross_terms=args.cross_terms,
                         reference=R.reference_name(C.RQ1_REFERENCE_SIZE),
                         allow_mixed_code=args.allow_mixed_code, max_minutes=args.max_minutes,
+                        exact_active=args.exact_active,
                         record_seconds=reportable)
     finished = result["already_done"] + result["ran"]
     marker = completion_marker(args.datasets, args.seeds, args.conditions, args.marker)

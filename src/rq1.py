@@ -38,7 +38,7 @@ from dataclasses import dataclass
 import numpy as np
 
 from src.context import class_ratio_context, resample_context
-from src.exact_shapley import baseline_values, rows_with_baseline, shapley_from_game_values
+from src.exact_shapley import baseline_values, coalition_masks, rows_with_baseline, shapley_from_game_values
 from src.models import model_categorical
 
 EFFICIENCY_TOL = 1e-8
@@ -140,10 +140,75 @@ def _exact_phi(est, base, queries):
     return phi, values[:, -1]
 
 
+# Rows scored per predict call by the active-feature path. The rows of a call are scored independently
+# of each other in float32 (results/batch_invariance.json), so the block size changes no value; 2^16
+# keeps every call of the seven datasets' old exact path (at most 30 * 2^10 rows) in one call.
+EXACT_BLOCK_ROWS = 1 << 16
+
+
+def active_features(base, x) -> np.ndarray:
+    """Indices j with x_j != b_j. A feature whose query value equals its baseline value is a null
+    player of the imputation game (v(S + j) = v(S) for every S, because the two rows are the same
+    row), so its Shapley value is exactly 0, and dropping it leaves the others' values unchanged."""
+    return np.flatnonzero(np.asarray(x, dtype=float) != np.asarray(base, dtype=float))
+
+
+def active_coalition_rows(base, queries) -> tuple[np.ndarray, list[np.ndarray]]:
+    """Every query under every coalition of its active features only: 2^k_q rows per query, in
+    coalition_masks(k_q) order, inactive features at the baseline (equal to the query there)."""
+    base = np.asarray(base, dtype=float).ravel()
+    parts, active = [], []
+    for x in np.atleast_2d(np.asarray(queries, dtype=float)):
+        act = active_features(base, x)
+        masks = coalition_masks(len(act))
+        rows = np.repeat(base[None, :], len(masks), axis=0)
+        rows[:, act] = np.where(masks, x[act][None, :], base[act][None, :])
+        if not np.array_equal(rows[-1], x):
+            # the grand coalition must be the query itself: a feature left out of the active set
+            # while it differs from the baseline would make v(N) the value of another row
+            raise RuntimeError("the grand-coalition row differs from the query: an active feature was dropped")
+        parts.append(rows)
+        active.append(act)
+    return np.vstack(parts), active
+
+
+def _exact_phi_active(est, base, queries, block: int = EXACT_BLOCK_ROWS):
+    """Exact Shapley values of the imputation game, enumerating only the 2^k coalitions of the k
+    features whose query value differs from the baseline; the others get exactly 0. Returns
+    (phi, f(x), k per query). The rows are scored in calls of at most `block` rows."""
+    queries = np.atleast_2d(np.asarray(queries, dtype=float))
+    d = len(base)
+    Z, active = active_coalition_rows(base, queries)
+    values = np.concatenate([positive_proba(est, Z[i:i + block]) for i in range(0, len(Z), block)])
+    phi = np.zeros((len(queries), d))
+    prob = np.empty(len(queries))
+    off = 0
+    for q, act in enumerate(active):
+        v = values[off:off + (1 << len(act))]
+        off += len(v)
+        if len(act):
+            phi[q, act] = shapley_from_game_values(v[None, :], len(act))[0]
+        prob[q] = v[-1]
+        gap = abs(phi[q].sum() - (v[-1] - v[0]))
+        if gap > EFFICIENCY_TOL:
+            raise RuntimeError(f"Shapley efficiency violated by {gap:.3e} (query {q})")
+    if off != len(values):
+        raise RuntimeError(f"scored {len(values)} rows, used {off}")
+    return phi, prob, [len(a) for a in active]
+
+
 def run_chunk(cond: Condition, X_pool, y_pool, queries, categorical, M: int, seed: int, did: int,
-              model_factory, explainer_factory, exact: bool, cross_terms: bool = True) -> list[dict]:
+              model_factory, explainer_factory, exact: bool | str, cross_terms: bool = True) -> list[dict]:
     """All records of one chunk. model_factory(categorical) -> ContextModel;
-    explainer_factory(random_state, categorical) -> object with attribute(est, X, y, x)."""
+    explainer_factory(random_state, categorical) -> object with attribute(est, X, y, x).
+    exact: False (approximate explainer), True (all 2^d coalitions in one call) or "active"
+    (exact, over the coalitions of the features that differ from the baseline; see
+    _exact_phi_active). Explanation records of the active path also hold k, the number of
+    active features."""
+    if exact not in (True, False, "active"):
+        raise ValueError(f"exact must be True, False or 'active', got {exact!r}")
+    exact_fn = (lambda e, b, qs: _exact_phi_active(e, b, qs)) if exact == "active" else \
+               (lambda e, b, qs: (*_exact_phi(e, b, qs), None))
     model = model_factory(categorical)
     records = []
     if cond.kind == "explainer":
@@ -165,21 +230,25 @@ def run_chunk(cond: Condition, X_pool, y_pool, queries, categorical, M: int, see
         est = model.fit_estimator(X_c, y_c)
         base = baseline_values(X_c, categorical)
         records.append(_context_record(m, X_c, y_c, idx, categorical, len(X_pool), base, est))
+        ks = None
         if exact:
-            phi, prob = _exact_phi(est, base, queries)
+            phi, prob, ks = exact_fn(est, base, queries)
             if cross_terms and m == 0:
                 est0, base0 = est, base
             elif cross_terms:
-                pending.append((m, base, _exact_phi(est, base0, queries)[0]))
+                pending.append((m, base, exact_fn(est, base0, queries)[0]))
         else:
             prob = positive_proba(est, queries)
             phi = np.array([explainer_factory(explainer_seed(seed, cond.name, m, q), categorical)
                             .attribute(est, X_c, y_c, x) for q, x in enumerate(queries)], dtype=float)
         for q in range(len(queries)):
-            records.append({"record": "explanation", "m": m, "query": q, "phi": phi[q].tolist(),
-                            "prob": float(prob[q]), "label": int(prob[q] >= 0.5)})
+            rec = {"record": "explanation", "m": m, "query": q, "phi": phi[q].tolist(),
+                   "prob": float(prob[q]), "label": int(prob[q] >= 0.5)}
+            if ks is not None:
+                rec["k"] = int(ks[q])
+            records.append(rec)
     for m, base_m, phi_m0 in pending:             # f_0 under every other baseline; one call each,
-        phi_0m = _exact_phi(est0, base_m, queries)[0]   # the size of an ordinary explanation call
+        phi_0m = exact_fn(est0, base_m, queries)[0]     # the size of an ordinary explanation call
         for q in range(len(queries)):
             records.append({"record": "cross", "m": m, "query": q,
                             "phi_m_base0": phi_m0[q].tolist(), "phi_0_basem": phi_0m[q].tolist()})
@@ -256,12 +325,14 @@ def write_chunk(root, did, seed, cond, records: list[dict], meta: dict) -> str:
 
 def run_plan(plan, load, model_factory, explainer_factory, root: str, M: int, n_queries: int,
              exact_max_d: int, code: dict, cross_terms: str = "all", allow_mixed_code: bool = False,
+             exact_active: bool = False,
              reference: str | None = None,
              max_minutes: float = 0.0, record_seconds: bool = False, log=print) -> dict:
     """Run every chunk of plan = [(did, seed, Condition)] that is not complete yet.
 
     load(did, seed) -> (table_sha256, X_pool, y_pool, X_test, categorical). Stops before a new
-    chunk once max_minutes (if > 0) have passed. Returns counts of done, run and remaining."""
+    chunk once max_minutes (if > 0) have passed. With exact_active every dataset is explained
+    exactly through _exact_phi_active, whatever its d. Returns counts of done, run and remaining."""
     start = time.time()
     done = ran = 0
     cache = {}
@@ -277,7 +348,7 @@ def run_plan(plan, load, model_factory, explainer_factory, root: str, M: int, n_
             log(f"time budget of {max_minutes} min used: stopping before chunk {i + 1}/{len(plan)}")
             break
         q_idx = np.random.default_rng(seed).choice(len(X_test), size=min(n_queries, len(X_test)), replace=False)
-        exact = X_pool.shape[1] <= exact_max_d
+        exact = "active" if exact_active else X_pool.shape[1] <= exact_max_d
         cross = exact and wants_cross_terms(cond, cross_terms, reference)
         t0 = time.time()
         records = run_chunk(cond, X_pool, y_pool, X_test[q_idx], categorical, M, seed, did,
@@ -286,7 +357,8 @@ def run_plan(plan, load, model_factory, explainer_factory, root: str, M: int, n_
                 "frac": cond.frac, "scale": cond.scale, "M": M, "n_queries": int(len(q_idx)),
                 "query_test_index": [int(v) for v in q_idx], "d": int(X_pool.shape[1]),
                 "pool": int(len(y_pool)), "categorical": list(categorical or []),
-                "shapley": "exact" if exact else "approximate", "cross_terms": bool(cross),
+                "shapley": {"active": "exact-active", True: "exact", False: "approximate"}[exact],
+                "cross_terms": bool(cross),
                 "table_sha256": table_sha, **code}
         if record_seconds:
             meta["seconds"] = round(time.time() - t0, 3)
