@@ -1,0 +1,89 @@
+{
+  "label": "phi0_variant",
+  "utc": "2026-12-22T03:58:26+00:00",
+  "argv": [
+    "<repo>/scripts/phi0_variant.py"
+  ],
+  "git": {
+    "commit": "7a142ba1728b9015190fb03f78a17a75fc1baa32",
+    "branch": "m1-foundation",
+    "tree": "MODIFIED (1 files)"
+  },
+  "code": {
+    "code_sha256": "95342331255373e2485bbca2d74771e1bf7935865048d8fc036c7fff0e43598a",
+    "n_files": 60
+  },
+  "preset": "probe",
+  "results_dir": "results-probe",
+  "config": {
+    "SEEDS": [
+      11
+    ],
+    "N_QUERIES": 15,
+    "M_RESAMPLES": 10,
+    "SHAP_MAX_BUDGET": 2048,
+    "N_PERM_REPEATS": 3,
+    "N_NEIGHBORHOOD": 300,
+    "K_EXPLAINER": 8,
+    "CTRL_N_QUERIES": 10,
+    "WEIGHT_SCOPE": "local",
+    "WA_LABEL_SOURCE": "model",
+    "STANDARDIZE": true,
+    "QUERY_MODE": "random",
+    "TABPFN_MODEL_VERSION": "v3.5",
+    "TABPFN_CHECKPOINT": "tabpfn-v3.5-20260909.safetensors",
+    "TABPFN_INFERENCE_PRECISION": "float32",
+    "SHAP_REMOVAL": "impute",
+    "WA_BATCHED_PERMUTATION": true
+  },
+  "tabpfn_weights": {
+    "version": "v3.5",
+    "checkpoint": "tabpfn-v3.5-20260909.safetensors",
+    "path": "~/Library/Caches/tabpfn/tabpfn-v3.5-20260909.safetensors",
+    "sha256": null
+  },
+  "libraries": {
+    "python": "3.14.6",
+    "numpy": "2.5.3",
+    "scipy": "1.18.1",
+    "sklearn": "1.9.1",
+    "pandas": "3.0.6",
+    "tabpfn": "9.0.0",
+    "shapiq": "1.7.0",
+    "tabpfn_extensions": "0.6.3",
+    "lightgbm": "4.7.0",
+    "xgboost": "3.4.1",
+    "openml": "0.15.1",
+    "imblearn": "0.14.2",
+    "lime": "0.2.0.1",
+    "torch": "2.14.0"
+  },
+  "gpu": {
+    "cuda": false,
+    "device": null
+  },
+  "environment": {
+    "gpu": null,
+    "torch": "2.14.0",
+    "cuda": null,
+    "python": "3.14.6",
+    "nvidia_driver": null,
+    "unreadable": [
+      "nvidia-smi: FileNotFoundError: [Errno 2] No such file or directory: 'nvidia-smi'"
+    ]
+  },
+  "machine": {
+    "node": "ThaiTMs-MacBook-Pro.local",
+    "platform": "macOS-27.3-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "processor": "arm"
+  },
+  "data": {},
+  "extra": {
+    "argv": [
+      "<repo>/scripts/phi0_variant.py"
+    ],
+    "src": "results/rq1_M10_nq30"
+  },
+  "paths_redacted": 3
+}

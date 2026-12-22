@@ -1,0 +1,218 @@
+{
+  "29/seed11/explainer": {
+    "zeroed": 1350,
+    "cells": 4200
+  },
+  "29/seed11/ratio-0.25x": {
+    "zeroed": 1234,
+    "cells": 4200
+  },
+  "29/seed11/ratio-0.50x": {
+    "zeroed": 1234,
+    "cells": 4200
+  },
+  "29/seed11/size-0.25": {
+    "zeroed": 1342,
+    "cells": 4200
+  },
+  "29/seed11/size-0.50": {
+    "zeroed": 1338,
+    "cells": 4200
+  },
+  "29/seed11/size-0.80": {
+    "zeroed": 1350,
+    "cells": 4200
+  },
+  "29/seed22/explainer": {
+    "zeroed": 1410,
+    "cells": 4200
+  },
+  "29/seed22/ratio-0.25x": {
+    "zeroed": 1450,
+    "cells": 4200
+  },
+  "29/seed22/ratio-0.50x": {
+    "zeroed": 1450,
+    "cells": 4200
+  },
+  "29/seed22/size-0.25": {
+    "zeroed": 1414,
+    "cells": 4200
+  },
+  "29/seed22/size-0.50": {
+    "zeroed": 1408,
+    "cells": 4200
+  },
+  "29/seed22/size-0.80": {
+    "zeroed": 1410,
+    "cells": 4200
+  },
+  "29/seed33/explainer": {
+    "zeroed": 1500,
+    "cells": 4200
+  },
+  "29/seed33/ratio-0.25x": {
+    "zeroed": 1560,
+    "cells": 4200
+  },
+  "29/seed33/ratio-0.50x": {
+    "zeroed": 1542,
+    "cells": 4200
+  },
+  "29/seed33/size-0.25": {
+    "zeroed": 1476,
+    "cells": 4200
+  },
+  "29/seed33/size-0.50": {
+    "zeroed": 1488,
+    "cells": 4200
+  },
+  "29/seed33/size-0.80": {
+    "zeroed": 1500,
+    "cells": 4200
+  },
+  "31/seed11/explainer": {
+    "zeroed": 2540,
+    "cells": 6000
+  },
+  "31/seed11/ratio-0.25x": {
+    "zeroed": 2522,
+    "cells": 6000
+  },
+  "31/seed11/ratio-0.50x": {
+    "zeroed": 2504,
+    "cells": 6000
+  },
+  "31/seed11/size-0.25": {
+    "zeroed": 2542,
+    "cells": 6000
+  },
+  "31/seed11/size-0.50": {
+    "zeroed": 2528,
+    "cells": 6000
+  },
+  "31/seed11/size-0.80": {
+    "zeroed": 2540,
+    "cells": 6000
+  },
+  "31/seed22/explainer": {
+    "zeroed": 2610,
+    "cells": 6000
+  },
+  "31/seed22/ratio-0.25x": {
+    "zeroed": 2590,
+    "cells": 6000
+  },
+  "31/seed22/ratio-0.50x": {
+    "zeroed": 2605,
+    "cells": 6000
+  },
+  "31/seed22/size-0.25": {
+    "zeroed": 2564,
+    "cells": 6000
+  },
+  "31/seed22/size-0.50": {
+    "zeroed": 2595,
+    "cells": 6000
+  },
+  "31/seed22/size-0.80": {
+    "zeroed": 2610,
+    "cells": 6000
+  },
+  "31/seed33/explainer": {
+    "zeroed": 2600,
+    "cells": 6000
+  },
+  "31/seed33/ratio-0.25x": {
+    "zeroed": 2568,
+    "cells": 6000
+  },
+  "31/seed33/ratio-0.50x": {
+    "zeroed": 2576,
+    "cells": 6000
+  },
+  "31/seed33/size-0.25": {
+    "zeroed": 2579,
+    "cells": 6000
+  },
+  "31/seed33/size-0.50": {
+    "zeroed": 2585,
+    "cells": 6000
+  },
+  "31/seed33/size-0.80": {
+    "zeroed": 2600,
+    "cells": 6000
+  },
+  "46938/seed11/explainer": {
+    "zeroed": 1420,
+    "cells": 3900
+  },
+  "46938/seed11/ratio-0.25x": {
+    "zeroed": 1420,
+    "cells": 3900
+  },
+  "46938/seed11/ratio-0.50x": {
+    "zeroed": 1420,
+    "cells": 3900
+  },
+  "46938/seed11/size-0.25": {
+    "zeroed": 1420,
+    "cells": 3900
+  },
+  "46938/seed11/size-0.50": {
+    "zeroed": 1420,
+    "cells": 3900
+  },
+  "46938/seed11/size-0.80": {
+    "zeroed": 1420,
+    "cells": 3900
+  },
+  "46938/seed22/explainer": {
+    "zeroed": 1300,
+    "cells": 3900
+  },
+  "46938/seed22/ratio-0.25x": {
+    "zeroed": 1285,
+    "cells": 3900
+  },
+  "46938/seed22/ratio-0.50x": {
+    "zeroed": 1282,
+    "cells": 3900
+  },
+  "46938/seed22/size-0.25": {
+    "zeroed": 1284,
+    "cells": 3900
+  },
+  "46938/seed22/size-0.50": {
+    "zeroed": 1297,
+    "cells": 3900
+  },
+  "46938/seed22/size-0.80": {
+    "zeroed": 1300,
+    "cells": 3900
+  },
+  "46938/seed33/explainer": {
+    "zeroed": 1460,
+    "cells": 3900
+  },
+  "46938/seed33/ratio-0.25x": {
+    "zeroed": 1460,
+    "cells": 3900
+  },
+  "46938/seed33/ratio-0.50x": {
+    "zeroed": 1460,
+    "cells": 3900
+  },
+  "46938/seed33/size-0.25": {
+    "zeroed": 1460,
+    "cells": 3900
+  },
+  "46938/seed33/size-0.50": {
+    "zeroed": 1460,
+    "cells": 3900
+  },
+  "46938/seed33/size-0.80": {
+    "zeroed": 1460,
+    "cells": 3900
+  }
+}

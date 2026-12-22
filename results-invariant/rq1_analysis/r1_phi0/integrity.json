@@ -1,0 +1,23 @@
+{
+  "root": "results/rq1_M10_nq30",
+  "conditions": "full plan",
+  "chunks_found": 120,
+  "chunks_used": 120,
+  "rows": 3600,
+  "replaced": {
+    "29": "results-invariant/rq1_phi0/rq1_M10_nq30",
+    "31": "results-invariant/rq1_phi0/rq1_M10_nq30",
+    "46938": "results-invariant/rq1_phi0/rq1_M10_nq30"
+  },
+  "chunks_replaced_with_equal_contexts": 54,
+  "contexts_with_typing_checked": 1119,
+  "decomposition_terms_checked": 3240,
+  "chunk_code_sha256": [
+    "c55aa7796dcad4cda70064c07ee9766559c372c7801abe3bdf2897574dc924fc"
+  ],
+  "errors": [],
+  "analysis": {
+    "code_sha256": "95342331255373e2485bbca2d74771e1bf7935865048d8fc036c7fff0e43598a",
+    "commit": "7a142ba1728b9015190fb03f78a17a75fc1baa32"
+  }
+}
