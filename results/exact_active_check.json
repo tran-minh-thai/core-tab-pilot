@@ -1,0 +1,103 @@
+{
+  "tolerance": 1e-05,
+  "checks": {
+    "full_vs_active_1480": {
+      "queries": 30,
+      "cells": 300,
+      "null_cells": 23,
+      "max_abs_diff_phi": 9.71445146547012e-17,
+      "max_abs_diff_prob": 0.0,
+      "max_abs_full_phi_on_null_cells": 0.0,
+      "rows_full": 30720,
+      "rows_active": 18944,
+      "passes": true
+    },
+    "full_vs_active_29": {
+      "queries": 3,
+      "cells": 42,
+      "null_cells": 10,
+      "max_abs_diff_phi": 2.3314683517128287e-15,
+      "max_abs_diff_prob": 0.0,
+      "max_abs_full_phi_on_null_cells": 0.0,
+      "rows_full": 49152,
+      "rows_active": 5120,
+      "passes": true
+    },
+    "duplicates": {
+      "rows": 5370,
+      "repeated_rows": 250,
+      "max_abs_diff_within_call": 0.0,
+      "max_abs_diff_other_composition": 0.0,
+      "passes": true
+    },
+    "reproduction_29": {
+      "contexts": 10,
+      "index_sha256_equal": 10,
+      "queries_equal": true,
+      "probabilities": 300,
+      "max_abs_diff_prob": 1.043081283569336e-06,
+      "over_tolerance": 0,
+      "passes": true
+    },
+    "reproduction_31": {
+      "contexts": 10,
+      "index_sha256_equal": 10,
+      "queries_equal": true,
+      "probabilities": 300,
+      "max_abs_diff_prob": 7.152557373046875e-07,
+      "over_tolerance": 0,
+      "passes": true
+    },
+    "reproduction_46938": {
+      "contexts": 10,
+      "index_sha256_equal": 10,
+      "queries_equal": true,
+      "probabilities": 300,
+      "max_abs_diff_prob": 2.086162567138672e-06,
+      "over_tolerance": 0,
+      "passes": true
+    }
+  },
+  "timing": {
+    "dataset": 31,
+    "context": "seed 11, size-0.50, m = 0 (fit excluded)",
+    "rows": 179328,
+    "seconds": 85.615,
+    "rows_per_second": 2094.6
+  },
+  "passes": true,
+  "rows": {
+    "29": {
+      "d": 14,
+      "explanation_rows": 4158272,
+      "cross_rows": 1399424,
+      "k_median": 9.0,
+      "k_max": 12,
+      "k_min": 6,
+      "full_enumeration_rows": 73728000
+    },
+    "31": {
+      "d": 20,
+      "explanation_rows": 24276288,
+      "cross_rows": 8694144,
+      "k_median": 12.0,
+      "k_max": 15,
+      "k_min": 6,
+      "full_enumeration_rows": 4718592000
+    },
+    "46938": {
+      "d": 13,
+      "explanation_rows": 2309632,
+      "cross_rows": 817920,
+      "k_median": 8.0,
+      "k_max": 12,
+      "k_min": 5,
+      "full_enumeration_rows": 36864000
+    },
+    "total_rows": 41655680
+  },
+  "projected_hours": {
+    "estimate": 5.52,
+    "note": "rows of the plan divided by the rows per second of one credit-g context at size 0.50; fits and file writes not included"
+  }
+}
