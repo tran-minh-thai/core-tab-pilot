@@ -1,0 +1,24 @@
+{
+  "root": "results/rq1_M10_nq30",
+  "conditions": "full plan",
+  "chunks_found": 120,
+  "chunks_used": 120,
+  "rows": 3600,
+  "replaced": {
+    "29": "results/rq1_M10_nq30_exact",
+    "31": "results/rq1_M10_nq30_exact",
+    "46938": "results/rq1_M10_nq30_exact"
+  },
+  "chunks_replaced_with_equal_contexts": 45,
+  "contexts_with_typing_checked": 1119,
+  "decomposition_terms_checked": 5670,
+  "chunk_code_sha256": [
+    "95342331255373e2485bbca2d74771e1bf7935865048d8fc036c7fff0e43598a",
+    "c55aa7796dcad4cda70064c07ee9766559c372c7801abe3bdf2897574dc924fc"
+  ],
+  "errors": [],
+  "analysis": {
+    "code_sha256": "11c247b8b50348ce2c5aa2368b05c7acdd84c862e515f64820d96d7ff9f69855",
+    "commit": "ed5bc8122b4b94e07c4769bd55933d2d674d5e47"
+  }
+}

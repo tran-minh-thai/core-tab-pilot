@@ -1,0 +1,252 @@
+{
+ "runs": {
+  "15/11": {
+   "dataset_id": 15,
+   "seed": 11,
+   "share_registered": 0.996287328435318,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9967830122219832,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "15/22": {
+   "dataset_id": 15,
+   "seed": 22,
+   "share_registered": 0.9864502858460952,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9880512866604539,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "15/33": {
+   "dataset_id": 15,
+   "seed": 33,
+   "share_registered": 0.9892145651069091,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9900872725143663,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "37/11": {
+   "dataset_id": 37,
+   "seed": 11,
+   "share_registered": 0.9257417091451676,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.950816053897937,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "37/22": {
+   "dataset_id": 37,
+   "seed": 22,
+   "share_registered": 0.9625897646208155,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9736669668116147,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "37/33": {
+   "dataset_id": 37,
+   "seed": 33,
+   "share_registered": 0.9693866565937792,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9760532889972117,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "1480/11": {
+   "dataset_id": 1480,
+   "seed": 11,
+   "share_registered": 0.9439305739116495,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9635055792637945,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "1480/22": {
+   "dataset_id": 1480,
+   "seed": 22,
+   "share_registered": 0.9270021422932352,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9419901422666191,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "1480/33": {
+   "dataset_id": 1480,
+   "seed": 33,
+   "share_registered": 0.9583032372251807,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9687112150802899,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "1464/11": {
+   "dataset_id": 1464,
+   "seed": 11,
+   "share_registered": 0.8760415529682767,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.915583629959542,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "1464/22": {
+   "dataset_id": 1464,
+   "seed": 22,
+   "share_registered": 0.6938044836685411,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.7405676917138877,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "1464/33": {
+   "dataset_id": 1464,
+   "seed": 33,
+   "share_registered": 0.843681963075582,
+   "contexts_same_mode": 9,
+   "share_same_mode": 0.9005841354166934,
+   "contexts_switched": 0,
+   "share_switched": null,
+   "switched_features": {}
+  },
+  "29/11": {
+   "dataset_id": 29,
+   "seed": 11,
+   "share_registered": 0.1738757548194987,
+   "contexts_same_mode": 5,
+   "share_same_mode": 0.967740833000549,
+   "contexts_switched": 4,
+   "share_switched": 0.08075330626737738,
+   "switched_features": {
+    "7": 2,
+    "10": 3
+   }
+  },
+  "29/22": {
+   "dataset_id": 29,
+   "seed": 22,
+   "share_registered": 0.9738327379882963,
+   "contexts_same_mode": 8,
+   "share_same_mode": 0.9803996363165061,
+   "contexts_switched": 1,
+   "share_switched": 0.9632406237060278,
+   "switched_features": {
+    "10": 1
+   }
+  },
+  "29/33": {
+   "dataset_id": 29,
+   "seed": 33,
+   "share_registered": 0.3816505741593112,
+   "contexts_same_mode": 7,
+   "share_same_mode": 0.9842416980030608,
+   "contexts_switched": 2,
+   "share_switched": 0.10425335937711178,
+   "switched_features": {
+    "7": 1,
+    "10": 1
+   }
+  },
+  "31/11": {
+   "dataset_id": 31,
+   "seed": 11,
+   "share_registered": 0.9785338547107857,
+   "contexts_same_mode": 7,
+   "share_same_mode": 0.9977520089856824,
+   "contexts_switched": 2,
+   "share_switched": 0.9319988559590695,
+   "switched_features": {
+    "11": 2
+   }
+  },
+  "31/22": {
+   "dataset_id": 31,
+   "seed": 22,
+   "share_registered": 0.7622247131630845,
+   "contexts_same_mode": 6,
+   "share_same_mode": 0.9941011875086246,
+   "contexts_switched": 3,
+   "share_switched": 0.54378323238653,
+   "switched_features": {
+    "3": 3
+   }
+  },
+  "31/33": {
+   "dataset_id": 31,
+   "seed": 33,
+   "share_registered": 0.9438922232331702,
+   "contexts_same_mode": 6,
+   "share_same_mode": 0.9985402565653788,
+   "contexts_switched": 3,
+   "share_switched": 0.8785606442840032,
+   "switched_features": {
+    "3": 1,
+    "11": 2
+   }
+  },
+  "46938/11": {
+   "dataset_id": 46938,
+   "seed": 11,
+   "share_registered": 0.7748644762339578,
+   "contexts_same_mode": 8,
+   "share_same_mode": 0.9630488868036481,
+   "contexts_switched": 1,
+   "share_switched": 0.25360025660055374,
+   "switched_features": {
+    "6": 1
+   }
+  },
+  "46938/22": {
+   "dataset_id": 46938,
+   "seed": 22,
+   "share_registered": 0.6019724644423385,
+   "contexts_same_mode": 8,
+   "share_same_mode": 0.9951536713312997,
+   "contexts_switched": 1,
+   "share_switched": 0.08948380198110795,
+   "switched_features": {
+    "6": 1
+   }
+  },
+  "46938/33": {
+   "dataset_id": 46938,
+   "seed": 33,
+   "share_registered": 0.3929997194234479,
+   "contexts_same_mode": 6,
+   "share_same_mode": 0.9933370856193346,
+   "contexts_switched": 3,
+   "share_switched": 0.16904856680989078,
+   "switched_features": {
+    "6": 3
+   }
+  }
+ },
+ "added": {
+  "runs": 9,
+  "below_half": 3,
+  "min_same_mode": 0.9630488868036481,
+  "runs_with_switch": 9,
+  "contexts_switched": 20,
+  "contexts": 81
+ },
+ "registered": {
+  "runs": 12,
+  "contexts_switched": 0
+ },
+ "analysis": {
+  "code_sha256": "11c247b8b50348ce2c5aa2368b05c7acdd84c862e515f64820d96d7ff9f69855",
+  "n_files": 63,
+  "commit": "ed5bc8122b4b94e07c4769bd55933d2d674d5e47"
+ }
+}
