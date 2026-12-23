@@ -90,6 +90,8 @@ def test_collect_counts_excluded_cells_and_skips_explainer_chunks(monkeypatch):
     monkeypatch.setattr(MC, "_context_explanations", lambda meta, records, where: (phi, None))
     monkeypatch.setattr(MC, "_where", lambda meta: "x")
     pooled, counts = MC.collect("r", MC.CAL, MC.TEST)
+    first = counts[37].pop("first_level_by_condition")
+    assert list(first) == ["size-0.50"] and first["size-0.50"]["cells"] == 2      # both cells, excluded one included
     assert counts[37] == {"chunks": 1, "cells": 1, "excluded": 1, "test_ties": 0, "queries": 2}
     assert pooled[37]["b"].size == 1
 

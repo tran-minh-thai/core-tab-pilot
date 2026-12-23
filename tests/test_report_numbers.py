@@ -74,8 +74,12 @@ def test_a_missing_source_stops(tmp_path):
 @needs_data
 def test_cost_sums_the_chunk_seconds(built):
     import glob
-    total = sum(json.load(open(f))["seconds"] for f in glob.glob(os.path.join(ROOT, "results", "rq1_M10_nq30", "*", "seed*", "*.done.json")))
+    def seconds(sub, ids):
+        return sum(json.load(open(f))["seconds"] for d in ids
+                   for f in glob.glob(os.path.join(ROOT, "results", sub, str(d), "seed*", "*.done.json")))
+    total = seconds("rq1_M10_nq30", (15, 37, 1480, 1464)) + seconds("rq1_M10_nq30_exact", (29, 31, 46938))
     assert built["cost_rq1_total_h"]["value"] == pytest.approx(total / 3600)
+    assert built["cost_oddshap_h"]["value"] == pytest.approx(seconds("rq1_M10_nq30", (29, 31, 46938)) / 3600)
     bw = sum(json.load(open(f))["seconds"] for f in glob.glob(os.path.join(ROOT, "results", "rq1_M10_nq30", "15", "seed*", "*.done.json")))
     assert built["cost_rq1_bw_h"]["value"] == pytest.approx(bw / 3600)
 
@@ -221,7 +225,7 @@ def test_kendall_w_helper_by_hand():
 def test_per_seed_instability_recomputed_from_the_raw_explanations(built):
     for seed in (11, 22, 33):
         ex = {}
-        for line in open(os.path.join(ROOT, f"results/rq1_M10_nq30/29/seed{seed}/size-0.80.jsonl")):
+        for line in open(os.path.join(ROOT, f"results/rq1_M10_nq30_exact/29/seed{seed}/size-0.80.jsonl")):
             r = json.loads(line)
             if r["record"] == "explanation":
                 ex.setdefault(r["query"], {})[r["m"]] = r["phi"]
@@ -288,3 +292,33 @@ def test_l1_positive_keys_recomputed_from_the_raw_files():
             assert abs(v[f"l1pos_{short}_{ds}_Df050_sd"] - np.std(per_seed, ddof=1)) < 1e-12
             checked += 1
     assert checked == 14
+
+
+@needs_data
+def test_reversal_and_shares_of_the_exact_rerun_recomputed_from_the_raw_explanations(built):
+    """Certified pairs at the first level, their reversal rate and the share of excluded cells, on
+    credit-approval, written from the definitions."""
+    cells = cert = excl = 0; rev = 0.0
+    for cond in ("size-0.25", "size-0.50", "size-0.80", "ratio-0.50x", "ratio-0.25x"):
+        for seed in (11, 22, 33):
+            ex = {}
+            for line in open(os.path.join(ROOT, f"results/rq1_M10_nq30_exact/29/seed{seed}/{cond}.jsonl")):
+                r = json.loads(line)
+                if r["record"] == "explanation":
+                    ex.setdefault(r["query"], {})[r["m"]] = np.abs(r["phi"])
+            for v in ex.values():
+                a = np.array([v[m] for m in range(10)])
+                for i in range(a.shape[1]):
+                    g = a[:, i, None] - a[:, i + 1:]
+                    mean = g[:5].mean(axis=0); cells += g.shape[1]; excl += int((mean == 0).sum())
+                    ok = (mean != 0) & (g[:5] * mean > 0).all(axis=0)
+                    cert += int(ok.sum()); rev += float((g[5:, ok] * mean[ok] < 0).mean(axis=0).sum())
+    assert built["cd_ca_excluded"]["value"] == excl and cells == 15 * 30 * 91
+    assert built["cd_ca_share_0671"]["value"] == pytest.approx(cert / cells)
+    assert built["cd_ca_rev_0671_pct"]["value"] == pytest.approx(100 * rev / cert)
+
+
+@needs_data
+def test_h5_and_e_stay_those_of_the_approximate_runs(built):
+    assert [round(built[f"ctrl_{s}_e"]["value"], 2) for s in ("ca", "cg", "cust")] == [0.21, 0.47, 0.26]
+    assert built["h3_cells"]["value"] == 12 and built["h3all_cells"]["value"] == 21

@@ -109,3 +109,32 @@ def test_equals_the_official_game_with_categorical_features(seed):
     ref = np.array(ref)
     assert np.abs(ours - ref).max() < 1e-12
     assert np.abs(mean_based - ref).max() > 1e-3        # the check can tell the two baselines apart
+
+
+def test_official_adapter_explains_logits_of_a_model_that_has_them():
+    """shapiq prefers predict_logits to predict_proba. TabPFNClassifier has both, so the official
+    adapter explains the logit of the positive class while our exact path explains its probability;
+    a stand-in without predict_logits (the tests above) cannot show this."""
+    pytest.importorskip("tabpfn_extensions")
+    from sklearn.linear_model import LogisticRegression
+    from shapiq import ExactComputer
+    from tabpfn_extensions.interpretability import shapiq as tx
+
+    class WithLogits(LogisticRegression):
+        def predict_logits(self, X):
+            z = self.decision_function(X)
+            return np.column_stack([-z / 2, z / 2])
+
+    X, y, _ = _mixed_data()
+    bg, q = X[:250], X[250:253]
+    m = WithLogits(max_iter=1000).fit(bg, y[:250])
+    logit = exact_shapley_values(lambda Z: m.predict_logits(Z)[:, 1], bg, q)
+    prob = exact_shapley_values(lambda Z: m.predict_proba(Z)[:, 1], bg, q)
+    ref = []
+    for x in q:
+        ex = tx.get_tabpfn_imputation_explainer(model=m, data=bg, index="SV", max_order=1, class_index=1,
+                                                random_state=0)
+        ex.imputer.fit(x)
+        ref.append(np.asarray(ExactComputer(ex.imputer, n_players=4)("SV", 1).get_n_order_values(1)).ravel())
+    assert np.abs(logit - np.array(ref)).max() < 1e-10
+    assert np.abs(prob - np.array(ref)).max() > 1e-2

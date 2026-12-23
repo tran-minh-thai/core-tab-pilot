@@ -243,6 +243,9 @@ def collect(root: str, cal, test, replace: dict | None = None) -> tuple[dict, di
         n = counts.setdefault(did, {"chunks": 0, "cells": 0, "excluded": 0, "test_ties": 0, "queries": 0})
         n["chunks"] += 1; n["cells"] += int(keep.sum()); n["excluded"] += int(c["excluded"].sum())
         n["test_ties"] += int(c["test_ties"][keep].sum()); n["queries"] += len(k)
+        first = (c["k_rank"] == 0) & keep                       # certified at beta_{n,0}
+        e = n.setdefault("first_level_by_condition", {}).setdefault(cond, {"cells": 0, "certified": 0, "reversed": 0.0})
+        e["cells"] += int(keep.size); e["certified"] += int(first.sum()); e["reversed"] += float(c["f"][first].sum())
     for P in pooled.values():
         for key in ("b", "f", "all_same", "in_top", "nu", "k_hat", "k", "nu_all", "f_all", "all_same_all",
                     "b_iid_all", "b_rank_all"):

@@ -7,9 +7,12 @@ Sources (all produced on the measurement machine, or computed from its results):
   MEASUREMENT_MACHINE.json                                     machine
   results/*/run_meta_*.json                                    library versions, code hash, commit
   results/duplication_check_s11.json                           context-variant check (seed 11)
-  results-invariant/rq1_analysis/results_rq1_M10_nq30/          RQ1 summary, hypotheses, pairs
+  results-invariant/rq1_analysis/r1_exact/                      RQ1 summary, hypotheses, pairs: the
+                                                               campaign with 29, 31 and 46938 explained exactly
+  results-invariant/rq1_analysis/results_rq1_M10_nq30/          the campaign's own analysis (H5, E: approximate runs)
+  results-invariant/{baseline_switch,figure2,oddshap_error}/    baseline switches, curvature by seed, old vs exact values
   results-invariant/rq2_analysis/results_rq2_nq30/              RQ2 summary, hypotheses, transfer
-  results-invariant/margin_certificate/results_rq1_M10_nq30/    sign and finite-sample certificates
+  results-invariant/margin_certificate/r1_exact/                sign and finite-sample certificates
 
     python -m scripts.report_numbers
 
@@ -33,9 +36,12 @@ from pathlib import Path
 from tools.run_manifest import code_hash, git_state
 
 DATASETS = {15: "bw", 37: "dia", 1480: "ilpd", 1464: "blood", 29: "ca", 31: "cg", 46938: "cust"}
-RQ1 = "results-invariant/rq1_analysis/results_rq1_M10_nq30"
+RQ1 = "results-invariant/rq1_analysis/r1_exact"
+RQ1_CAMPAIGN = "results-invariant/rq1_analysis/results_rq1_M10_nq30"
+EXACT_ROOT = "rq1_M10_nq30_exact"
+EXACT_DATASETS = (29, 31, 46938)          # approximate in the campaign, exact in EXACT_ROOT
 RQ2 = "results-invariant/rq2_analysis/results_rq2_nq30"
-MC = "results-invariant/margin_certificate/results_rq1_M10_nq30/summary.json"
+MC = "results-invariant/margin_certificate/r1_exact/summary.json"
 DUP = "results/duplication_check_s11.json"
 OUT = "results-invariant/report_numbers/numbers.json"
 CAMPAIGN_ROOTS = ("rq1_M10_nq30", "rq1_M10_nq30_nofp", "rq2_nq30")   # one environment, one code hash
@@ -167,6 +173,8 @@ def rq1(b: Book, root="."):
             b.put(f"rq1_{DATASETS[did]}_{SIZE[r['condition']]}", float(r["instability_mean"]), src)
     H = _load(os.path.join(root, RQ1, "hypotheses.json"))
     hs = f"{RQ1}/hypotheses.json"
+    H5 = _load(os.path.join(root, RQ1_CAMPAIGN, "hypotheses.json"))["H5"]        # of the approximate runs
+    h5s = f"{RQ1_CAMPAIGN}/hypotheses.json#H5"
     for h in ("H1", "H2"):
         b.put(f"{h.lower()}_L", H[h]["L"], hs); b.put(f"{h.lower()}_p", H[h]["p"], hs)
         b.put(f"{h.lower()}_p_holm", H[h]["p_holm"], hs)
@@ -185,11 +193,21 @@ def rq1(b: Book, root="."):
         q = H["H4"]["datasets"][str(did)]
         b.put(f"ctrl_{short}_flip_pct", 100 * q["flip_rate"], hs + "#H4")
         b.put(f"ctrl_{short}_q", q["Q"], hs + "#H4")
-        if str(did) in H["H5"]["datasets"]:
-            b.put(f"ctrl_{short}_e", H["H5"]["datasets"][str(did)]["E"], hs + "#H5")
+        extra = [v for k, v in H["H3"]["descriptive_exact_active"].items() if k.startswith(f"{did}/")]
+        if extra:
+            b.put(f"ctrl_{short}_share", float(np.mean(extra)), hs + "#H3/descriptive_exact_active (mean over seeds)")
+        if str(did) in H5["datasets"]:
+            b.put(f"ctrl_{short}_e", H5["datasets"][str(did)]["E"], h5s)
     b.put("h4_supported", "met" if H["H4"]["supported"] else "not met", hs)
     b.put("h4_min_q", min(v["Q"] for v in H["H4"]["datasets"].values()), hs)
-    b.put("h5_separable", f"{len(H['H5']['separable'])}/{len(H['H5']['datasets'])}", hs)
+    b.put("h5_separable", f"{len(H5['separable'])}/{len(H5['datasets'])}", h5s)
+    added = H["H3"]["descriptive_exact_active"]
+    b.put("h3x_cells", len(added), hs + "#H3/descriptive_exact_active")
+    b.put("h3x_min", min(added.values()), hs + "#H3/descriptive_exact_active")
+    b.put("h3x_above_half", sum(v > 0.5 for v in added.values()), hs + "#H3/descriptive_exact_active")
+    every = {**H["H3"]["cells"], **added}
+    b.put("h3all_cells", len(every), hs + "#H3"); b.put("h3all_min", min(every.values()), hs + "#H3")
+    b.put("h3all_above_half", sum(v > 0.5 for v in every.values()), hs + "#H3")
     b.put("h6_between", H["H6"]["between"], hs)
     L = H["L1"]
     for k in ("R_sqrt_law", "R_variance_law", "cut", "eligible", "nearer_sqrt_law", "p"):
@@ -283,6 +301,27 @@ def certificate(b: Book, root="."):
     K = [v["0"]["K_mean"] for v in a5["datasets"].values()]
     b.put("ck_K_min", min(K), src); b.put("ck_K_max", max(K), src)
     b.put("cd_cells", sum(c["cells"] for c in S["counts"].values()), src)
+    b.put("cd_cells_excluded", sum(c["excluded"] for c in S["counts"].values()), src + " (zero mean gap)")
+    b.put("cd_cells_total", sum(c["cells"] + c["excluded"] for c in S["counts"].values()), src)
+    beta = levels[0]
+    for lv in levels:
+        k = lv.replace("0.", "").rstrip("0") or "0"
+        rev = {}
+        for did, v in a3s["datasets"].items():
+            e = v["iid"]["levels"][lv]
+            rev[did] = 100 * e["J"] / e["certified_share"]
+            b.put(f"cd_{DATASETS[int(did)]}_rev_{k}_pct", rev[did], src + " (J / certified share)")
+            b.put(f"cd_{DATASETS[int(did)]}_share_{k}", e["certified_share"], src)
+        b.put(f"cd_rev_{k}_min_pct", min(rev.values()), src); b.put(f"cd_rev_{k}_max_pct", max(rev.values()), src)
+        over = sorted(DATASETS[int(d)] for d, x in rev.items() if x > 100 * v["iid"]["levels"][lv]["eps"])
+        b.put(f"cd_rev_{k}_over_level", ", ".join(over) or "none", src)
+    for did, c in S["counts"].items():
+        short = DATASETS[int(did)]
+        b.put(f"cd_{short}_excluded", c["excluded"], src)
+        for cond, tag in SIZE.items():
+            e = c["first_level_by_condition"][cond]
+            b.put(f"cd_{short}_{tag}_certified", e["certified"], src + f" (level {beta})")
+            b.put(f"cd_{short}_{tag}_rev_pct", 100 * e["reversed"] / e["certified"], src + f" (level {beta})")
 
 
 def cost(b: Book, root="."):
@@ -291,12 +330,21 @@ def cost(b: Book, root="."):
         if not files:
             raise Missing(f"no chunk record in results/{sub}/")
         per = {}
+        if tag == "rq1":           # the runs behind the tables: the exact root for its datasets
+            old = [f for f in files if _load(f)["dataset_id"] in EXACT_DATASETS]
+            b.put("cost_oddshap_h", sum(float(_load(f)["seconds"]) for f in old) / 3600,
+                  f"results/{sub}/*/seed*/*.done.json (the approximate runs, not behind the tables)")
+            new = sorted(glob.glob(os.path.join(root, "results", EXACT_ROOT, "*", "seed*", "*.done.json")))
+            if {_load(f)["dataset_id"] for f in new} != set(EXACT_DATASETS):
+                raise Missing(f"results/{EXACT_ROOT} does not hold exactly the datasets {EXACT_DATASETS}")
+            b.put("cost_exact_h", sum(float(_load(f)["seconds"]) for f in new) / 3600, f"results/{EXACT_ROOT} ({len(new)} chunks)")
+            files = [f for f in files if f not in old] + new
         for f in files:
             d = _load(f)
             if "seconds" not in d:
                 raise Missing(f"{f} has no 'seconds'")
             per[d["dataset_id"]] = per.get(d["dataset_id"], 0.0) + float(d["seconds"])
-        src = f"results/{sub}/*/seed*/*.done.json ({len(files)} chunks, field 'seconds')"
+        src = (f"results/{sub}{{,_exact}}" if tag == "rq1" else f"results/{sub}") + f"/*/seed*/*.done.json ({len(files)} chunks, field 'seconds')"
         for did, short in DATASETS.items():
             b.put(f"cost_{tag}_{short}_h", per[did] / 3600, src)
         b.put(f"cost_{tag}_total_h", sum(per.values()) / 3600, src)
@@ -368,7 +416,9 @@ def seed_spread(b: Book, root="."):
                     b.put(f"rq1seed_{short}_{tag}_s{s}", float(np.mean(x)), src)
     ref = "size-0.50"
     rho = _per_seed(rows, "rho_bar", ref)
-    flip = _per_seed(rows, "flip_rate", ref); expl = _per_seed(rows, "rho_bar_explainer", "explainer")
+    old = _load(os.path.join(root, RQ1_CAMPAIGN, "per_query.csv"))         # E belongs to the approximate runs
+    flip = _per_seed(rows, "flip_rate", ref); expl = _per_seed(old, "rho_bar_explainer", "explainer")
+    rho_old = _per_seed(old, "rho_bar", ref)
     share = _per_seed(rows, "share_model", ref)
     for did, short in DATASETS.items():
         seeds = sorted(s for (d, s) in rho if d == did)
@@ -376,7 +426,7 @@ def seed_spread(b: Book, root="."):
         b.put(f"ctrlsd_{short}_q", float(np.std(q, ddof=1)), src)
         b.put(f"ctrlsd_{short}_flip_pct", float(np.std([100 * np.mean(flip[(did, s)]) for s in seeds], ddof=1)), src)
         if any(d == did for (d, s) in expl):
-            e = [(1 - np.mean(expl[(did, s)])) / (1 - np.mean(rho[(did, s)])) for s in seeds]
+            e = [(1 - np.mean(expl[(did, s)])) / (1 - np.mean(rho_old[(did, s)])) for s in seeds]
             b.put(f"ctrlsd_{short}_e", float(np.std(e, ddof=1)), src)
         if any(d == did for (d, s) in share):
             sh = [np.mean(share[(did, s)]) for s in seeds]
@@ -588,10 +638,48 @@ def l1_positive(b: Book, root="."):
             raise ValueError(f"the two models' contexts differ from the TabPFN ones differently: {c} vs {match}")
 
 
+def exact_rerun(b: Book, root="."):
+    """The exact rerun of the three datasets: its environment, the switches of a categorical baseline,
+    the curvature by seed, and the campaign's approximate values against the exact ones."""
+    lib = lambda sub: {json.dumps({k: v for k, v in _load(f)["libraries"].items() if k != "lime"}, sort_keys=True)
+                       for f in glob.glob(os.path.join(root, "results", sub, "run_meta_*.json"))}
+    new, old = lib(EXACT_ROOT), lib("rq1_M10_nq30")
+    if not new or len(new | old) != 1:
+        raise ValueError(f"the exact rerun and the campaign differ in their libraries: {new ^ old}")
+    b.put("exact_same_libraries", "met", f"results/{EXACT_ROOT}/run_meta_*.json against the campaign (lime excepted: not used)")
+    p = "results-invariant/baseline_switch/summary.json"; S = _load(os.path.join(root, p))
+    for k, v in S["added"].items():
+        b.put(f"switch_{k}", v, p)
+    b.put("switch_registered_contexts_switched", S["registered"]["contexts_switched"], p)
+    for v in S["runs"].values():
+        did, seed = v["dataset_id"], v["seed"]
+        if did in EXACT_DATASETS:
+            b.put(f"switch_{DATASETS[int(did)]}_s{seed}_share", v["share_registered"], p)
+            b.put(f"switch_{DATASETS[int(did)]}_s{seed}_share_same", v["share_same_mode"], p)
+            b.put(f"switch_{DATASETS[int(did)]}_s{seed}_share_switched", v["share_switched"], p)
+            b.put(f"switch_{DATASETS[int(did)]}_s{seed}_switched", v["contexts_switched"], p)
+    p = "results-invariant/figure2/data.json"; F = _load(os.path.join(root, p))
+    for k, v in F["counts"].items():
+        b.put(f"curv_{k.lower()}", v, p)
+    for m, ds in F["b"].items():
+        for did, v in ds.items():
+            for seed, x in v["seeds"].items():
+                b.put(f"curv_{m.lower()}_{DATASETS[int(did)]}_s{seed}", x["R"], p + ("" if x["ordered"] else " (D not ordered)"))
+    p = "results-invariant/oddshap_error/summary.json"; O = _load(os.path.join(root, p))
+    if O["chunks_failed"]:
+        raise ValueError(f"{p}: chunks failed the comparison {O['chunks_failed']}")
+    for did, r in O["datasets"].items():
+        short = DATASETS[int(did)]
+        for tag, name in (("oddshap", "raw"), ("oddshap_phi0", "phi0")):
+            v = r[tag]["all_designs"]
+            b.put(f"old_{short}_{name}_rev_pct", v["reversed_pct"], p); b.put(f"old_{short}_{name}_certrev_pct", v["certified_reversed_pct"], p)
+        b.put(f"old_{short}_sum_over_one", r["oddshap"]["all_designs"]["sum_over_one"], p)
+
+
 def build(root=".") -> dict:
     b = Book()
     for part in (environment, a0, a0_revised_keys, rq1, rq2, certificate, cost, robustness_holm, seed_spread, kendall_by_dataset,
-                 no_fingerprint, report_checks, decomposition, qualitative_example, l1_positive):
+                 no_fingerprint, report_checks, decomposition, qualitative_example, l1_positive, exact_rerun):
         part(b, root)
     return {"values": b.values, "provenance": {**code_hash(), "commit": git_state()["commit"]}}
 

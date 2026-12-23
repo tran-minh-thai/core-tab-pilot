@@ -185,8 +185,8 @@ def evaluate(rows: list[dict], size_conditions: list[str], fracs: tuple, ratio_c
         "H2_one_minus_rho": trend(rows, rising_ratio, "one_minus_rho"),
         "H1_kendall_distance": trend(rows, rising_size, "kendall_distance"),
         "H2_kendall_distance": trend(rows, rising_ratio, "kendall_distance"),
-        "H1_exact_only": trend(rows, rising_size, "instability", datasets=exact_any),
-        "H2_exact_only": trend(rows, rising_ratio, "instability", datasets=exact_any),
+        "H1_exact_only": trend(rows, rising_size, "instability", datasets=exact),
+        "H2_exact_only": trend(rows, rising_ratio, "instability", datasets=exact),
         "H1_without_inseparable": trend(rows, rising_size, "instability", datasets=keep),
         "H2_without_inseparable": trend(rows, rising_ratio, "instability", datasets=keep)}
 

@@ -57,6 +57,10 @@ class ShapiqTabPFNExplainer:
                            masked features are set to +inf; the model must be built with
                            PASSTHROUGH_INF. `data` is used only for its shape.
 
+    Explained output: the adapters call shapiq's get_predict_function, which takes predict_logits when
+    the model has it. TabPFNClassifier does, so the values explain the logit of class_index (default 1),
+    NOT its probability; src/exact_shapley.py and src/rq1.py's exact paths explain the probability.
+
     First-order Shapley values: index="SV", max_order=1. explain(x=..., budget=...) returns
     InteractionValues; the d-dimensional vector is iv.get_n_order_values(1).
 
