@@ -321,4 +321,5 @@ def test_reversal_and_shares_of_the_exact_rerun_recomputed_from_the_raw_explanat
 @needs_data
 def test_h5_and_e_stay_those_of_the_approximate_runs(built):
     assert [round(built[f"ctrl_{s}_e"]["value"], 2) for s in ("ca", "cg", "cust")] == [0.21, 0.47, 0.26]
+    assert [round(built[f"ctrl_{s}_e_phi0"]["value"], 4) for s in ("ca", "cg", "cust")] == [0.0017, 0.0051, 0.0013]
     assert built["h3_cells"]["value"] == 12 and built["h3all_cells"]["value"] == 21

@@ -38,6 +38,7 @@ from tools.run_manifest import code_hash, git_state
 DATASETS = {15: "bw", 37: "dia", 1480: "ilpd", 1464: "blood", 29: "ca", 31: "cg", 46938: "cust"}
 RQ1 = "results-invariant/rq1_analysis/r1_exact"
 RQ1_CAMPAIGN = "results-invariant/rq1_analysis/results_rq1_M10_nq30"
+RQ1_PHI0 = "results-invariant/rq1_analysis/r1_phi0"
 EXACT_ROOT = "rq1_M10_nq30_exact"
 EXACT_DATASETS = (29, 31, 46938)          # approximate in the campaign, exact in EXACT_ROOT
 RQ2 = "results-invariant/rq2_analysis/results_rq2_nq30"
@@ -175,6 +176,7 @@ def rq1(b: Book, root="."):
     hs = f"{RQ1}/hypotheses.json"
     H5 = _load(os.path.join(root, RQ1_CAMPAIGN, "hypotheses.json"))["H5"]        # of the approximate runs
     h5s = f"{RQ1_CAMPAIGN}/hypotheses.json#H5"
+    E0 = _load(os.path.join(root, RQ1_PHI0, "hypotheses.json"))["H5"]["datasets"]    # null players set to 0
     for h in ("H1", "H2"):
         b.put(f"{h.lower()}_L", H[h]["L"], hs); b.put(f"{h.lower()}_p", H[h]["p"], hs)
         b.put(f"{h.lower()}_p_holm", H[h]["p_holm"], hs)
@@ -198,6 +200,7 @@ def rq1(b: Book, root="."):
             b.put(f"ctrl_{short}_share", float(np.mean(extra)), hs + "#H3/descriptive_exact_active (mean over seeds)")
         if str(did) in H5["datasets"]:
             b.put(f"ctrl_{short}_e", H5["datasets"][str(did)]["E"], h5s)
+            b.put(f"ctrl_{short}_e_phi0", E0[str(did)]["E"], f"{RQ1_PHI0}/hypotheses.json#H5")
     b.put("h4_supported", "met" if H["H4"]["supported"] else "not met", hs)
     b.put("h4_min_q", min(v["Q"] for v in H["H4"]["datasets"].values()), hs)
     b.put("h5_separable", f"{len(H5['separable'])}/{len(H5['datasets'])}", h5s)
